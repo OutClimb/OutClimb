@@ -7,7 +7,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdow
 import type { Event } from '@/types/event'
 import { formatDateTime } from '@/lib/timezone'
 import { Link } from '@tanstack/react-router'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { RowActions } from '@/components/row-actions'
 import { useMemo } from 'react'
 
@@ -35,12 +35,20 @@ function buildActionsColumn(canDelete: boolean, canEdit: boolean, onDelete: (id:
     cell: ({ row }) => (
       <RowActions label={row.original.title}>
         {canEdit && (
-          <DropdownMenuItem asChild>
-            <Link to="/manage/event/$id/edit" params={{ id: String(row.original.id) }}>
-              <Pencil />
-              Edit
-            </Link>
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem asChild>
+              <Link to="/manage/event/$id/edit" params={{ id: String(row.original.id) }}>
+                <Pencil />
+                Edit
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/manage/event/$id/duplicate" params={{ id: String(row.original.id) }}>
+                <Copy />
+                Duplicate
+              </Link>
+            </DropdownMenuItem>
+          </>
         )}
         {canDelete && canEdit && <DropdownMenuSeparator />}
         {canDelete && (

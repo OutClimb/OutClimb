@@ -30,6 +30,7 @@ import { Route as ManageSocialImagesIndexRouteImport } from './routes/manage_/so
 import { Route as ManageSocialImagesMonthlyRouteImport } from './routes/manage_/social-images/monthly'
 import { Route as ManageSocialImagesQtbipocRouteImport } from './routes/manage_/social-images/qtbipoc'
 import { Route as ManageEmailIdEditRouteImport } from './routes/manage_/email_/$id/edit'
+import { Route as ManageEventIdDuplicateRouteImport } from './routes/manage_/event_/$id/duplicate'
 import { Route as ManageEventIdEditRouteImport } from './routes/manage_/event_/$id/edit'
 import { Route as ManageFormIdIndexRouteImport } from './routes/manage_/form_/$id/index'
 import { Route as ManageFormIdDuplicateRouteImport } from './routes/manage_/form_/$id/duplicate'
@@ -143,6 +144,11 @@ const ManageEmailIdEditRoute = ManageEmailIdEditRouteImport.update({
   path: '/manage/email/$id/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManageEventIdDuplicateRoute = ManageEventIdDuplicateRouteImport.update({
+  id: '/manage_/event_/$id/duplicate',
+  path: '/manage/event/$id/duplicate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ManageEventIdEditRoute = ManageEventIdEditRouteImport.update({
   id: '/manage_/event_/$id/edit',
   path: '/manage/event/$id/edit',
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/manage/social-images/qtbipoc': typeof ManageSocialImagesQtbipocRoute
   '/manage/social-images/': typeof ManageSocialImagesIndexRoute
   '/manage/email/$id/edit': typeof ManageEmailIdEditRoute
+  '/manage/event/$id/duplicate': typeof ManageEventIdDuplicateRoute
   '/manage/event/$id/edit': typeof ManageEventIdEditRoute
   '/manage/form/$id/duplicate': typeof ManageFormIdDuplicateRoute
   '/manage/form/$id/edit': typeof ManageFormIdEditRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/manage/social-images/qtbipoc': typeof ManageSocialImagesQtbipocRoute
   '/manage/social-images': typeof ManageSocialImagesIndexRoute
   '/manage/email/$id/edit': typeof ManageEmailIdEditRoute
+  '/manage/event/$id/duplicate': typeof ManageEventIdDuplicateRoute
   '/manage/event/$id/edit': typeof ManageEventIdEditRoute
   '/manage/form/$id/duplicate': typeof ManageFormIdDuplicateRoute
   '/manage/form/$id/edit': typeof ManageFormIdEditRoute
@@ -248,6 +256,7 @@ export interface FileRoutesById {
   '/manage_/social-images/qtbipoc': typeof ManageSocialImagesQtbipocRoute
   '/manage_/social-images/': typeof ManageSocialImagesIndexRoute
   '/manage_/email_/$id/edit': typeof ManageEmailIdEditRoute
+  '/manage_/event_/$id/duplicate': typeof ManageEventIdDuplicateRoute
   '/manage_/event_/$id/edit': typeof ManageEventIdEditRoute
   '/manage_/form_/$id/duplicate': typeof ManageFormIdDuplicateRoute
   '/manage_/form_/$id/edit': typeof ManageFormIdEditRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/manage/social-images/qtbipoc'
     | '/manage/social-images/'
     | '/manage/email/$id/edit'
+    | '/manage/event/$id/duplicate'
     | '/manage/event/$id/edit'
     | '/manage/form/$id/duplicate'
     | '/manage/form/$id/edit'
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/manage/social-images/qtbipoc'
     | '/manage/social-images'
     | '/manage/email/$id/edit'
+    | '/manage/event/$id/duplicate'
     | '/manage/event/$id/edit'
     | '/manage/form/$id/duplicate'
     | '/manage/form/$id/edit'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/manage_/social-images/qtbipoc'
     | '/manage_/social-images/'
     | '/manage_/email_/$id/edit'
+    | '/manage_/event_/$id/duplicate'
     | '/manage_/event_/$id/edit'
     | '/manage_/form_/$id/duplicate'
     | '/manage_/form_/$id/edit'
@@ -363,6 +375,7 @@ export interface RootRouteChildren {
   ManageSocialImagesQtbipocRoute: typeof ManageSocialImagesQtbipocRoute
   ManageSocialImagesIndexRoute: typeof ManageSocialImagesIndexRoute
   ManageEmailIdEditRoute: typeof ManageEmailIdEditRoute
+  ManageEventIdDuplicateRoute: typeof ManageEventIdDuplicateRoute
   ManageEventIdEditRoute: typeof ManageEventIdEditRoute
   ManageFormIdDuplicateRoute: typeof ManageFormIdDuplicateRoute
   ManageFormIdEditRoute: typeof ManageFormIdEditRoute
@@ -519,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManageEmailIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manage_/event_/$id/duplicate': {
+      id: '/manage_/event_/$id/duplicate'
+      path: '/manage/event/$id/duplicate'
+      fullPath: '/manage/event/$id/duplicate'
+      preLoaderRoute: typeof ManageEventIdDuplicateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manage_/event_/$id/edit': {
       id: '/manage_/event_/$id/edit'
       path: '/manage/event/$id/edit'
@@ -579,6 +599,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManageSocialImagesQtbipocRoute: ManageSocialImagesQtbipocRoute,
   ManageSocialImagesIndexRoute: ManageSocialImagesIndexRoute,
   ManageEmailIdEditRoute: ManageEmailIdEditRoute,
+  ManageEventIdDuplicateRoute: ManageEventIdDuplicateRoute,
   ManageEventIdEditRoute: ManageEventIdEditRoute,
   ManageFormIdDuplicateRoute: ManageFormIdDuplicateRoute,
   ManageFormIdEditRoute: ManageFormIdEditRoute,
