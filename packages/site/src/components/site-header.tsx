@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { cn } from 'cn'
 import { HandHeart, Menu, X } from 'lucide-react'
-import { HOME_URL, NAVIGATION_LINKS } from '@/lib/site-links'
+import { DONATE_URL, HOME_URL, NAVIGATION_LINKS } from '../lib/site-links'
+import { SiteLogo } from './site-logo'
 
 const NAVIGATION_LINK_CLASS = 'rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-track'
 
@@ -12,7 +13,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-[#e2e1ee] bg-page text-ink">
       <nav className="mx-auto flex max-w-[1240px] items-center gap-x-6 gap-y-3 px-6 py-3.5">
         <a href={HOME_URL} className="mr-auto">
-          <img src="/images/logo.svg" alt="OutClimb Queer Climbing" className="h-9 w-auto md:h-10" />
+          <SiteLogo className="h-9 w-auto md:h-10" />
         </a>
 
         <div className="hidden items-center gap-0.5 md:flex">
@@ -24,7 +25,7 @@ export function SiteHeader() {
         </div>
 
         <a
-          href="/"
+          href={DONATE_URL}
           className="flex h-10 items-center gap-2 rounded-[10px] bg-brand px-3.5 text-sm font-medium text-white shadow-xs md:px-[18px]">
           <HandHeart aria-hidden="true" className="size-4" />
           Donate

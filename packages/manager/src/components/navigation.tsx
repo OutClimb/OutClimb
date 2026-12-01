@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import { NAVIGATION_GROUPS, NAVIGATION_ITEMS } from '@/lib/navigation-items'
 import { useState } from 'react'
 import useSelfStore, { READ_PERMISSION } from '@/stores/self'
+import { SiteLogo } from '@outclimb/site/site-logo'
 
 const getInitials = (name: string) =>
   name
@@ -61,7 +62,7 @@ export function Navigation() {
           {/* Logo */}
           <div className="flex h-(--header-height) items-center px-6">
             <div className="grow flex items-center">
-              <img src="/manage/images/logo.svg" alt="OutClimb - Queer Climbing" className="h-8" />
+              <SiteLogo className="h-8 w-auto" />
             </div>
 
             <Button variant="ghost" size="icon" aria-label="Close menu" className="md:hidden" onClick={closeSidebar}>

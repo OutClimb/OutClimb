@@ -6,6 +6,7 @@ import { fetchForm } from '@/api/form'
 import { RegistrationForm } from '@/components/registration-form'
 import { NotFoundError } from '@/errors/not-found'
 import type { Form } from '@/types/form'
+import { SiteLogo } from '@outclimb/site/site-logo'
 
 export const Route = createFileRoute('/form_/$slug')({
   loader: ({ params }) => fetchForm(params.slug),
@@ -55,7 +56,7 @@ function Layout({ title, children }: { title?: string; children: ReactNode }) {
     <>
       <HeadContent />
       <main className="flex min-h-screen flex-col items-center px-4 py-12">
-        <img src="/form/images/logo.svg" alt="OutClimb Queer Climbing" className="mx-auto h-24 w-auto" />
+        <SiteLogo className="mx-auto h-24 w-auto" />
         {title && <h1 className="mt-10 text-center text-3xl font-bold text-slate-700 sm:text-4xl">{title}</h1>}
         <div className="mt-8 w-full max-w-xl rounded-xl bg-gray-100 p-6 shadow-md">{children}</div>
       </main>

@@ -2,6 +2,7 @@
 
 import { HeadContent } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { SiteLogo } from '@outclimb/site/site-logo'
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -11,7 +12,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <main className="flex min-h-dvh flex-col items-center justify-center bg-muted/40 p-4">
         <div className="w-full max-w-sm">
           <div className="mb-8 text-center">
-            <img src="/manage/images/logo.svg" alt="OutClimb Queer Climbing" className="mx-auto h-20 w-auto" />
+            <SiteLogo className="mx-auto h-20 w-auto" />
           </div>
           {children}
         </div>

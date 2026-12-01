@@ -1,0 +1,16 @@
+@source './';
+
+@theme {
+  --color-ink: #16152e;
+  --color-ink-soft: #3b3a55;
+  --color-ink-muted: #55546e;
+  --color-page: #fbfaff;
+  --color-surface: #f7f6fd;
+  --color-track: #eeedf8;
+  --color-tint: #dcdbf8;
+  --color-tint-ink: #3b3a9e;
+  --color-brand: #4f4ec2;
+  --color-footer: #16152e;
+  --color-footer-text: #d6d5f5;
+  --color-footer-muted: #a9a8d0;
+}

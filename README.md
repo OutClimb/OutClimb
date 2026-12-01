@@ -17,6 +17,7 @@ The frontends can be found in the `packages` folder:
 - `donate` - This is the frontend for the donation form.
 - `form` - This is the frontend for the registration forms.
 - `manager` - This is the frontend for the management portal.
+- `site` - Shared library of public site components (header, footer, links, theme) used by the public frontends.
 
 ## Running locally
 

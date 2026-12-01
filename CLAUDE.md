@@ -1,5 +1,5 @@
 # OutClimb
-Web service for OutClimb (queer/trans climbing non-profit). Monorepo: Go `backend` + React`packages/donate`, `packages/form` and `packages/manager`. See README for setup.
+Web service for OutClimb (queer/trans climbing non-profit). Monorepo: Go `backend` + React`packages/donate`, `packages/form` and `packages/manager`, plus shared library `packages/site` (header/footer/links/theme, consumed as TS source). See README for setup.
 
 ## Backend
 Entrypoint `main.go`; commands in `cmd/` (`create-user`, `migrate`, `service`).

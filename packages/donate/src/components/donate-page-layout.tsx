@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { HeadContent } from '@tanstack/react-router'
 import { DonateHero, DonateInfo } from '@/components/donate-intro'
-import { SiteFooter } from '@/components/layout/site-footer'
-import { SiteHeader } from '@/components/layout/site-header'
+import { SiteFooter } from '@outclimb/site/site-footer'
+import { SiteHeader } from '@outclimb/site/site-header'
 
 interface DonatePageLayoutProps {
   children: ReactNode

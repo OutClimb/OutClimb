@@ -6,7 +6,7 @@ import {
   FOOTER_EXPLORE_LINKS,
   FOOTER_SOCIAL_LINKS,
   PRIVACY_POLICY_URL,
-} from '@/lib/site-links'
+} from '../lib/site-links'
 
 const COLUMN_TITLE_CLASS = 'font-semibold text-white'
 const FOOTER_LINK_CLASS = 'hover:text-white'

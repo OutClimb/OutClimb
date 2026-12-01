@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CONTACT_EMAIL, EIN, FINANCIAL_REPORT_URL } from '@/lib/site-links'
+import { CONTACT_EMAIL, EIN, FINANCIAL_REPORT_URL } from '@outclimb/site/site-links'
 
 interface InfoCardProps {
   icon?: ReactNode
