@@ -10,7 +10,7 @@ const RootLayout = () => {
       <HeadContent />
       <div className="flex min-h-screen flex-col bg-page text-ink">
         <SiteHeader />
-        <main className="mx-auto grid w-full max-w-[680px] flex-1 items-start gap-7 px-4 pt-7 pb-14 md:px-6 md:pt-14 md:pb-22 lg:max-w-[1240px] lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8">
+        <main className="mx-auto w-full max-w-[680px] flex-1 px-4 pt-7 pb-14 md:px-6 md:pt-7 md:pb-22 lg:max-w-[1240px]">
           <Outlet />
         </main>
         <SiteFooter />

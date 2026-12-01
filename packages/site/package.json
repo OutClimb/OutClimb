@@ -18,6 +18,7 @@
     "./site-header": "./src/components/site-header.tsx",
     "./site-logo": "./src/components/site-logo.tsx",
     "./site-footer": "./src/components/site-footer.tsx",
+    "./site-not-found": "./src/components/site-not-found.tsx",
     "./site-links": "./src/lib/site-links.ts",
     "./theme.css": "./src/theme.css"
   },
