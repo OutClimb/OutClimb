@@ -8,18 +8,18 @@ import (
 	"testing"
 )
 
-func TestOpenDonateFile(t *testing.T) {
+func TestOpenFile(t *testing.T) {
 	const (
 		rootIndexContent   = "root index"
 		nestedIndexContent = "thank you index"
 		assetContent       = "asset"
 	)
 
-	donateDirectory := t.TempDir()
-	writeTestFile(t, filepath.Join(donateDirectory, "index.html"), rootIndexContent)
-	writeTestFile(t, filepath.Join(donateDirectory, "thank-you", "index.html"), nestedIndexContent)
-	writeTestFile(t, filepath.Join(donateDirectory, "assets", "app.js"), assetContent)
-	if err := os.MkdirAll(filepath.Join(donateDirectory, "empty-directory"), 0o755); err != nil {
+	frontendDirectory := t.TempDir()
+	writeTestFile(t, filepath.Join(frontendDirectory, "index.html"), rootIndexContent)
+	writeTestFile(t, filepath.Join(frontendDirectory, "thank-you", "index.html"), nestedIndexContent)
+	writeTestFile(t, filepath.Join(frontendDirectory, "assets", "app.js"), assetContent)
+	if err := os.MkdirAll(filepath.Join(frontendDirectory, "empty-directory"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 
@@ -37,7 +37,7 @@ func TestOpenDonateFile(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			file, _ := openDonateFile(http.Dir(donateDirectory), test.requestPath)
+			file, _ := openFile(http.Dir(frontendDirectory), test.requestPath)
 			if file == nil {
 				t.Fatal("expected a file, got nil")
 			}

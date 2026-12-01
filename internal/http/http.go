@@ -34,7 +34,8 @@ import (
 
 const (
 	donateFrontendDirectory = "./web/donate"
-	donateIndexPath         = "/index.html"
+	eventsFrontendDirectory = "./web/events"
+	indexPath               = "/index.html"
 )
 
 type httpLayer struct {
@@ -117,12 +118,14 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 		}
 
 		if c.Request.Host == config.DonateDomain {
-			h.serveDonateFrontend(c)
+			h.serveFrontend(c, donateFrontendDirectory)
 			return
 		}
 
 		if c.Request.Host == config.EventsDomain {
-			h.redirectToEventPage(c)
+			if !h.redirectToEventPage(c) {
+				h.serveFrontend(c, eventsFrontendDirectory)
+			}
 			return
 		}
 
@@ -132,14 +135,14 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 	return h
 }
 
-func (h *httpLayer) serveDonateFrontend(c *gin.Context) {
-	donateFiles := http.Dir(donateFrontendDirectory)
+func (h *httpLayer) serveFrontend(c *gin.Context, directory string) {
+	files := http.Dir(directory)
 
 	cleanedPath := path.Clean("/" + c.Request.URL.Path)
-	file, fileInfo := openDonateFile(donateFiles, cleanedPath)
+	file, fileInfo := openFile(files, cleanedPath)
 	if file == nil {
 		slog.Error(
-			"Unable to read donate index file",
+			"Unable to read index file",
 			"layer", "http",
 			"entity", "http",
 		)
@@ -151,11 +154,11 @@ func (h *httpLayer) serveDonateFrontend(c *gin.Context) {
 	http.ServeContent(c.Writer, c.Request, fileInfo.Name(), fileInfo.ModTime(), file)
 }
 
-func openDonateFile(fileSystem http.FileSystem, cleanedPath string) (http.File, os.FileInfo) {
+func openFile(fileSystem http.FileSystem, cleanedPath string) (http.File, os.FileInfo) {
 	candidatePaths := []string{
 		cleanedPath,
-		path.Join(cleanedPath, donateIndexPath),
-		donateIndexPath,
+		path.Join(cleanedPath, indexPath),
+		indexPath,
 	}
 
 	for _, candidatePath := range candidatePaths {

@@ -36,23 +36,23 @@ import (
 
 const eventPageURLPrefix = "https://outclimb.gay/events/"
 
-func (h *httpLayer) redirectToEventPage(c *gin.Context) {
+func (h *httpLayer) redirectToEventPage(c *gin.Context) bool {
 	slug := strings.Trim(c.Request.URL.Path, "/")
 	if slug == "" || strings.Contains(slug, "/") {
-		c.Redirect(http.StatusTemporaryRedirect, h.config.DefaultRedirectURL)
-		return
+		return false
 	}
 
 	exists, err := h.app.EventExistsWithSlug(slug)
 	if err != nil {
 		slog.Error("Unable to look up event by slug", "slug", slug, "err", err)
+		return false
 	}
 	if !exists {
-		c.Redirect(http.StatusTemporaryRedirect, h.config.DefaultRedirectURL)
-		return
+		return false
 	}
 
 	c.Redirect(http.StatusTemporaryRedirect, eventPageURLPrefix+url.PathEscape(slug))
+	return true
 }
 
 func (h *httpLayer) getEventsForMonth(c *gin.Context) {

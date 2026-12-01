@@ -20,6 +20,7 @@ package http
 import (
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -310,9 +311,6 @@ func TestEventsDomainRedirectsToEventPage(t *testing.T) {
 	}{
 		{"existing event", "/" + eventTestExistingSlug, "https://outclimb.gay/events/" + eventTestExistingSlug},
 		{"existing event with trailing slash", "/" + eventTestExistingSlug + "/", "https://outclimb.gay/events/" + eventTestExistingSlug},
-		{"missing event", "/no-such-event", eventTestDefaultURL},
-		{"root", "/", eventTestDefaultURL},
-		{"nested path", "/" + eventTestExistingSlug + "/extra", eventTestDefaultURL},
 	}
 
 	for _, test := range tests {
@@ -326,6 +324,38 @@ func TestEventsDomainRedirectsToEventPage(t *testing.T) {
 			}
 			if location := recorder.Header().Get("Location"); location != test.wantLocation {
 				t.Errorf("location = %q, want %q", location, test.wantLocation)
+			}
+		})
+	}
+}
+
+func TestEventsDomainServesFrontendWhenNoEventMatches(t *testing.T) {
+	const frontendIndexContent = "events index"
+
+	workingDirectory := t.TempDir()
+	writeTestFile(t, filepath.Join(workingDirectory, eventsFrontendDirectory, "index.html"), frontendIndexContent)
+	t.Chdir(workingDirectory)
+
+	tests := []struct {
+		name   string
+		target string
+	}{
+		{"missing event", "/no-such-event"},
+		{"root", "/"},
+		{"nested path", "/" + eventTestExistingSlug + "/extra"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			handler := newEventTestEngine(&fakeEventApp{})
+
+			recorder := performEventRequest(handler, http.MethodGet, test.target, "", "")
+
+			if recorder.Code != http.StatusOK {
+				t.Fatalf("status = %d, want %d", recorder.Code, http.StatusOK)
+			}
+			if body := recorder.Body.String(); body != frontendIndexContent {
+				t.Errorf("body = %q, want %q", body, frontendIndexContent)
 			}
 		})
 	}
