@@ -1,5 +1,6 @@
 configs/local.env
 web/donate/
+web/events/
 web/form/
 web/manager/
 /llm_*

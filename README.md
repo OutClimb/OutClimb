@@ -15,6 +15,7 @@ This allows for a separation of concerns throughout the web application making s
 The frontends can be found in the `packages` folder:
 
 - `donate` - This is the frontend for the donation form.
+- `events` - This is the frontend for the events listing.
 - `form` - This is the frontend for the registration forms.
 - `manager` - This is the frontend for the management portal.
 - `site` - Shared library of public site components (header, footer, links, theme) used by the public frontends.
