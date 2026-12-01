@@ -1,9 +1,9 @@
 'use client'
 
+import { buildPageMeta, DONATE_PAGES } from '@/lib/page-meta'
 import { createFileRoute } from '@tanstack/react-router'
 import { DonateMessageCard } from '@/components/donate-message-card'
 import { DonatePageLayout } from '@/components/donate-page-layout'
-import { buildPageMeta, DONATE_PAGES } from '@/lib/page-meta'
 
 export const Route = createFileRoute('/thank-you')({
   component: ThankYouPage,

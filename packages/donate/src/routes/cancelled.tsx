@@ -1,10 +1,10 @@
 'use client'
 
+import { buildPageMeta, DONATE_PAGES } from '@/lib/page-meta'
+import { buttonVariants } from '@/components/ui/buttonVariants'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { DonateMessageCard } from '@/components/donate-message-card'
 import { DonatePageLayout } from '@/components/donate-page-layout'
-import { buttonVariants } from '@/components/ui/buttonVariants'
-import { buildPageMeta, DONATE_PAGES } from '@/lib/page-meta'
 
 export const Route = createFileRoute('/cancelled')({
   component: CancelledPage,
