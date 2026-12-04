@@ -49,6 +49,7 @@ interface EditorData {
   state: string
   zip: string
   featuredImageAssetId: string
+  featuredImageHighResAssetId: string
   featuredImageAltText: string
   excerpt: string
   body: string
@@ -72,6 +73,7 @@ const emptyData: EditorData = {
   state: '',
   zip: '',
   featuredImageAssetId: NO_FEATURED_IMAGE_VALUE,
+  featuredImageHighResAssetId: NO_FEATURED_IMAGE_VALUE,
   featuredImageAltText: '',
   excerpt: '',
   body: '',
@@ -91,6 +93,7 @@ const emptyErrors: EditorErrors = {
   state: '',
   zip: '',
   featuredImageAssetId: '',
+  featuredImageHighResAssetId: '',
   featuredImageAltText: '',
   excerpt: '',
   body: '',
@@ -128,6 +131,10 @@ function dataFromEvent(event: Event): EditorData {
     state: event.state,
     zip: event.zip,
     featuredImageAssetId: event.featuredImage === null ? NO_FEATURED_IMAGE_VALUE : String(event.featuredImage.assetId),
+    featuredImageHighResAssetId:
+      event.featuredImage?.highResAssetId == null
+        ? NO_FEATURED_IMAGE_VALUE
+        : String(event.featuredImage.highResAssetId),
     featuredImageAltText: event.featuredImage?.altText ?? '',
     excerpt: event.excerpt,
     body: event.body,
@@ -162,6 +169,10 @@ function hasFeaturedImage(data: EditorData): boolean {
   return data.featuredImageAssetId !== NO_FEATURED_IMAGE_VALUE
 }
 
+function hasFeaturedImageHighRes(data: EditorData): boolean {
+  return hasFeaturedImage(data) && data.featuredImageHighResAssetId !== NO_FEATURED_IMAGE_VALUE
+}
+
 function buildRequest(data: EditorData): EventRequest {
   const includesFeaturedImage = hasFeaturedImage(data)
 
@@ -177,6 +188,7 @@ function buildRequest(data: EditorData): EventRequest {
     state: data.state.trim(),
     zip: data.zip.trim(),
     featuredImageAssetId: includesFeaturedImage ? Number(data.featuredImageAssetId) : null,
+    featuredImageHighResAssetId: hasFeaturedImageHighRes(data) ? Number(data.featuredImageHighResAssetId) : null,
     featuredImageAltText: includesFeaturedImage ? data.featuredImageAltText.trim() : '',
     excerpt: data.excerpt.trim(),
     body: data.body.trim(),
@@ -288,6 +300,10 @@ export function EventEditor({ initialEvent, onSave, submitLabel, submitLoadingLa
 
   const handleFeaturedImageChange = useCallback((value: string) => {
     setFormData((prev) => ({ ...prev, featuredImageAssetId: value }))
+  }, [])
+
+  const handleFeaturedImageHighResChange = useCallback((value: string) => {
+    setFormData((prev) => ({ ...prev, featuredImageHighResAssetId: value }))
   }, [])
 
   const handleSubmit = useCallback(
@@ -557,6 +573,27 @@ export function EventEditor({ initialEvent, onSave, submitLabel, submitLoadingLa
                 </SelectContent>
               </Select>
               <FieldError>{formErrors.featuredImageAssetId}</FieldError>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="featuredImageHighResAssetId">High resolution image</FieldLabel>
+              <FieldDescription>Optional larger version of the image above</FieldDescription>
+              <Select
+                value={formData.featuredImageHighResAssetId}
+                onValueChange={handleFeaturedImageHighResChange}
+                disabled={isLoading || !hasFeaturedImage(formData)}>
+                <SelectTrigger id="featuredImageHighResAssetId" className="w-full">
+                  <SelectValue placeholder="Select an image" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_FEATURED_IMAGE_VALUE}>No high resolution image</SelectItem>
+                  {imageAssets.map((asset) => (
+                    <SelectItem key={asset.id} value={String(asset.id)}>
+                      {asset.fileName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldError>{formErrors.featuredImageHighResAssetId}</FieldError>
             </Field>
             <Field>
               <FieldLabel htmlFor="featuredImageAltText">Alt text</FieldLabel>

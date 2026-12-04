@@ -23,7 +23,7 @@ const buildEvent = (overrides: Partial<PublicEvent>): PublicEvent => ({
   city: 'Minneapolis',
   state: 'MN',
   zip: '55408',
-  featuredImage: { assetId: 1, url: '', altText: '' },
+  featuredImage: { assetId: 1, url: '', highResAssetId: null, highResUrl: '', altText: '' },
   excerpt: '',
   body: '',
   tags: [],

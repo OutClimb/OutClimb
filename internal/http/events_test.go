@@ -77,7 +77,7 @@ func (f *fakeEventApp) GetAllEvents() (*[]models.EventInternal, error) {
 	return &[]models.EventInternal{*newTestEventInternal(eventTestExistingID)}, nil
 }
 
-func (f *fakeEventApp) CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
+func (f *fakeEventApp) CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
 	f.createdTitle = title
 	f.createdTags = tags
 	f.createdLinks = links

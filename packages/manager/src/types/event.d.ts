@@ -12,6 +12,8 @@ export interface EventLink {
 export interface EventFeaturedImage {
   assetId: number
   url: string
+  highResAssetId: number | null
+  highResUrl: string
   altText: string
 }
 
@@ -46,6 +48,7 @@ export interface EventRequest {
   state: string
   zip: string
   featuredImageAssetId: number | null
+  featuredImageHighResAssetId: number | null
   featuredImageAltText: string
   excerpt: string
   body: string

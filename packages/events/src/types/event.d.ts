@@ -1,6 +1,8 @@
 export interface EventFeaturedImage {
   assetId: number
   url: string
+  highResAssetId: number | null
+  highResUrl: string
   altText: string
 }
 

@@ -46,14 +46,14 @@ func (f *fakeEventStore) GetAsset(id uint) (*store.Asset, error) {
 	return &store.Asset{}, nil
 }
 
-func (f *fakeEventStore) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
+func (f *fakeEventStore) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
 	f.savedEvent = &store.Event{Title: title, Slug: slug, StartsAt: startsAt, EndsAt: endsAt}
 	f.savedTagNames = tagNames
 	f.savedLinks = links
 	return f.savedEvent, nil
 }
 
-func (f *fakeEventStore) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
+func (f *fakeEventStore) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
 	f.savedEvent = &store.Event{Title: title, Slug: slug, StartsAt: startsAt, EndsAt: endsAt}
 	f.savedTagNames = tagNames
 	f.savedLinks = links
@@ -81,8 +81,11 @@ func (f *fakeEventStore) FindAsset(fileName string) (string, error) {
 func newEventTestApp(t *testing.T, events ...store.Event) *appLayer {
 	t.Helper()
 	return &appLayer{store: &fakeEventStore{
-		events:      events,
-		assetURLFor: map[string]string{"poster.png": "https://assets.example.test/poster"},
+		events: events,
+		assetURLFor: map[string]string{
+			"poster.png":    "https://assets.example.test/poster",
+			"poster@2x.png": "https://assets.example.test/poster-2x",
+		},
 	}}
 }
 
@@ -161,6 +164,22 @@ func TestGetEventsForMonthIncludesFeaturedImageURLAndType(t *testing.T) {
 	}
 }
 
+func TestGetEventsForMonthIncludesFeaturedImageHighResURL(t *testing.T) {
+	eventWithImage := newEventAt(t, 1, "2026-12-05T18:00:00-06:00")
+	eventWithImage.FeaturedImage = &store.Asset{FileName: "poster.png"}
+	eventWithImage.FeaturedImageHighRes = &store.Asset{FileName: "poster@2x.png"}
+	app := newEventTestApp(t, eventWithImage)
+
+	feed, err := app.GetEventsForMonth(2026, time.December)
+	if err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+
+	if feed.Events[0].FeaturedImageHighResURL != "https://assets.example.test/poster-2x" {
+		t.Errorf("high res image url = %q", feed.Events[0].FeaturedImageHighResURL)
+	}
+}
+
 func TestGetEventsForMonthRendersBodyMarkdownAsHTML(t *testing.T) {
 	event := newEventAt(t, 1, "2026-12-05T18:00:00-06:00")
 	event.Body = "**Bring** shoes ]]>"
@@ -188,12 +207,16 @@ type eventInput struct {
 	state                string
 	zip                  string
 	assetID              *uint
+	highResAssetID       *uint
 	featuredImageAltText string
 	excerpt              string
 	body                 string
 }
 
-const knownAssetID uint = 7
+const (
+	knownAssetID        uint = 7
+	knownHighResAssetID uint = 8
+)
 
 func newValidEventInput() eventInput {
 	assetID := knownAssetID
@@ -240,6 +263,13 @@ func TestCreateAndUpdateEventValidation(t *testing.T) {
 		{"no featured image", func(in *eventInput) { in.assetID = nil }, nil},
 		{"no featured image or alt text", func(in *eventInput) { in.assetID = nil; in.featuredImageAltText = "" }, nil},
 		{"unknown featured image", func(in *eventInput) { unknownAssetID := uint(99); in.assetID = &unknownAssetID }, ErrInvalidEvent},
+		{"high res featured image", func(in *eventInput) { highResAssetID := knownHighResAssetID; in.highResAssetID = &highResAssetID }, nil},
+		{"high res without featured image", func(in *eventInput) {
+			highResAssetID := knownHighResAssetID
+			in.assetID = nil
+			in.highResAssetID = &highResAssetID
+		}, ErrInvalidEvent},
+		{"unknown high res featured image", func(in *eventInput) { unknownAssetID := uint(99); in.highResAssetID = &unknownAssetID }, ErrInvalidEvent},
 	}
 
 	user := &models.UserInternal{Username: "tester"}
@@ -249,11 +279,11 @@ func TestCreateAndUpdateEventValidation(t *testing.T) {
 			input := newValidEventInput()
 			tt.mutate(&input)
 
-			createApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}}
-			_, createErr := createApp.CreateEvent(user, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
+			createApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true, knownHighResAssetID: true}}}
+			_, createErr := createApp.CreateEvent(user, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
 
-			updateApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}}
-			_, updateErr := updateApp.UpdateEvent(user, 1, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
+			updateApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true, knownHighResAssetID: true}}}
+			_, updateErr := updateApp.UpdateEvent(user, 1, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
 
 			for _, err := range []error{createErr, updateErr} {
 				if !errors.Is(err, tt.wantErr) {
@@ -270,7 +300,7 @@ func TestCreateEventDoesNotSaveInvalidEvent(t *testing.T) {
 	input := newValidEventInput()
 	input.endsAt = input.startsAt
 
-	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
+	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
 
 	if err == nil {
 		t.Fatal("expected error")
@@ -292,7 +322,7 @@ func TestCreateEventPassesThroughAssetLookupFailure(t *testing.T) {
 	app := &appLayer{store: &failingAssetStore{}}
 	input := newValidEventInput()
 
-	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
+	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
 
 	if err == nil || err.Error() != "database down" {
 		t.Errorf("error = %v, want database down", err)
@@ -330,7 +360,7 @@ func TestCreateEventNormalizesTags(t *testing.T) {
 	input := newValidEventInput()
 	tags := []string{"  Bouldering ", "rope   climbing", "", "bouldering", "Free"}
 
-	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
+	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
 	if err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
@@ -347,10 +377,10 @@ func TestCreateAndUpdateEventRejectOverlongTag(t *testing.T) {
 	tags := []string{strings.Repeat("a", maxEventTagLength+1)}
 
 	createApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}}
-	_, createErr := createApp.CreateEvent(user, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
+	_, createErr := createApp.CreateEvent(user, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
 
 	updateApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}}
-	_, updateErr := updateApp.UpdateEvent(user, 1, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
+	_, updateErr := updateApp.UpdateEvent(user, 1, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
 
 	for _, err := range []error{createErr, updateErr} {
 		if !errors.Is(err, ErrInvalidEvent) {
@@ -368,7 +398,7 @@ func TestCreateEventNormalizesLinksAndKeepsOrder(t *testing.T) {
 		{Label: "Gym", URL: "https://gym.example.test"},
 	}
 
-	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
+	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
 	if err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
@@ -404,11 +434,11 @@ func TestCreateAndUpdateEventRejectInvalidLinks(t *testing.T) {
 			input := newValidEventInput()
 			links := []models.EventLinkInternal{tt.link}
 
-			createApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}}
-			_, createErr := createApp.CreateEvent(user, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
+			createApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true, knownHighResAssetID: true}}}
+			_, createErr := createApp.CreateEvent(user, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
 
-			updateApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}}
-			_, updateErr := updateApp.UpdateEvent(user, 1, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
+			updateApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true, knownHighResAssetID: true}}}
+			_, updateErr := updateApp.UpdateEvent(user, 1, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
 
 			for _, err := range []error{createErr, updateErr} {
 				if !errors.Is(err, ErrInvalidEvent) {

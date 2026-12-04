@@ -24,26 +24,28 @@ import (
 )
 
 type EventInternal struct {
-	ID                   uint
-	Title                string
-	Slug                 string
-	StartsAt             time.Time
-	EndsAt               time.Time
-	LocationID           *uint
-	LocationName         string
-	Address              string
-	City                 string
-	State                string
-	Zip                  string
-	FeaturedImageAssetID *uint
-	FeaturedImageAltText string
-	FeaturedImageURL     string
-	FeaturedImageType    string
-	Excerpt              string
-	Body                 string
-	BodyHTML             string
-	Tags                 []string
-	Links                []EventLinkInternal
+	ID                          uint
+	Title                       string
+	Slug                        string
+	StartsAt                    time.Time
+	EndsAt                      time.Time
+	LocationID                  *uint
+	LocationName                string
+	Address                     string
+	City                        string
+	State                       string
+	Zip                         string
+	FeaturedImageAssetID        *uint
+	FeaturedImageAltText        string
+	FeaturedImageURL            string
+	FeaturedImageType           string
+	FeaturedImageHighResAssetID *uint
+	FeaturedImageHighResURL     string
+	Excerpt                     string
+	Body                        string
+	BodyHTML                    string
+	Tags                        []string
+	Links                       []EventLinkInternal
 }
 
 type EventLinkInternal struct {
@@ -64,6 +66,7 @@ func (e *EventInternal) Internalize(event *store.Event) {
 	e.State = event.State
 	e.Zip = event.Zip
 	e.FeaturedImageAssetID = event.FeaturedImageAssetID
+	e.FeaturedImageHighResAssetID = event.FeaturedImageHighResAssetID
 	e.FeaturedImageAltText = event.FeaturedImageAltText
 	e.Excerpt = event.Excerpt
 	e.Body = event.Body

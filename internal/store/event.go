@@ -28,41 +28,44 @@ var ErrEventNotFound = errors.New("event not found")
 
 type Event struct {
 	StandardAudit
-	Title                string
-	Slug                 string
-	StartsAt             time.Time
-	EndsAt               time.Time
-	LocationID           *uint
-	LocationName         string
-	Address              string
-	City                 string
-	State                string
-	Zip                  string
-	FeaturedImageAssetID *uint
-	FeaturedImage        *Asset `gorm:"foreignKey:FeaturedImageAssetID"`
-	FeaturedImageAltText string
-	Excerpt              string
-	Body                 string
-	Tags                 []Tag `gorm:"many2many:event_tags"`
-	Links                []EventLink
+	Title                       string
+	Slug                        string
+	StartsAt                    time.Time
+	EndsAt                      time.Time
+	LocationID                  *uint
+	LocationName                string
+	Address                     string
+	City                        string
+	State                       string
+	Zip                         string
+	FeaturedImageAssetID        *uint
+	FeaturedImage               *Asset `gorm:"foreignKey:FeaturedImageAssetID"`
+	FeaturedImageHighResAssetID *uint
+	FeaturedImageHighRes        *Asset `gorm:"foreignKey:FeaturedImageHighResAssetID"`
+	FeaturedImageAltText        string
+	Excerpt                     string
+	Body                        string
+	Tags                        []Tag `gorm:"many2many:event_tags"`
+	Links                       []EventLink
 }
 
-func (s *storeLayer) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
+func (s *storeLayer) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
 	event := Event{
-		Title:                title,
-		Slug:                 slug,
-		StartsAt:             startsAt,
-		EndsAt:               endsAt,
-		LocationID:           locationID,
-		LocationName:         locationName,
-		Address:              address,
-		City:                 city,
-		State:                state,
-		Zip:                  zip,
-		FeaturedImageAssetID: featuredImageAssetID,
-		FeaturedImageAltText: featuredImageAltText,
-		Excerpt:              excerpt,
-		Body:                 body,
+		Title:                       title,
+		Slug:                        slug,
+		StartsAt:                    startsAt,
+		EndsAt:                      endsAt,
+		LocationID:                  locationID,
+		LocationName:                locationName,
+		Address:                     address,
+		City:                        city,
+		State:                       state,
+		Zip:                         zip,
+		FeaturedImageAssetID:        featuredImageAssetID,
+		FeaturedImageHighResAssetID: featuredImageHighResAssetID,
+		FeaturedImageAltText:        featuredImageAltText,
+		Excerpt:                     excerpt,
+		Body:                        body,
 	}
 
 	event.CreatedBy = createdBy
@@ -112,7 +115,7 @@ func (s *storeLayer) EventExistsWithSlug(slug string) (bool, error) {
 func (s *storeLayer) GetAllEvents() (*[]Event, error) {
 	events := []Event{}
 
-	if result := s.db.Preload("FeaturedImage").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).Order("starts_at").Find(&events); result.Error != nil {
+	if result := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).Order("starts_at").Find(&events); result.Error != nil {
 		return &[]Event{}, result.Error
 	}
 
@@ -122,7 +125,7 @@ func (s *storeLayer) GetAllEvents() (*[]Event, error) {
 func (s *storeLayer) GetEvent(id uint) (*Event, error) {
 	event := Event{}
 
-	if result := s.db.Preload("FeaturedImage").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).First(&event, id); result.Error != nil {
+	if result := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).First(&event, id); result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 			return &Event{}, ErrEventNotFound
 		}
@@ -136,7 +139,7 @@ func (s *storeLayer) GetEvent(id uint) (*Event, error) {
 func (s *storeLayer) GetEventsBetween(start, end time.Time) (*[]Event, error) {
 	events := []Event{}
 
-	query := s.db.Preload("FeaturedImage").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).
+	query := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).
 		Where("starts_at >= ? AND starts_at < ?", start, end).
 		Order("starts_at")
 	if result := query.Find(&events); result.Error != nil {
@@ -146,7 +149,7 @@ func (s *storeLayer) GetEventsBetween(start, end time.Time) (*[]Event, error) {
 	return &events, nil
 }
 
-func (s *storeLayer) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
+func (s *storeLayer) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
 	event, err := s.GetEvent(id)
 	if err != nil {
 		return nil, err
@@ -164,12 +167,13 @@ func (s *storeLayer) UpdateEvent(id uint, updatedBy, title, slug string, startsA
 	event.State = state
 	event.Zip = zip
 	event.FeaturedImageAssetID = featuredImageAssetID
+	event.FeaturedImageHighResAssetID = featuredImageHighResAssetID
 	event.FeaturedImageAltText = featuredImageAltText
 	event.Excerpt = excerpt
 	event.Body = body
 
 	err = s.db.Transaction(func(tx *gorm.DB) error {
-		if result := tx.Omit("FeaturedImage", "Tags", "Links").Save(event); result.Error != nil {
+		if result := tx.Omit("FeaturedImage", "FeaturedImageHighRes", "Tags", "Links").Save(event); result.Error != nil {
 			return result.Error
 		}
 

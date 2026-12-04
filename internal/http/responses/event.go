@@ -99,22 +99,23 @@ func (f *EventFeedPublic) Publicize(feed *models.EventFeedInternal, eventDomain 
 }
 
 type EventRequestPublic struct {
-	Title                string            `json:"title"`
-	Slug                 string            `json:"slug"`
-	StartsAt             time.Time         `json:"startsAt"`
-	EndsAt               time.Time         `json:"endsAt"`
-	LocationID           *uint             `json:"locationId"`
-	LocationName         string            `json:"locationName"`
-	Address              string            `json:"address"`
-	City                 string            `json:"city"`
-	State                string            `json:"state"`
-	Zip                  string            `json:"zip"`
-	FeaturedImageAssetID *uint             `json:"featuredImageAssetId"`
-	FeaturedImageAltText string            `json:"featuredImageAltText"`
-	Excerpt              string            `json:"excerpt"`
-	Body                 string            `json:"body"`
-	Tags                 []string          `json:"tags"`
-	Links                []EventLinkPublic `json:"links"`
+	Title                       string            `json:"title"`
+	Slug                        string            `json:"slug"`
+	StartsAt                    time.Time         `json:"startsAt"`
+	EndsAt                      time.Time         `json:"endsAt"`
+	LocationID                  *uint             `json:"locationId"`
+	LocationName                string            `json:"locationName"`
+	Address                     string            `json:"address"`
+	City                        string            `json:"city"`
+	State                       string            `json:"state"`
+	Zip                         string            `json:"zip"`
+	FeaturedImageAssetID        *uint             `json:"featuredImageAssetId"`
+	FeaturedImageHighResAssetID *uint             `json:"featuredImageHighResAssetId"`
+	FeaturedImageAltText        string            `json:"featuredImageAltText"`
+	Excerpt                     string            `json:"excerpt"`
+	Body                        string            `json:"body"`
+	Tags                        []string          `json:"tags"`
+	Links                       []EventLinkPublic `json:"links"`
 }
 
 type EventLinkPublic struct {
@@ -132,9 +133,11 @@ func (r *EventRequestPublic) InternalizeLinks() []models.EventLinkInternal {
 }
 
 type eventFeaturedImageResponsePublic struct {
-	AssetID uint   `json:"assetId"`
-	URL     string `json:"url"`
-	AltText string `json:"altText"`
+	AssetID        uint   `json:"assetId"`
+	URL            string `json:"url"`
+	HighResAssetID *uint  `json:"highResAssetId"`
+	HighResURL     string `json:"highResUrl"`
+	AltText        string `json:"altText"`
 }
 
 type EventResponsePublic struct {
@@ -170,9 +173,11 @@ func (e *EventResponsePublic) Publicize(event *models.EventInternal) {
 	e.Zip = event.Zip
 	if event.FeaturedImageAssetID != nil {
 		e.FeaturedImage = &eventFeaturedImageResponsePublic{
-			AssetID: *event.FeaturedImageAssetID,
-			URL:     event.FeaturedImageURL,
-			AltText: event.FeaturedImageAltText,
+			AssetID:        *event.FeaturedImageAssetID,
+			URL:            event.FeaturedImageURL,
+			HighResAssetID: event.FeaturedImageHighResAssetID,
+			HighResURL:     event.FeaturedImageHighResURL,
+			AltText:        event.FeaturedImageAltText,
 		}
 	}
 	e.Excerpt = event.Excerpt
