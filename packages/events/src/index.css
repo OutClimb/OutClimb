@@ -10,6 +10,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --color-line: #e2e1ee;
+  --color-chip: #f3f2fb;
+  --color-highlight: #7877e6;
+  --color-segment-ink: #4a4966;
+  --shadow-card: 0 1px 2px 0 rgb(16 15 40 / 0.05);
+  --shadow-control: 0 1px 2px 0 rgb(16 15 40 / 0.06);
+  --shadow-segment: 0 1px 2px 0 rgb(16 15 40 / 0.12);
+  --shadow-input: 0 1px 2px 0 rgb(16 15 40 / 0.04);
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
