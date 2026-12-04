@@ -2,7 +2,7 @@ const SITE_URL = 'https://outclimb.gay'
 export const DONATE_URL = 'https://donate.outclimb.gay'
 
 export const NAVIGATION_LINKS = [
-  { label: 'Events', href: `${SITE_URL}/events` },
+  { label: 'Events', href: `https://events.outclimb.gay` },
   { label: 'About Us', href: `${SITE_URL}/about-us` },
   { label: 'Community', href: `${SITE_URL}/community` },
   { label: 'Blog', href: `${SITE_URL}/blog` },
