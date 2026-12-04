@@ -95,7 +95,7 @@ func (a *appLayer) buildFeedEvent(storedEvent *store.Event) (*models.EventIntern
 }
 
 func (a *appLayer) attachFeaturedImage(event *models.EventInternal, storedEvent *store.Event) error {
-	if storedEvent.FeaturedImage.ID == 0 {
+	if storedEvent.FeaturedImage == nil {
 		return nil
 	}
 
@@ -121,7 +121,7 @@ func (a *appLayer) internalizeEvent(storedEvent *store.Event) (*models.EventInte
 	return event, nil
 }
 
-func (a *appLayer) CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
+func (a *appLayer) CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
 	tags = normalizeEventTags(tags)
 	links = normalizeEventLinks(links)
 	if err := a.validateEvent(title, slug, startsAt, endsAt, locationName, address, city, state, zip, featuredImageAssetID, featuredImageAltText, excerpt, body, tags, links); err != nil {
@@ -136,7 +136,7 @@ func (a *appLayer) CreateEvent(user *models.UserInternal, title, slug string, st
 	return a.internalizeEvent(event)
 }
 
-func (a *appLayer) UpdateEvent(user *models.UserInternal, id uint, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
+func (a *appLayer) UpdateEvent(user *models.UserInternal, id uint, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
 	tags = normalizeEventTags(tags)
 	links = normalizeEventLinks(links)
 	if err := a.validateEvent(title, slug, startsAt, endsAt, locationName, address, city, state, zip, featuredImageAssetID, featuredImageAltText, excerpt, body, tags, links); err != nil {
@@ -198,7 +198,7 @@ func newInvalidEventError(reason string) error {
 	return fmt.Errorf("%w: %s", ErrInvalidEvent, reason)
 }
 
-func (a *appLayer) validateEvent(title, slug string, startsAt, endsAt time.Time, locationName, address, city, state, zip string, featuredImageAssetID uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) error {
+func (a *appLayer) validateEvent(title, slug string, startsAt, endsAt time.Time, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) error {
 	requiredTexts := []struct {
 		field string
 		value string
@@ -210,7 +210,6 @@ func (a *appLayer) validateEvent(title, slug string, startsAt, endsAt time.Time,
 		{"city", city},
 		{"state", state},
 		{"zip", zip},
-		{"featured image alt text", featuredImageAltText},
 		{"excerpt", excerpt},
 		{"body", body},
 	}
@@ -228,14 +227,7 @@ func (a *appLayer) validateEvent(title, slug string, startsAt, endsAt time.Time,
 		return newInvalidEventError("end time must be after start time")
 	}
 
-	if featuredImageAssetID == 0 {
-		return newInvalidEventError("featured image is required")
-	}
-
-	if _, err := a.store.GetAsset(featuredImageAssetID); err != nil {
-		if errors.Is(err, store.ErrAssetNotFound) {
-			return newInvalidEventError("featured image does not exist")
-		}
+	if err := a.validateEventFeaturedImage(featuredImageAssetID, featuredImageAltText); err != nil {
 		return err
 	}
 
@@ -249,6 +241,25 @@ func (a *appLayer) validateEvent(title, slug string, startsAt, endsAt time.Time,
 		if err := validateEventLink(link); err != nil {
 			return err
 		}
+	}
+
+	return nil
+}
+
+func (a *appLayer) validateEventFeaturedImage(featuredImageAssetID *uint, featuredImageAltText string) error {
+	if featuredImageAssetID == nil {
+		return nil
+	}
+
+	if len(featuredImageAltText) == 0 {
+		return newInvalidEventError("featured image alt text is required")
+	}
+
+	if _, err := a.store.GetAsset(*featuredImageAssetID); err != nil {
+		if errors.Is(err, store.ErrAssetNotFound) {
+			return newInvalidEventError("featured image does not exist")
+		}
+		return err
 	}
 
 	return nil

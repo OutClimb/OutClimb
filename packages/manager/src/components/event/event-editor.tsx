@@ -32,6 +32,7 @@ const REQUIRED_FIELD_MESSAGE = 'Please fill in this field'
 const END_BEFORE_START_MESSAGE = 'End must be after the start'
 const SAVE_FAILED_MESSAGE = 'An error occurred while saving the event. Please try again.'
 const NO_LOCATION_VALUE = 'none'
+const NO_FEATURED_IMAGE_VALUE = 'none'
 const DATE_FORMAT = 'yyyy-MM-dd'
 const DATETIME_LOCAL_FORMAT = "yyyy-MM-dd'T'HH:mm"
 const IMAGE_FILE_NAME_PATTERN = /\.(jpe?g|png|svg|webp)$/i
@@ -70,7 +71,7 @@ const emptyData: EditorData = {
   city: '',
   state: '',
   zip: '',
-  featuredImageAssetId: '',
+  featuredImageAssetId: NO_FEATURED_IMAGE_VALUE,
   featuredImageAltText: '',
   excerpt: '',
   body: '',
@@ -106,8 +107,6 @@ const requiredTextFields: Array<EditorTextField> = [
   'city',
   'state',
   'zip',
-  'featuredImageAssetId',
-  'featuredImageAltText',
   'excerpt',
   'body',
 ]
@@ -128,8 +127,8 @@ function dataFromEvent(event: Event): EditorData {
     city: event.city,
     state: event.state,
     zip: event.zip,
-    featuredImageAssetId: String(event.featuredImage.assetId),
-    featuredImageAltText: event.featuredImage.altText,
+    featuredImageAssetId: event.featuredImage === null ? NO_FEATURED_IMAGE_VALUE : String(event.featuredImage.assetId),
+    featuredImageAltText: event.featuredImage?.altText ?? '',
     excerpt: event.excerpt,
     body: event.body,
     tags: event.tags,
@@ -146,6 +145,10 @@ function validate(data: EditorData): EditorErrors {
     }
   }
 
+  if (hasFeaturedImage(data) && !data.featuredImageAltText.trim()) {
+    errors.featuredImageAltText = REQUIRED_FIELD_MESSAGE
+  }
+
   const startsAtMs = parseInTimezone(data.startsAt)
   const endsAtMs = parseInTimezone(data.endsAt)
   if (startsAtMs !== null && endsAtMs !== null && endsAtMs <= startsAtMs) {
@@ -155,7 +158,13 @@ function validate(data: EditorData): EditorErrors {
   return errors
 }
 
+function hasFeaturedImage(data: EditorData): boolean {
+  return data.featuredImageAssetId !== NO_FEATURED_IMAGE_VALUE
+}
+
 function buildRequest(data: EditorData): EventRequest {
+  const includesFeaturedImage = hasFeaturedImage(data)
+
   return {
     title: data.title.trim(),
     slug: data.slug.trim(),
@@ -167,8 +176,8 @@ function buildRequest(data: EditorData): EventRequest {
     city: data.city.trim(),
     state: data.state.trim(),
     zip: data.zip.trim(),
-    featuredImageAssetId: Number(data.featuredImageAssetId),
-    featuredImageAltText: data.featuredImageAltText.trim(),
+    featuredImageAssetId: includesFeaturedImage ? Number(data.featuredImageAssetId) : null,
+    featuredImageAltText: includesFeaturedImage ? data.featuredImageAltText.trim() : '',
     excerpt: data.excerpt.trim(),
     body: data.body.trim(),
     tags: data.tags,
@@ -539,6 +548,7 @@ export function EventEditor({ initialEvent, onSave, submitLabel, submitLoadingLa
                   <SelectValue placeholder="Select an image" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value={NO_FEATURED_IMAGE_VALUE}>No image</SelectItem>
                   {imageAssets.map((asset) => (
                     <SelectItem key={asset.id} value={String(asset.id)}>
                       {asset.fileName}

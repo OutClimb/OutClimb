@@ -38,8 +38,8 @@ type Event struct {
 	City                 string
 	State                string
 	Zip                  string
-	FeaturedImageAssetID uint
-	FeaturedImage        Asset `gorm:"foreignKey:FeaturedImageAssetID"`
+	FeaturedImageAssetID *uint
+	FeaturedImage        *Asset `gorm:"foreignKey:FeaturedImageAssetID"`
 	FeaturedImageAltText string
 	Excerpt              string
 	Body                 string
@@ -47,7 +47,7 @@ type Event struct {
 	Links                []EventLink
 }
 
-func (s *storeLayer) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
+func (s *storeLayer) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
 	event := Event{
 		Title:                title,
 		Slug:                 slug,
@@ -146,7 +146,7 @@ func (s *storeLayer) GetEventsBetween(start, end time.Time) (*[]Event, error) {
 	return &events, nil
 }
 
-func (s *storeLayer) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
+func (s *storeLayer) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
 	event, err := s.GetEvent(id)
 	if err != nil {
 		return nil, err

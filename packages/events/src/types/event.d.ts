@@ -21,7 +21,7 @@ export interface PublicEvent {
   city: string
   state: string
   zip: string
-  featuredImage: EventFeaturedImage
+  featuredImage: EventFeaturedImage | null
   excerpt: string
   body: string
   tags: string[]

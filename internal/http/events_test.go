@@ -77,7 +77,7 @@ func (f *fakeEventApp) GetAllEvents() (*[]models.EventInternal, error) {
 	return &[]models.EventInternal{*newTestEventInternal(eventTestExistingID)}, nil
 }
 
-func (f *fakeEventApp) CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
+func (f *fakeEventApp) CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
 	f.createdTitle = title
 	f.createdTags = tags
 	f.createdLinks = links
@@ -93,13 +93,15 @@ func (f *fakeEventApp) DeleteEvent(id uint) error {
 }
 
 func newTestEventInternal(id uint) *models.EventInternal {
+	featuredImageAssetID := uint(3)
+
 	return &models.EventInternal{
 		ID:                   id,
 		Title:                "Night Climb",
 		StartsAt:             time.Date(2026, time.December, 2, 0, 0, 0, 0, time.UTC),
 		EndsAt:               time.Date(2026, time.December, 2, 2, 0, 0, 0, time.UTC),
 		LocationName:         "Gym",
-		FeaturedImageAssetID: 3,
+		FeaturedImageAssetID: &featuredImageAssetID,
 		FeaturedImageURL:     "https://assets.example.test/poster",
 		Excerpt:              "Climb",
 		Body:                 "Hello",

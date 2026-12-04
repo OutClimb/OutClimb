@@ -46,14 +46,14 @@ func (f *fakeEventStore) GetAsset(id uint) (*store.Asset, error) {
 	return &store.Asset{}, nil
 }
 
-func (f *fakeEventStore) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
+func (f *fakeEventStore) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
 	f.savedEvent = &store.Event{Title: title, Slug: slug, StartsAt: startsAt, EndsAt: endsAt}
 	f.savedTagNames = tagNames
 	f.savedLinks = links
 	return f.savedEvent, nil
 }
 
-func (f *fakeEventStore) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
+func (f *fakeEventStore) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
 	f.savedEvent = &store.Event{Title: title, Slug: slug, StartsAt: startsAt, EndsAt: endsAt}
 	f.savedTagNames = tagNames
 	f.savedLinks = links
@@ -143,7 +143,7 @@ func TestGetEventsForMonthUsesCentralTimeMonthBoundaries(t *testing.T) {
 
 func TestGetEventsForMonthIncludesFeaturedImageURLAndType(t *testing.T) {
 	eventWithImage := newEventAt(t, 1, "2026-12-05T18:00:00-06:00")
-	eventWithImage.FeaturedImage = store.Asset{FileName: "poster.png"}
+	eventWithImage.FeaturedImage = &store.Asset{FileName: "poster.png"}
 	eventWithImage.FeaturedImage.ID = 9
 	app := newEventTestApp(t, eventWithImage)
 
@@ -187,7 +187,7 @@ type eventInput struct {
 	city                 string
 	state                string
 	zip                  string
-	assetID              uint
+	assetID              *uint
 	featuredImageAltText string
 	excerpt              string
 	body                 string
@@ -196,6 +196,7 @@ type eventInput struct {
 const knownAssetID uint = 7
 
 func newValidEventInput() eventInput {
+	assetID := knownAssetID
 	startsAt := time.Date(2026, time.December, 5, 18, 0, 0, 0, time.UTC)
 
 	return eventInput{
@@ -208,7 +209,7 @@ func newValidEventInput() eventInput {
 		city:                 "Minneapolis",
 		state:                "MN",
 		zip:                  "55401",
-		assetID:              knownAssetID,
+		assetID:              &assetID,
 		featuredImageAltText: "Climber on a wall",
 		excerpt:              "Come climb",
 		body:                 "All welcome",
@@ -236,8 +237,9 @@ func TestCreateAndUpdateEventValidation(t *testing.T) {
 		{"missing body", func(in *eventInput) { in.body = "" }, ErrInvalidEvent},
 		{"end before start", func(in *eventInput) { in.endsAt = in.startsAt.Add(-time.Minute) }, ErrInvalidEvent},
 		{"end equals start", func(in *eventInput) { in.endsAt = in.startsAt }, ErrInvalidEvent},
-		{"no featured image", func(in *eventInput) { in.assetID = 0 }, ErrInvalidEvent},
-		{"unknown featured image", func(in *eventInput) { in.assetID = 99 }, ErrInvalidEvent},
+		{"no featured image", func(in *eventInput) { in.assetID = nil }, nil},
+		{"no featured image or alt text", func(in *eventInput) { in.assetID = nil; in.featuredImageAltText = "" }, nil},
+		{"unknown featured image", func(in *eventInput) { unknownAssetID := uint(99); in.assetID = &unknownAssetID }, ErrInvalidEvent},
 	}
 
 	user := &models.UserInternal{Username: "tester"}

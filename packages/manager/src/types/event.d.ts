@@ -27,7 +27,7 @@ export interface Event {
   city: string
   state: string
   zip: string
-  featuredImage: EventFeaturedImage
+  featuredImage: EventFeaturedImage | null
   excerpt: string
   body: string
   tags: Array<string>
@@ -45,7 +45,7 @@ export interface EventRequest {
   city: string
   state: string
   zip: string
-  featuredImageAssetId: number
+  featuredImageAssetId: number | null
   featuredImageAltText: string
   excerpt: string
   body: string

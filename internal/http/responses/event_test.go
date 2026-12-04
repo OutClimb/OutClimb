@@ -16,6 +16,7 @@
 package responses
 
 import (
+	"encoding/json"
 	"encoding/xml"
 	"strings"
 	"testing"
@@ -83,5 +84,18 @@ func TestPublicizeOmitsMediaAndContentWhenEmpty(t *testing.T) {
 
 	if strings.Contains(string(output), "content") || strings.Contains(string(output), "<category") {
 		t.Errorf("unexpected media, content or category element: %s", output)
+	}
+}
+
+func TestPublicizeEventWithoutFeaturedImageReturnsNullImage(t *testing.T) {
+	var resp EventResponsePublic
+	resp.Publicize(&models.EventInternal{ID: 1, Title: "No Poster"})
+	output, err := json.Marshal(resp)
+	if err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+
+	if !strings.Contains(string(output), `"featuredImage":null`) {
+		t.Errorf("expected null featured image in %s", output)
 	}
 }

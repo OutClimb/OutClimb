@@ -109,7 +109,7 @@ type EventRequestPublic struct {
 	City                 string            `json:"city"`
 	State                string            `json:"state"`
 	Zip                  string            `json:"zip"`
-	FeaturedImageAssetID uint              `json:"featuredImageAssetId"`
+	FeaturedImageAssetID *uint             `json:"featuredImageAssetId"`
 	FeaturedImageAltText string            `json:"featuredImageAltText"`
 	Excerpt              string            `json:"excerpt"`
 	Body                 string            `json:"body"`
@@ -138,22 +138,22 @@ type eventFeaturedImageResponsePublic struct {
 }
 
 type EventResponsePublic struct {
-	ID            uint                             `json:"id"`
-	Title         string                           `json:"title"`
-	Slug          string                           `json:"slug"`
-	StartsAt      time.Time                        `json:"startsAt"`
-	EndsAt        time.Time                        `json:"endsAt"`
-	LocationID    *uint                            `json:"locationId"`
-	LocationName  string                           `json:"locationName"`
-	Address       string                           `json:"address"`
-	City          string                           `json:"city"`
-	State         string                           `json:"state"`
-	Zip           string                           `json:"zip"`
-	FeaturedImage eventFeaturedImageResponsePublic `json:"featuredImage"`
-	Excerpt       string                           `json:"excerpt"`
-	Body          string                           `json:"body"`
-	Tags          []string                         `json:"tags"`
-	Links         []EventLinkPublic                `json:"links"`
+	ID            uint                              `json:"id"`
+	Title         string                            `json:"title"`
+	Slug          string                            `json:"slug"`
+	StartsAt      time.Time                         `json:"startsAt"`
+	EndsAt        time.Time                         `json:"endsAt"`
+	LocationID    *uint                             `json:"locationId"`
+	LocationName  string                            `json:"locationName"`
+	Address       string                            `json:"address"`
+	City          string                            `json:"city"`
+	State         string                            `json:"state"`
+	Zip           string                            `json:"zip"`
+	FeaturedImage *eventFeaturedImageResponsePublic `json:"featuredImage"`
+	Excerpt       string                            `json:"excerpt"`
+	Body          string                            `json:"body"`
+	Tags          []string                          `json:"tags"`
+	Links         []EventLinkPublic                 `json:"links"`
 }
 
 func (e *EventResponsePublic) Publicize(event *models.EventInternal) {
@@ -168,10 +168,12 @@ func (e *EventResponsePublic) Publicize(event *models.EventInternal) {
 	e.City = event.City
 	e.State = event.State
 	e.Zip = event.Zip
-	e.FeaturedImage = eventFeaturedImageResponsePublic{
-		AssetID: event.FeaturedImageAssetID,
-		URL:     event.FeaturedImageURL,
-		AltText: event.FeaturedImageAltText,
+	if event.FeaturedImageAssetID != nil {
+		e.FeaturedImage = &eventFeaturedImageResponsePublic{
+			AssetID: *event.FeaturedImageAssetID,
+			URL:     event.FeaturedImageURL,
+			AltText: event.FeaturedImageAltText,
+		}
 	}
 	e.Excerpt = event.Excerpt
 	e.Body = event.Body

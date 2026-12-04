@@ -35,7 +35,7 @@ type EventInternal struct {
 	City                 string
 	State                string
 	Zip                  string
-	FeaturedImageAssetID uint
+	FeaturedImageAssetID *uint
 	FeaturedImageAltText string
 	FeaturedImageURL     string
 	FeaturedImageType    string
