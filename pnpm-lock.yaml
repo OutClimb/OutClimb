@@ -215,7 +215,7 @@ importers:
         specifier: ^17.6.1
         version: 17.6.1
       node:
-        specifier: runtime:lts
+        specifier: runtime:^26
         version: runtime:26.13.1
       oxfmt:
         specifier: ^0.78.0
