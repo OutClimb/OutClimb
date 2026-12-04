@@ -9,7 +9,7 @@ const RootLayout = () => {
     <>
       <HeadContent />
       <div className="flex min-h-screen flex-col bg-page text-ink">
-        <SiteHeader />
+        <SiteHeader activeLink="Events" />
         <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-7 pb-14 md:px-6 md:pb-22">
           <Outlet />
         </main>

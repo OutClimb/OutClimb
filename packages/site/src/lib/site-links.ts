@@ -7,7 +7,9 @@ export const NAVIGATION_LINKS = [
   { label: 'Community', href: `${SITE_URL}/community` },
   { label: 'Blog', href: `${SITE_URL}/blog` },
   { label: 'Contact', href: `${SITE_URL}/contact` },
-]
+] as const
+
+export type NavigationLabel = (typeof NAVIGATION_LINKS)[number]['label']
 
 export const FOOTER_EXPLORE_LINKS = [...NAVIGATION_LINKS.slice(0, 4), { label: 'Donate', href: DONATE_URL }]
 

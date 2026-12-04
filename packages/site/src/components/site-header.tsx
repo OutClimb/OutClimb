@@ -1,12 +1,37 @@
 import { useState } from 'react'
 import { cn } from 'cn'
 import { HandHeart, Menu, X } from 'lucide-react'
-import { DONATE_URL, HOME_URL, NAVIGATION_LINKS } from '../lib/site-links'
+import { DONATE_URL, HOME_URL, NAVIGATION_LINKS, type NavigationLabel } from '../lib/site-links'
 import { SiteLogo } from './site-logo'
 
-const NAVIGATION_LINK_CLASS = 'rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-track'
+const NAVIGATION_LINK_CLASS = 'rounded-lg px-3 py-2.5 text-sm font-medium'
+const INACTIVE_NAVIGATION_LINK_CLASS = 'text-ink hover:bg-track'
+const ACTIVE_NAVIGATION_LINK_CLASS = 'bg-tint-soft text-tint-ink'
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  activeLink?: NavigationLabel
+}
+
+type NavigationLinksProps = {
+  activeLink?: NavigationLabel
+}
+
+function NavigationLinks({ activeLink }: NavigationLinksProps) {
+  return NAVIGATION_LINKS.map((link) => {
+    const isActive = link.label === activeLink
+    return (
+      <a
+        key={link.label}
+        href={link.href}
+        aria-current={isActive ? 'page' : undefined}
+        className={cn(NAVIGATION_LINK_CLASS, isActive ? ACTIVE_NAVIGATION_LINK_CLASS : INACTIVE_NAVIGATION_LINK_CLASS)}>
+        {link.label}
+      </a>
+    )
+  })
+}
+
+export function SiteHeader({ activeLink }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -17,11 +42,7 @@ export function SiteHeader() {
         </a>
 
         <div className="hidden items-center gap-0.5 md:flex">
-          {NAVIGATION_LINKS.map((link) => (
-            <a key={link.label} href={link.href} className={NAVIGATION_LINK_CLASS}>
-              {link.label}
-            </a>
-          ))}
+          <NavigationLinks activeLink={activeLink} />
         </div>
 
         <a
@@ -49,11 +70,7 @@ export function SiteHeader() {
         )}>
         <div className="overflow-hidden">
           <div className="flex flex-col gap-0.5 border-t border-[#e2e1ee] px-4 py-2">
-            {NAVIGATION_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className={NAVIGATION_LINK_CLASS}>
-                {link.label}
-              </a>
-            ))}
+            <NavigationLinks activeLink={activeLink} />
           </div>
         </div>
       </div>
