@@ -19,8 +19,8 @@ function EventDateBadge({ startsAt, isNextUp }: { startsAt: string; isNextUp: bo
   return (
     <div
       className={cn(
-        'flex h-15.5 w-14 shrink-0 flex-col items-center justify-center rounded-[10px] text-ink md:h-19 md:w-18',
-        isNextUp ? 'bg-highlight' : 'bg-chip',
+        'flex h-15.5 w-14 shrink-0 flex-col items-center justify-center rounded-[10px] md:h-19 md:w-18',
+        isNextUp ? 'bg-brand text-white' : 'bg-chip text-ink',
       )}>
       <span className="text-xs font-semibold tracking-[0.06em]">{weekday}</span>
       <span className="text-[22px] leading-[1.05] font-extrabold md:text-[28px]">{day}</span>
