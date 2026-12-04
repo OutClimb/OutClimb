@@ -20,8 +20,10 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"net/mail"
 	"strings"
 	"time"
 
@@ -87,7 +89,7 @@ func (a *appLayer) subscribeNewsletterFields(formId uint, fields []store.FormFie
 			lastName = strings.TrimSpace(values[meta.LastNameFieldSlug])
 		}
 
-		if err := a.subscribeToNewsletter(email, firstName, lastName); err != nil {
+		if err := a.upsertNewsletterSubscriber(email, firstName, lastName); err != nil {
 			slog.Error("Unable to subscribe to newsletter",
 				"layer", "app",
 				"entity", "newsletter",
@@ -99,7 +101,49 @@ func (a *appLayer) subscribeNewsletterFields(formId uint, fields []store.FormFie
 	}
 }
 
-func (a *appLayer) subscribeToNewsletter(email, firstName, lastName string) error {
+func (a *appLayer) SubscribeToNewsletter(firstName, lastName, email string) error {
+	trimmedFirstName := strings.TrimSpace(firstName)
+	trimmedLastName := strings.TrimSpace(lastName)
+	trimmedEmail := strings.TrimSpace(email)
+
+	if err := validateNewsletterSignup(trimmedFirstName, trimmedLastName, trimmedEmail); err != nil {
+		return err
+	}
+
+	if err := a.upsertNewsletterSubscriber(trimmedEmail, trimmedFirstName, trimmedLastName); err != nil {
+		slog.Error("Unable to subscribe to newsletter",
+			"layer", "app",
+			"entity", "newsletter",
+			"error", err,
+		)
+		return err
+	}
+
+	return nil
+}
+
+func validateNewsletterSignup(firstName, lastName, email string) error {
+	if firstName == "" {
+		return fmt.Errorf("%w: firstName", ErrMissingField)
+	}
+
+	if lastName == "" {
+		return fmt.Errorf("%w: lastName", ErrMissingField)
+	}
+
+	if email == "" {
+		return fmt.Errorf("%w: email", ErrMissingField)
+	}
+
+	parsedAddress, err := mail.ParseAddress(email)
+	if err != nil || parsedAddress.Address != email {
+		return fmt.Errorf("%w: email", ErrInvalidField)
+	}
+
+	return nil
+}
+
+func (a *appLayer) upsertNewsletterSubscriber(email, firstName, lastName string) error {
 	if len(a.config.MailerLiteApiKey) == 0 {
 		slog.Warn("MailerLite API key not configured, skipping newsletter subscription",
 			"layer", "app",

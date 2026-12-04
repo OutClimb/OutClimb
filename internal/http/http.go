@@ -242,6 +242,8 @@ func (h *httpLayer) setupV1ApiRoutes() {
 		}
 		api.POST("/submission/:slug", middleware.RequestBodyLimit(h.config.MaxJsonBodySize), middleware.RateLimit(h.config.SubmissionRateLimit, submissionRateLimitWindow, h.useClientIP()), h.createSubmission)
 
+		api.POST("/newsletter", middleware.RequestBodyLimit(h.config.MaxJsonBodySize), middleware.RateLimit(h.config.SubmissionRateLimit, submissionRateLimitWindow, h.useClientIP()), h.createNewsletterSignup)
+
 		api.POST("/donation/checkout", middleware.Domain(h.config.DonateDomain), middleware.RequestBodyLimit(h.config.MaxJsonBodySize), middleware.RateLimit(h.config.SubmissionRateLimit, submissionRateLimitWindow, h.useClientIP()), h.createDonationCheckout)
 		api.POST("/stripe/webhook", middleware.Domain(h.config.DonateDomain), middleware.RequestBodyLimit(h.config.MaxJsonBodySize), h.handleStripeWebhook)
 
