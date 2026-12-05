@@ -2,7 +2,7 @@ import { cn } from 'cn'
 import { ArrowUpRight, Calendar, MapPin, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { EventLink, PublicEvent } from '@/types/event'
-import { buildDirectionsUrl } from '@/lib/event-list'
+import { buildDirectionsUrl, parseCoordinates } from '@/lib/event-list'
 import {
   buildGoogleCalendarUrl,
   buildIcsDataUrl,
@@ -90,9 +90,13 @@ export function EventDetailsCard({ event, className }: { event: PublicEvent; cla
 
       <DetailRow icon={MapPin} iconClassName="bg-chip text-brand" title={event.locationName}>
         <address className="text-sm leading-normal text-ink-muted not-italic">
-          {event.address}
-          <br />
-          {formatCityStateZip(event)}
+          {parseCoordinates(event.address) ?? (
+            <>
+              {event.address}
+              <br />
+              {formatCityStateZip(event)}
+            </>
+          )}
         </address>
         <a
           href={buildDirectionsUrl(event)}

@@ -3,6 +3,7 @@ import type { PublicEvent } from '@/types/event'
 export const EVENTS_TIME_ZONE = 'America/Chicago'
 export const EVENTS_LOCALE = 'en-US'
 const GOOGLE_MAPS_SEARCH_URL = 'https://www.google.com/maps/search/?api=1&query='
+const COORDINATES_PATTERN = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/
 
 export const AREAS = ['all', 'saint-paul', 'minneapolis', 'suburbs'] as const
 export type Area = (typeof AREAS)[number]
@@ -109,9 +110,17 @@ export function formatEventLocation(event: PublicEvent): string {
   return `${event.locationName}, ${event.city}`
 }
 
+export function parseCoordinates(address: string): string | null {
+  const match = COORDINATES_PATTERN.exec(address)
+  if (!match) return null
+  const [, latitude, longitude] = match
+  return `${latitude},${longitude}`
+}
+
 export function buildDirectionsUrl(event: PublicEvent): string {
-  const fullAddress = `${event.address}, ${event.city}, ${event.state} ${event.zip}`
-  return GOOGLE_MAPS_SEARCH_URL + encodeURIComponent(fullAddress)
+  const coordinates = parseCoordinates(event.address)
+  const query = coordinates ?? `${event.address}, ${event.city}, ${event.state} ${event.zip}`
+  return GOOGLE_MAPS_SEARCH_URL + encodeURIComponent(query)
 }
 
 function pluralizeMeetup(count: number): string {

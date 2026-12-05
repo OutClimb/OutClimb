@@ -1,5 +1,5 @@
 import type { PublicEvent } from '@/types/event'
-import { EVENTS_LOCALE, EVENTS_TIME_ZONE } from '@/lib/event-list'
+import { EVENTS_LOCALE, EVENTS_TIME_ZONE, parseCoordinates } from '@/lib/event-list'
 
 const GOOGLE_CALENDAR_URL = 'https://calendar.google.com/calendar/render'
 const ICS_PRODUCT_ID = '-//OutClimb//Events//EN'
@@ -69,6 +69,8 @@ export function formatCityStateZip(event: PublicEvent): string {
 }
 
 function formatFullAddress(event: PublicEvent): string {
+  const coordinates = parseCoordinates(event.address)
+  if (coordinates) return `${event.locationName}, ${coordinates}`
   return `${event.locationName}, ${event.address}, ${formatCityStateZip(event)}`
 }
 

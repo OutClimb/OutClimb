@@ -10,6 +10,7 @@ import {
   formatEventLocation,
   formatEventStartTime,
   groupEventsByMonth,
+  parseCoordinates,
 } from '@/lib/event-list'
 import { selectUpcomingEvents } from '@/api/events'
 
@@ -114,6 +115,22 @@ describe('buildDirectionsUrl', () => {
     expect(buildDirectionsUrl(buildEvent({}))).toBe(
       'https://www.google.com/maps/search/?api=1&query=1433%20W%2029th%20St%2C%20Minneapolis%2C%20MN%2055408',
     )
+  })
+
+  it('searches Google Maps for coordinates without the city, state, and zip', () => {
+    expect(buildDirectionsUrl(buildEvent({ address: ' 44.9778 , -93.2650 ' }))).toBe(
+      'https://www.google.com/maps/search/?api=1&query=44.9778%2C-93.2650',
+    )
+  })
+})
+
+describe('parseCoordinates', () => {
+  it('normalizes a latitude and longitude pair', () => {
+    expect(parseCoordinates('44.9778, -93.2650')).toBe('44.9778,-93.2650')
+  })
+
+  it('ignores street addresses', () => {
+    expect(parseCoordinates('1433 W 29th St')).toBeNull()
   })
 })
 
