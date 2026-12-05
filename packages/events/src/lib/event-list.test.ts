@@ -4,6 +4,8 @@ import {
   buildDirectionsUrl,
   classifyEventArea,
   filterEventsByArea,
+  filterEventsByTag,
+  findTagLabel,
   formatEventDateParts,
   formatEventLocation,
   formatEventStartTime,
@@ -112,5 +114,31 @@ describe('buildDirectionsUrl', () => {
     expect(buildDirectionsUrl(buildEvent({}))).toBe(
       'https://www.google.com/maps/search/?api=1&query=1433%20W%2029th%20St%2C%20Minneapolis%2C%20MN%2055408',
     )
+  })
+})
+
+describe('filterEventsByTag', () => {
+  const taggedEvents = [
+    buildEvent({ id: 1, tags: ['Bouldering', 'Beginner Friendly'] }),
+    buildEvent({ id: 2, tags: ['Top Rope'] }),
+    buildEvent({ id: 3, tags: [] }),
+  ]
+
+  it('matches tags regardless of case or surrounding whitespace', () => {
+    expect(filterEventsByTag(taggedEvents, ' beginner friendly ').map((event) => event.id)).toEqual([1])
+  })
+
+  it('returns nothing for an unknown tag', () => {
+    expect(filterEventsByTag(taggedEvents, 'lead')).toEqual([])
+  })
+})
+
+describe('findTagLabel', () => {
+  it('uses the casing from the event data', () => {
+    expect(findTagLabel([buildEvent({ tags: ['Beginner Friendly'] })], 'beginner friendly')).toBe('Beginner Friendly')
+  })
+
+  it('falls back to the requested tag when no event has it', () => {
+    expect(findTagLabel([], 'lead')).toBe('lead')
   })
 })

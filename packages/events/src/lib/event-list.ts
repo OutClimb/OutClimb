@@ -29,6 +29,21 @@ export function filterEventsByArea(events: PublicEvent[], area: Area): PublicEve
   return events.filter((event) => classifyEventArea(event.city) === area)
 }
 
+function normalizeTag(tag: string): string {
+  return tag.trim().toLowerCase()
+}
+
+export function filterEventsByTag(events: PublicEvent[], tag: string): PublicEvent[] {
+  const normalizedTag = normalizeTag(tag)
+  return events.filter((event) => event.tags.some((eventTag) => normalizeTag(eventTag) === normalizedTag))
+}
+
+export function findTagLabel(events: PublicEvent[], tag: string): string {
+  const normalizedTag = normalizeTag(tag)
+  const matchingTag = events.flatMap((event) => event.tags).find((eventTag) => normalizeTag(eventTag) === normalizedTag)
+  return matchingTag ?? tag
+}
+
 export interface EventMonthGroup {
   label: string
   events: PublicEvent[]

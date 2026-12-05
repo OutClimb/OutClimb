@@ -1,9 +1,11 @@
-export function EventsHero() {
+const DEFAULT_HERO_TITLE = 'Events'
+
+export function EventsHero({ title = DEFAULT_HERO_TITLE }: { title?: string }) {
   return (
     <section className="grid items-start gap-5 pb-8 md:gap-8 md:pt-7 lg:grid-cols-2">
       <div className="flex flex-col gap-3.5">
         <h1 className="text-[1.875rem] leading-[1.15] font-extrabold tracking-tight text-ink md:text-5xl lg:text-[3.2rem]">
-          Events
+          {title}
         </h1>
         <span className="text-lg font-semibold text-brand">Climb with us</span>
         <p className="max-w-[560px] text-lg leading-[1.6] text-ink-soft">
