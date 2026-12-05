@@ -90,7 +90,7 @@ function EventDetailPage() {
         )}>
         {event.featuredImage && <EventFeaturedImageBanner image={event.featuredImage} className="[grid-area:img]" />}
         <EventDetailHeader event={event} className="[grid-area:head]" />
-        <EventDetailsCard event={event} className="[grid-area:aside]" />
+        <EventDetailsCard event={event} className="[grid-area:aside] lg:sticky lg:top-24" />
         <article className="max-w-[720px] [grid-area:body]">
           <EventMarkdown markdown={event.body} />
           <QuestionsCallout />
