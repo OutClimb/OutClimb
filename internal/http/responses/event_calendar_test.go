@@ -88,6 +88,18 @@ func TestEventCalendarMapsEventToVEvent(t *testing.T) {
 	}
 }
 
+func TestEventCalendarOmitsCityStateZipForCoordinates(t *testing.T) {
+	event := newCalendarTestEvent()
+	event.Address = " 44.9778 , -93.2650 "
+
+	lines := unfoldCalendarLines(renderTestCalendar(t, event))
+
+	want := `LOCATION:Gym\, 44.9778\,-93.2650`
+	if !slices.Contains(lines, want) {
+		t.Errorf("calendar missing line %q\n%s", want, strings.Join(lines, "\n"))
+	}
+}
+
 func TestEventCalendarEscapesText(t *testing.T) {
 	event := newCalendarTestEvent()
 	event.Title = `Climb; Chalk, Ropes \ More`

@@ -18,6 +18,7 @@
 package responses
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -107,9 +108,23 @@ func formatCalendarTime(value time.Time) string {
 	return value.UTC().Format(calendarUTCTimeLayout)
 }
 
+var coordinatesPattern = regexp.MustCompile(`^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$`)
+
+func parseCoordinates(address string) (string, bool) {
+	match := coordinatesPattern.FindStringSubmatch(address)
+	if match == nil {
+		return "", false
+	}
+
+	latitude, longitude := match[1], match[2]
+	return latitude + "," + longitude, true
+}
+
 func formatEventLocation(event *models.EventInternal) string {
-	stateAndZip := strings.TrimSpace(event.State + " " + event.Zip)
-	parts := []string{event.LocationName, event.Address, event.City, stateAndZip}
+	parts := []string{event.LocationName, event.Address, event.City, strings.TrimSpace(event.State + " " + event.Zip)}
+	if coordinates, isCoordinates := parseCoordinates(event.Address); isCoordinates {
+		parts = []string{event.LocationName, coordinates}
+	}
 
 	nonEmptyParts := make([]string, 0, len(parts))
 	for _, part := range parts {
