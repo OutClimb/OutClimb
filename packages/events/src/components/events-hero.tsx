@@ -5,7 +5,7 @@ export function EventsHero() {
         <h1 className="text-[1.875rem] leading-[1.15] font-extrabold tracking-tight text-ink md:text-5xl lg:text-[3.2rem]">
           Events
         </h1>
-        <span className="text-xl font-semibold text-brand">Climb with us</span>
+        <span className="text-lg font-semibold text-brand">Climb with us</span>
         <p className="max-w-[560px] text-lg leading-[1.6] text-ink-soft">
           Meetups at climbing gyms all over the Twin Cities. Every events is beginner friendly — no experience or gear
           needed.

@@ -16,12 +16,12 @@ export function EventFeaturedImageBanner({ image, className }: { image: EventFea
 export function EventDetailHeader({ event, className }: { event: PublicEvent; className?: string }) {
   return (
     <header className={cn('flex flex-col gap-4', className)}>
-      <time dateTime={event.startsAt} className="text-sm font-semibold tracking-[0.08em] text-brand uppercase">
-        {formatEventDateLabel(event.startsAt)}
-      </time>
       <h1 className="text-[2rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-ink md:text-[2.4rem] lg:text-[3.5rem]">
         {event.title}
       </h1>
+      <time dateTime={event.startsAt} className="text-lg font-semibold text-brand">
+        {formatEventDateLabel(event.startsAt)}
+      </time>
       {event.tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {event.tags.map((tag) => (
