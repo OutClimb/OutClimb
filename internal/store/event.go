@@ -135,27 +135,19 @@ func (s *storeLayer) GetEvent(id uint) (*Event, error) {
 	return &event, nil
 }
 
-// GetEventsBetween returns events starting at or after start and before end.
-func (s *storeLayer) GetEventsBetween(start, end time.Time) (*[]Event, error) {
+// GetEventsInRange returns events starting at or after start and before end.
+// A nil bound leaves that side of the range open.
+func (s *storeLayer) GetEventsInRange(start, end *time.Time) (*[]Event, error) {
 	events := []Event{}
 
 	query := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).
-		Where("starts_at >= ? AND starts_at < ?", start, end).
 		Order("starts_at")
-	if result := query.Find(&events); result.Error != nil {
-		return &[]Event{}, result.Error
+	if start != nil {
+		query = query.Where("starts_at >= ?", *start)
 	}
-
-	return &events, nil
-}
-
-// GetEventsStartingFrom returns events starting at or after start.
-func (s *storeLayer) GetEventsStartingFrom(start time.Time) (*[]Event, error) {
-	events := []Event{}
-
-	query := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).
-		Where("starts_at >= ?", start).
-		Order("starts_at")
+	if end != nil {
+		query = query.Where("starts_at < ?", *end)
+	}
 	if result := query.Find(&events); result.Error != nil {
 		return &[]Event{}, result.Error
 	}

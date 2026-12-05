@@ -49,10 +49,7 @@ var (
 	ErrInvalidDateRange = errors.New("end date must be after start date")
 )
 
-// GetEventFeed returns events starting on or after startDate and before endDate,
-// where both are calendar dates in the events timezone. A nil startDate means
-// now, and a nil endDate means no upper bound.
-func (a *appLayer) GetEventFeed(startDate, endDate *time.Time) (*models.EventFeedInternal, error) {
+func (a *appLayer) GetEventFeed(startDate, endDate *time.Time, includePast bool) (*models.EventFeedInternal, error) {
 	if startDate != nil && endDate != nil && !endDate.After(*startDate) {
 		return nil, ErrInvalidDateRange
 	}
@@ -62,17 +59,22 @@ func (a *appLayer) GetEventFeed(startDate, endDate *time.Time) (*models.EventFee
 		return nil, err
 	}
 
-	start := time.Now()
+	var start *time.Time
 	if startDate != nil {
-		start = startOfDayIn(*startDate, centralTime)
+		startOfStartDate := startOfDayIn(*startDate, centralTime)
+		start = &startOfStartDate
+	} else if !includePast {
+		now := time.Now()
+		start = &now
 	}
 
-	var events *[]store.Event
-	if endDate == nil {
-		events, err = a.store.GetEventsStartingFrom(start)
-	} else {
-		events, err = a.store.GetEventsBetween(start, startOfDayIn(*endDate, centralTime))
+	var end *time.Time
+	if endDate != nil {
+		startOfEndDate := startOfDayIn(*endDate, centralTime)
+		end = &startOfEndDate
 	}
+
+	events, err := a.store.GetEventsInRange(start, end)
 	if err != nil {
 		return nil, err
 	}

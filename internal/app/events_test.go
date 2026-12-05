@@ -29,8 +29,8 @@ import (
 type fakeEventStore struct {
 	store.StoreLayer
 	events        []store.Event
-	rangeStart    time.Time
-	rangeEnd      time.Time
+	rangeStart    *time.Time
+	rangeEnd      *time.Time
 	assetURLFor   map[string]string
 	knownAssets   map[uint]bool
 	savedEvent    *store.Event
@@ -60,32 +60,20 @@ func (f *fakeEventStore) UpdateEvent(id uint, updatedBy, title, slug string, sta
 	return f.savedEvent, nil
 }
 
-func (f *fakeEventStore) GetEventsBetween(start, end time.Time) (*[]store.Event, error) {
+func (f *fakeEventStore) GetEventsInRange(start, end *time.Time) (*[]store.Event, error) {
 	f.rangeStart = start
 	f.rangeEnd = end
 
 	inRange := []store.Event{}
 	for _, event := range f.events {
-		if !event.StartsAt.Before(start) && event.StartsAt.Before(end) {
+		afterStart := start == nil || !event.StartsAt.Before(*start)
+		beforeEnd := end == nil || event.StartsAt.Before(*end)
+		if afterStart && beforeEnd {
 			inRange = append(inRange, event)
 		}
 	}
 
 	return &inRange, nil
-}
-
-func (f *fakeEventStore) GetEventsStartingFrom(start time.Time) (*[]store.Event, error) {
-	f.rangeStart = start
-	f.rangeEnd = time.Time{}
-
-	upcoming := []store.Event{}
-	for _, event := range f.events {
-		if !event.StartsAt.Before(start) {
-			upcoming = append(upcoming, event)
-		}
-	}
-
-	return &upcoming, nil
 }
 
 func (f *fakeEventStore) FindAsset(fileName string) (string, error) {
@@ -131,7 +119,7 @@ func newCalendarDate(t *testing.T, value string) *time.Time {
 func getDecemberFeed(t *testing.T, app *appLayer) *models.EventFeedInternal {
 	t.Helper()
 
-	feed, err := app.GetEventFeed(newCalendarDate(t, "2026-12-01"), newCalendarDate(t, "2027-01-01"))
+	feed, err := app.GetEventFeed(newCalendarDate(t, "2026-12-01"), newCalendarDate(t, "2027-01-01"), false)
 	if err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
@@ -144,7 +132,7 @@ func TestGetEventFeedIncludesLateNightEventBeforeEndDate(t *testing.T) {
 	lateNovemberEvent := newEventAt(t, 1, "2026-11-30T23:30:00-06:00")
 	app := newEventTestApp(t, lateNovemberEvent)
 
-	november, err := app.GetEventFeed(newCalendarDate(t, "2026-11-01"), newCalendarDate(t, "2026-12-01"))
+	november, err := app.GetEventFeed(newCalendarDate(t, "2026-11-01"), newCalendarDate(t, "2026-12-01"), false)
 	if err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
@@ -162,18 +150,18 @@ func TestGetEventFeedUsesCentralTimeDayBoundaries(t *testing.T) {
 	fake := &fakeEventStore{}
 	app := &appLayer{store: fake}
 
-	if _, err := app.GetEventFeed(newCalendarDate(t, "2026-03-01"), newCalendarDate(t, "2026-04-01")); err != nil {
+	if _, err := app.GetEventFeed(newCalendarDate(t, "2026-03-01"), newCalendarDate(t, "2026-04-01"), false); err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
 
 	// March 8, 2026 is the US DST change, so the range starts in CST and ends in CDT.
 	wantStart := time.Date(2026, time.March, 1, 6, 0, 0, 0, time.UTC)
 	wantEnd := time.Date(2026, time.April, 1, 5, 0, 0, 0, time.UTC)
-	if !fake.rangeStart.Equal(wantStart) {
-		t.Errorf("range start = %v, want %v", fake.rangeStart.UTC(), wantStart)
+	if fake.rangeStart == nil || !fake.rangeStart.Equal(wantStart) {
+		t.Errorf("range start = %v, want %v", fake.rangeStart, wantStart)
 	}
-	if !fake.rangeEnd.Equal(wantEnd) {
-		t.Errorf("range end = %v, want %v", fake.rangeEnd.UTC(), wantEnd)
+	if fake.rangeEnd == nil || !fake.rangeEnd.Equal(wantEnd) {
+		t.Errorf("range end = %v, want %v", fake.rangeEnd, wantEnd)
 	}
 }
 
@@ -182,15 +170,15 @@ func TestGetEventFeedWithoutDatesListsUpcomingEvents(t *testing.T) {
 	app := &appLayer{store: fake}
 
 	before := time.Now()
-	if _, err := app.GetEventFeed(nil, nil); err != nil {
+	if _, err := app.GetEventFeed(nil, nil, false); err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
 	after := time.Now()
 
-	if fake.rangeStart.Before(before) || fake.rangeStart.After(after) {
+	if fake.rangeStart == nil || fake.rangeStart.Before(before) || fake.rangeStart.After(after) {
 		t.Errorf("range start = %v, want now", fake.rangeStart)
 	}
-	if !fake.rangeEnd.IsZero() {
+	if fake.rangeEnd != nil {
 		t.Errorf("range end = %v, want no end", fake.rangeEnd)
 	}
 }
@@ -200,17 +188,17 @@ func TestGetEventFeedWithOnlyEndDateStartsNow(t *testing.T) {
 	app := &appLayer{store: fake}
 
 	before := time.Now()
-	if _, err := app.GetEventFeed(nil, newCalendarDate(t, "2099-01-01")); err != nil {
+	if _, err := app.GetEventFeed(nil, newCalendarDate(t, "2099-01-01"), false); err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
 	after := time.Now()
 
 	wantEnd := time.Date(2099, time.January, 1, 6, 0, 0, 0, time.UTC)
-	if fake.rangeStart.Before(before) || fake.rangeStart.After(after) {
+	if fake.rangeStart == nil || fake.rangeStart.Before(before) || fake.rangeStart.After(after) {
 		t.Errorf("range start = %v, want now", fake.rangeStart)
 	}
-	if !fake.rangeEnd.Equal(wantEnd) {
-		t.Errorf("range end = %v, want %v", fake.rangeEnd.UTC(), wantEnd)
+	if fake.rangeEnd == nil || !fake.rangeEnd.Equal(wantEnd) {
+		t.Errorf("range end = %v, want %v", fake.rangeEnd, wantEnd)
 	}
 }
 
@@ -218,16 +206,48 @@ func TestGetEventFeedWithOnlyStartDateHasNoEnd(t *testing.T) {
 	fake := &fakeEventStore{}
 	app := &appLayer{store: fake}
 
-	if _, err := app.GetEventFeed(newCalendarDate(t, "2026-12-01"), nil); err != nil {
+	if _, err := app.GetEventFeed(newCalendarDate(t, "2026-12-01"), nil, false); err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
 
 	wantStart := time.Date(2026, time.December, 1, 6, 0, 0, 0, time.UTC)
-	if !fake.rangeStart.Equal(wantStart) {
-		t.Errorf("range start = %v, want %v", fake.rangeStart.UTC(), wantStart)
+	if fake.rangeStart == nil || !fake.rangeStart.Equal(wantStart) {
+		t.Errorf("range start = %v, want %v", fake.rangeStart, wantStart)
 	}
-	if !fake.rangeEnd.IsZero() {
+	if fake.rangeEnd != nil {
 		t.Errorf("range end = %v, want no end", fake.rangeEnd)
+	}
+}
+
+func TestGetEventFeedIncludingPastWithoutStartDateHasNoStart(t *testing.T) {
+	pastEvent := newEventAt(t, 1, "2020-01-01T18:00:00-06:00")
+	fake := &fakeEventStore{events: []store.Event{pastEvent}}
+	app := &appLayer{store: fake}
+
+	feed, err := app.GetEventFeed(nil, nil, true)
+	if err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+
+	if fake.rangeStart != nil {
+		t.Errorf("range start = %v, want no start", fake.rangeStart)
+	}
+	if len(feed.Events) != 1 {
+		t.Errorf("feed has %d events, want 1", len(feed.Events))
+	}
+}
+
+func TestGetEventFeedIncludingPastKeepsStartDate(t *testing.T) {
+	fake := &fakeEventStore{}
+	app := &appLayer{store: fake}
+
+	if _, err := app.GetEventFeed(newCalendarDate(t, "2026-12-01"), nil, true); err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+
+	wantStart := time.Date(2026, time.December, 1, 6, 0, 0, 0, time.UTC)
+	if fake.rangeStart == nil || !fake.rangeStart.Equal(wantStart) {
+		t.Errorf("range start = %v, want %v", fake.rangeStart, wantStart)
 	}
 }
 
@@ -235,7 +255,7 @@ func TestGetEventFeedRejectsEndDateNotAfterStartDate(t *testing.T) {
 	app := newEventTestApp(t)
 
 	sameDay := newCalendarDate(t, "2026-12-01")
-	if _, err := app.GetEventFeed(sameDay, sameDay); !errors.Is(err, ErrInvalidDateRange) {
+	if _, err := app.GetEventFeed(sameDay, sameDay, false); !errors.Is(err, ErrInvalidDateRange) {
 		t.Errorf("err = %v, want ErrInvalidDateRange", err)
 	}
 }

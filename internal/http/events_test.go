@@ -56,14 +56,16 @@ type fakeEventApp struct {
 	createdTags  []string
 	createdLinks []models.EventLinkInternal
 
-	feedStartDate *time.Time
-	feedEndDate   *time.Time
-	feedErr       error
+	feedStartDate   *time.Time
+	feedEndDate     *time.Time
+	feedIncludePast bool
+	feedErr         error
 }
 
-func (f *fakeEventApp) GetEventFeed(startDate, endDate *time.Time) (*models.EventFeedInternal, error) {
+func (f *fakeEventApp) GetEventFeed(startDate, endDate *time.Time, includePast bool) (*models.EventFeedInternal, error) {
 	f.feedStartDate = startDate
 	f.feedEndDate = endDate
+	f.feedIncludePast = includePast
 	if f.feedErr != nil {
 		return nil, f.feedErr
 	}
@@ -366,6 +368,96 @@ func TestEventFeedRejectsInvalidDateRange(t *testing.T) {
 
 	if recorder.Code != http.StatusBadRequest {
 		t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+	}
+}
+
+func TestEventCalendarIsRateLimited(t *testing.T) {
+	handler := newEventTestEngine(&fakeEventApp{})
+
+	var lastStatus int
+	for range eventTestRateLimit + 1 {
+		lastStatus = performEventRequest(handler, http.MethodGet, "/ics?startDate=not-a-date", "", "").Code
+	}
+
+	if lastStatus != http.StatusTooManyRequests {
+		t.Errorf("status after exceeding limit = %d, want 429", lastStatus)
+	}
+}
+
+func TestEventCalendarRejectsMalformedDates(t *testing.T) {
+	handler := newEventTestEngine(&fakeEventApp{})
+
+	recorder := performEventRequest(handler, http.MethodGet, "/ics?endDate=2026-13-01", "", "")
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+	}
+}
+
+func TestEventCalendarPassesDatesAndReturnsCalendar(t *testing.T) {
+	fake := &fakeEventApp{}
+	handler := newEventTestEngine(fake)
+
+	recorder := performEventRequest(handler, http.MethodGet, "/ics?startDate=2026-12-01&endDate=2027-01-01", "", "")
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200: %s", recorder.Code, recorder.Body.String())
+	}
+	if contentType := recorder.Header().Get("Content-Type"); contentType != "text/calendar; charset=utf-8" {
+		t.Errorf("content type = %q, want text/calendar", contentType)
+	}
+	if !strings.HasPrefix(recorder.Body.String(), "BEGIN:VCALENDAR\r\n") {
+		t.Errorf("body does not start a calendar: %q", recorder.Body.String())
+	}
+	if fake.feedStartDate == nil || fake.feedStartDate.Format(time.DateOnly) != "2026-12-01" {
+		t.Errorf("start date = %v, want 2026-12-01", fake.feedStartDate)
+	}
+	if fake.feedEndDate == nil || fake.feedEndDate.Format(time.DateOnly) != "2027-01-01" {
+		t.Errorf("end date = %v, want 2027-01-01", fake.feedEndDate)
+	}
+}
+
+func TestEventFeedsPassIncludePastToApp(t *testing.T) {
+	tests := []struct {
+		target          string
+		wantIncludePast bool
+	}{
+		{"/rss", false},
+		{"/rss?includePast=true", true},
+		{"/rss?includePast=false", false},
+		{"/ics", false},
+		{"/ics?includePast=true", true},
+		{"/ics?includePast=false", false},
+	}
+
+	for _, test := range tests {
+		t.Run(test.target, func(t *testing.T) {
+			fake := &fakeEventApp{}
+			handler := newEventTestEngine(fake)
+
+			recorder := performEventRequest(handler, http.MethodGet, test.target, "", "")
+
+			if recorder.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200: %s", recorder.Code, recorder.Body.String())
+			}
+			if fake.feedIncludePast != test.wantIncludePast {
+				t.Errorf("includePast = %v, want %v", fake.feedIncludePast, test.wantIncludePast)
+			}
+		})
+	}
+}
+
+func TestEventFeedsRejectMalformedIncludePast(t *testing.T) {
+	for _, target := range []string{"/rss?includePast=yes", "/ics?includePast=yes"} {
+		t.Run(target, func(t *testing.T) {
+			handler := newEventTestEngine(&fakeEventApp{})
+
+			recorder := performEventRequest(handler, http.MethodGet, target, "", "")
+
+			if recorder.Code != http.StatusBadRequest {
+				t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+			}
+		})
 	}
 }
 

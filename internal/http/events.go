@@ -27,32 +27,15 @@ import (
 	"time"
 
 	"github.com/OutClimb/OutClimb/internal/app"
+	"github.com/OutClimb/OutClimb/internal/app/models"
 	"github.com/OutClimb/OutClimb/internal/http/middleware"
 	"github.com/OutClimb/OutClimb/internal/http/responses"
 	"github.com/gin-gonic/gin"
 )
 
 func (h *httpLayer) getEventFeed(c *gin.Context) {
-	startDate, err := parseOptionalFeedDate(c.Query("startDate"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid startDate format, expected YYYY-MM-DD"})
-		return
-	}
-
-	endDate, err := parseOptionalFeedDate(c.Query("endDate"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid endDate format, expected YYYY-MM-DD"})
-		return
-	}
-
-	feed, err := h.app.GetEventFeed(startDate, endDate)
-	if errors.Is(err, app.ErrInvalidDateRange) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	if err != nil {
-		slog.Error("Unable to fetch events", "err", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch events"})
+	feed, ok := h.fetchEventFeedForDateQuery(c)
+	if !ok {
 		return
 	}
 
@@ -69,6 +52,51 @@ func (h *httpLayer) getEventFeed(c *gin.Context) {
 	c.Data(http.StatusOK, "application/rss+xml; charset=utf-8", append([]byte(xml.Header), output...))
 }
 
+func (h *httpLayer) getEventCalendar(c *gin.Context) {
+	feed, ok := h.fetchEventFeedForDateQuery(c)
+	if !ok {
+		return
+	}
+
+	var resp responses.EventCalendarPublic
+	resp.Publicize(feed, &h.config.EventsDomain, time.Now())
+
+	c.Data(http.StatusOK, "text/calendar; charset=utf-8", []byte(resp.Render()))
+}
+
+func (h *httpLayer) fetchEventFeedForDateQuery(c *gin.Context) (*models.EventFeedInternal, bool) {
+	startDate, err := parseOptionalFeedDate(c.Query("startDate"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid startDate format, expected YYYY-MM-DD"})
+		return nil, false
+	}
+
+	endDate, err := parseOptionalFeedDate(c.Query("endDate"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid endDate format, expected YYYY-MM-DD"})
+		return nil, false
+	}
+
+	includePast, err := parseOptionalFeedBool(c.Query("includePast"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid includePast value, expected true or false"})
+		return nil, false
+	}
+
+	feed, err := h.app.GetEventFeed(startDate, endDate, includePast)
+	if errors.Is(err, app.ErrInvalidDateRange) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return nil, false
+	}
+	if err != nil {
+		slog.Error("Unable to fetch events", "err", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch events"})
+		return nil, false
+	}
+
+	return feed, true
+}
+
 func parseOptionalFeedDate(value string) (*time.Time, error) {
 	if value == "" {
 		return nil, nil
@@ -80,6 +108,14 @@ func parseOptionalFeedDate(value string) (*time.Time, error) {
 	}
 
 	return &date, nil
+}
+
+func parseOptionalFeedBool(value string) (bool, error) {
+	if value == "" {
+		return false, nil
+	}
+
+	return strconv.ParseBool(value)
 }
 
 func (h *httpLayer) createEvent(c *gin.Context) {
