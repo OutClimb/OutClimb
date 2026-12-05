@@ -1,5 +1,12 @@
+import { notFound } from '@tanstack/react-router'
 import type { PublicEvent } from '@/types/event'
 import { apiGet } from './client'
+
+const EVENTS_URL = '/api/v1/events'
+
+export interface EventDetail {
+  event: PublicEvent
+}
 
 export function selectUpcomingEvents(events: PublicEvent[], now: Date): PublicEvent[] {
   return events
@@ -8,6 +15,16 @@ export function selectUpcomingEvents(events: PublicEvent[], now: Date): PublicEv
 }
 
 export async function fetchUpcomingEvents(): Promise<PublicEvent[]> {
-  const events = await apiGet<PublicEvent[]>('/api/v1/events')
+  const events = await apiGet<PublicEvent[]>(EVENTS_URL)
   return selectUpcomingEvents(events, new Date())
+}
+
+export async function fetchEventDetail(slug: string): Promise<EventDetail> {
+  const events = await apiGet<PublicEvent[]>(EVENTS_URL)
+  const event = events.find((candidate) => candidate.slug === slug)
+  if (!event) {
+    throw notFound()
+  }
+
+  return { event }
 }

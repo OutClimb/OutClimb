@@ -15,7 +15,10 @@
   --color-chip: #f3f2fb;
   --color-highlight: #7877e6;
   --color-segment-ink: #4a4966;
+  --color-prose: #2e2d48;
+  --color-divider: #eeedf6;
   --shadow-card: 0 1px 2px 0 rgb(16 15 40 / 0.05);
+  --shadow-panel: 0 1px 3px 0 rgb(16 15 40 / 0.08);
   --shadow-control: 0 1px 2px 0 rgb(16 15 40 / 0.06);
   --shadow-segment: 0 1px 2px 0 rgb(16 15 40 / 0.12);
   --shadow-input: 0 1px 2px 0 rgb(16 15 40 / 0.04);

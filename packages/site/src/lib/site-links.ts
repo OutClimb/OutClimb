@@ -13,9 +13,11 @@ export type NavigationLabel = (typeof NAVIGATION_LINKS)[number]['label']
 
 export const FOOTER_EXPLORE_LINKS = [...NAVIGATION_LINKS.slice(0, 4), { label: 'Donate', href: DONATE_URL }]
 
+export const DISCORD_URL = 'https://discord.gg/tf76tqW8Ae'
+
 export const FOOTER_SOCIAL_LINKS = [
   { label: 'Instagram', href: `https://www.instagram.com/outclimbmn` },
-  { label: 'Discord', href: `https://discord.gg/tf76tqW8Ae` },
+  { label: 'Discord', href: DISCORD_URL },
 ]
 
 export const HOME_URL = SITE_URL
