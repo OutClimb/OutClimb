@@ -32,8 +32,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const eventPageURLPrefix = "https://outclimb.gay/events/"
-
 func (h *httpLayer) getEventsForMonth(c *gin.Context) {
 	month, err := time.Parse("2006-01", c.Param("month"))
 	if err != nil {
