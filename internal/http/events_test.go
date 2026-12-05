@@ -305,33 +305,7 @@ func TestGetTagsIsNotShadowedByEventIDRoute(t *testing.T) {
 	}
 }
 
-func TestEventsDomainRedirectsToEventPage(t *testing.T) {
-	tests := []struct {
-		name         string
-		target       string
-		wantLocation string
-	}{
-		{"existing event", "/" + eventTestExistingSlug, "https://outclimb.gay/events/" + eventTestExistingSlug},
-		{"existing event with trailing slash", "/" + eventTestExistingSlug + "/", "https://outclimb.gay/events/" + eventTestExistingSlug},
-	}
-
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			handler := newEventTestEngine(&fakeEventApp{})
-
-			recorder := performEventRequest(handler, http.MethodGet, test.target, "", "")
-
-			if recorder.Code != http.StatusTemporaryRedirect {
-				t.Fatalf("status = %d, want %d", recorder.Code, http.StatusTemporaryRedirect)
-			}
-			if location := recorder.Header().Get("Location"); location != test.wantLocation {
-				t.Errorf("location = %q, want %q", location, test.wantLocation)
-			}
-		})
-	}
-}
-
-func TestEventsDomainServesFrontendWhenNoEventMatches(t *testing.T) {
+func TestEventsDomainServesFrontend(t *testing.T) {
 	const frontendIndexContent = "events index"
 
 	workingDirectory := t.TempDir()
@@ -342,6 +316,7 @@ func TestEventsDomainServesFrontendWhenNoEventMatches(t *testing.T) {
 		name   string
 		target string
 	}{
+		{"existing event", "/" + eventTestExistingSlug},
 		{"missing event", "/no-such-event"},
 		{"root", "/"},
 		{"nested path", "/" + eventTestExistingSlug + "/extra"},
