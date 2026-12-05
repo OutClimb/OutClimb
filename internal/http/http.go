@@ -123,9 +123,7 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 		}
 
 		if c.Request.Host == config.EventsDomain {
-			if !h.redirectToEventPage(c) {
-				h.serveFrontend(c, eventsFrontendDirectory)
-			}
+			h.serveFrontend(c, eventsFrontendDirectory)
 			return
 		}
 

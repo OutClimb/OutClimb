@@ -23,9 +23,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/OutClimb/OutClimb/internal/app"
@@ -35,25 +33,6 @@ import (
 )
 
 const eventPageURLPrefix = "https://outclimb.gay/events/"
-
-func (h *httpLayer) redirectToEventPage(c *gin.Context) bool {
-	slug := strings.Trim(c.Request.URL.Path, "/")
-	if slug == "" || strings.Contains(slug, "/") {
-		return false
-	}
-
-	exists, err := h.app.EventExistsWithSlug(slug)
-	if err != nil {
-		slog.Error("Unable to look up event by slug", "slug", slug, "err", err)
-		return false
-	}
-	if !exists {
-		return false
-	}
-
-	c.Redirect(http.StatusTemporaryRedirect, eventPageURLPrefix+url.PathEscape(slug))
-	return true
-}
 
 func (h *httpLayer) getEventsForMonth(c *gin.Context) {
 	month, err := time.Parse("2006-01", c.Param("month"))
