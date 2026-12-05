@@ -188,7 +188,7 @@ func (h *httpLayer) setupFrontendRoutes() {
 	h.engine.StaticFile("/favicon.ico", "./web/favicon.ico")
 	h.engine.StaticFile("/robots.txt", "./web/robots.txt")
 	h.engine.Static("/manage", "./web/manager")
-	h.engine.GET("/events/:month", middleware.Domain(h.config.EventsDomain), h.newEventRateLimit(), h.getEventsForMonth)
+	h.engine.GET("/rss", middleware.Domain(h.config.EventsDomain), h.newEventRateLimit(), h.getEventFeed)
 
 	assets := h.engine.Group("/q/")
 	{

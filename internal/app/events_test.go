@@ -74,6 +74,20 @@ func (f *fakeEventStore) GetEventsBetween(start, end time.Time) (*[]store.Event,
 	return &inRange, nil
 }
 
+func (f *fakeEventStore) GetEventsStartingFrom(start time.Time) (*[]store.Event, error) {
+	f.rangeStart = start
+	f.rangeEnd = time.Time{}
+
+	upcoming := []store.Event{}
+	for _, event := range f.events {
+		if !event.StartsAt.Before(start) {
+			upcoming = append(upcoming, event)
+		}
+	}
+
+	return &upcoming, nil
+}
+
 func (f *fakeEventStore) FindAsset(fileName string) (string, error) {
 	return f.assetURLFor[fileName], nil
 }
@@ -103,19 +117,38 @@ func newEventAt(t *testing.T, id uint, startsAt string) store.Event {
 	return event
 }
 
-func TestGetEventsForMonthIncludesLateNightEventOnLastDayOfMonth(t *testing.T) {
+func newCalendarDate(t *testing.T, value string) *time.Time {
+	t.Helper()
+
+	date, err := time.Parse(time.DateOnly, value)
+	if err != nil {
+		t.Fatalf("bad test date %q: %v", value, err)
+	}
+
+	return &date
+}
+
+func getDecemberFeed(t *testing.T, app *appLayer) *models.EventFeedInternal {
+	t.Helper()
+
+	feed, err := app.GetEventFeed(newCalendarDate(t, "2026-12-01"), newCalendarDate(t, "2027-01-01"))
+	if err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+
+	return feed
+}
+
+func TestGetEventFeedIncludesLateNightEventBeforeEndDate(t *testing.T) {
 	// 23:30 CST on Nov 30 is already Dec 1 in UTC.
 	lateNovemberEvent := newEventAt(t, 1, "2026-11-30T23:30:00-06:00")
 	app := newEventTestApp(t, lateNovemberEvent)
 
-	november, err := app.GetEventsForMonth(2026, time.November)
+	november, err := app.GetEventFeed(newCalendarDate(t, "2026-11-01"), newCalendarDate(t, "2026-12-01"))
 	if err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
-	december, err := app.GetEventsForMonth(2026, time.December)
-	if err != nil {
-		t.Fatalf("unexpected error %v", err)
-	}
+	december := getDecemberFeed(t, app)
 
 	if len(november.Events) != 1 {
 		t.Errorf("november has %d events, want 1", len(november.Events))
@@ -125,15 +158,15 @@ func TestGetEventsForMonthIncludesLateNightEventOnLastDayOfMonth(t *testing.T) {
 	}
 }
 
-func TestGetEventsForMonthUsesCentralTimeMonthBoundaries(t *testing.T) {
+func TestGetEventFeedUsesCentralTimeDayBoundaries(t *testing.T) {
 	fake := &fakeEventStore{}
 	app := &appLayer{store: fake}
 
-	if _, err := app.GetEventsForMonth(2026, time.March); err != nil {
+	if _, err := app.GetEventFeed(newCalendarDate(t, "2026-03-01"), newCalendarDate(t, "2026-04-01")); err != nil {
 		t.Fatalf("unexpected error %v", err)
 	}
 
-	// March 8, 2026 is the US DST change, so the month starts in CST and ends in CDT.
+	// March 8, 2026 is the US DST change, so the range starts in CST and ends in CDT.
 	wantStart := time.Date(2026, time.March, 1, 6, 0, 0, 0, time.UTC)
 	wantEnd := time.Date(2026, time.April, 1, 5, 0, 0, 0, time.UTC)
 	if !fake.rangeStart.Equal(wantStart) {
@@ -144,16 +177,76 @@ func TestGetEventsForMonthUsesCentralTimeMonthBoundaries(t *testing.T) {
 	}
 }
 
-func TestGetEventsForMonthIncludesFeaturedImageURLAndType(t *testing.T) {
+func TestGetEventFeedWithoutDatesListsUpcomingEvents(t *testing.T) {
+	fake := &fakeEventStore{}
+	app := &appLayer{store: fake}
+
+	before := time.Now()
+	if _, err := app.GetEventFeed(nil, nil); err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+	after := time.Now()
+
+	if fake.rangeStart.Before(before) || fake.rangeStart.After(after) {
+		t.Errorf("range start = %v, want now", fake.rangeStart)
+	}
+	if !fake.rangeEnd.IsZero() {
+		t.Errorf("range end = %v, want no end", fake.rangeEnd)
+	}
+}
+
+func TestGetEventFeedWithOnlyEndDateStartsNow(t *testing.T) {
+	fake := &fakeEventStore{}
+	app := &appLayer{store: fake}
+
+	before := time.Now()
+	if _, err := app.GetEventFeed(nil, newCalendarDate(t, "2099-01-01")); err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+	after := time.Now()
+
+	wantEnd := time.Date(2099, time.January, 1, 6, 0, 0, 0, time.UTC)
+	if fake.rangeStart.Before(before) || fake.rangeStart.After(after) {
+		t.Errorf("range start = %v, want now", fake.rangeStart)
+	}
+	if !fake.rangeEnd.Equal(wantEnd) {
+		t.Errorf("range end = %v, want %v", fake.rangeEnd.UTC(), wantEnd)
+	}
+}
+
+func TestGetEventFeedWithOnlyStartDateHasNoEnd(t *testing.T) {
+	fake := &fakeEventStore{}
+	app := &appLayer{store: fake}
+
+	if _, err := app.GetEventFeed(newCalendarDate(t, "2026-12-01"), nil); err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+
+	wantStart := time.Date(2026, time.December, 1, 6, 0, 0, 0, time.UTC)
+	if !fake.rangeStart.Equal(wantStart) {
+		t.Errorf("range start = %v, want %v", fake.rangeStart.UTC(), wantStart)
+	}
+	if !fake.rangeEnd.IsZero() {
+		t.Errorf("range end = %v, want no end", fake.rangeEnd)
+	}
+}
+
+func TestGetEventFeedRejectsEndDateNotAfterStartDate(t *testing.T) {
+	app := newEventTestApp(t)
+
+	sameDay := newCalendarDate(t, "2026-12-01")
+	if _, err := app.GetEventFeed(sameDay, sameDay); !errors.Is(err, ErrInvalidDateRange) {
+		t.Errorf("err = %v, want ErrInvalidDateRange", err)
+	}
+}
+
+func TestGetEventFeedIncludesFeaturedImageURLAndType(t *testing.T) {
 	eventWithImage := newEventAt(t, 1, "2026-12-05T18:00:00-06:00")
 	eventWithImage.FeaturedImage = &store.Asset{FileName: "poster.png"}
 	eventWithImage.FeaturedImage.ID = 9
 	app := newEventTestApp(t, eventWithImage)
 
-	feed, err := app.GetEventsForMonth(2026, time.December)
-	if err != nil {
-		t.Fatalf("unexpected error %v", err)
-	}
+	feed := getDecemberFeed(t, app)
 
 	event := feed.Events[0]
 	if event.FeaturedImageURL != "https://assets.example.test/poster" {
@@ -164,31 +257,25 @@ func TestGetEventsForMonthIncludesFeaturedImageURLAndType(t *testing.T) {
 	}
 }
 
-func TestGetEventsForMonthIncludesFeaturedImageHighResURL(t *testing.T) {
+func TestGetEventFeedIncludesFeaturedImageHighResURL(t *testing.T) {
 	eventWithImage := newEventAt(t, 1, "2026-12-05T18:00:00-06:00")
 	eventWithImage.FeaturedImage = &store.Asset{FileName: "poster.png"}
 	eventWithImage.FeaturedImageHighRes = &store.Asset{FileName: "poster@2x.png"}
 	app := newEventTestApp(t, eventWithImage)
 
-	feed, err := app.GetEventsForMonth(2026, time.December)
-	if err != nil {
-		t.Fatalf("unexpected error %v", err)
-	}
+	feed := getDecemberFeed(t, app)
 
 	if feed.Events[0].FeaturedImageHighResURL != "https://assets.example.test/poster-2x" {
 		t.Errorf("high res image url = %q", feed.Events[0].FeaturedImageHighResURL)
 	}
 }
 
-func TestGetEventsForMonthRendersBodyMarkdownAsHTML(t *testing.T) {
+func TestGetEventFeedRendersBodyMarkdownAsHTML(t *testing.T) {
 	event := newEventAt(t, 1, "2026-12-05T18:00:00-06:00")
 	event.Body = "**Bring** shoes ]]>"
 	app := newEventTestApp(t, event)
 
-	feed, err := app.GetEventsForMonth(2026, time.December)
-	if err != nil {
-		t.Fatalf("unexpected error %v", err)
-	}
+	feed := getDecemberFeed(t, app)
 
 	want := "<p><strong>Bring</strong> shoes ]]&gt;</p>\n"
 	if feed.Events[0].BodyHTML != want {

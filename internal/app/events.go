@@ -45,22 +45,46 @@ const (
 var (
 	ErrEventNotFound = errors.New("event not found")
 	ErrInvalidEvent  = errors.New("invalid event")
+
+	ErrInvalidDateRange = errors.New("end date must be after start date")
 )
 
-func (a *appLayer) GetEventsForMonth(year int, month time.Month) (*models.EventFeedInternal, error) {
+// GetEventFeed returns events starting on or after startDate and before endDate,
+// where both are calendar dates in the events timezone. A nil startDate means
+// now, and a nil endDate means no upper bound.
+func (a *appLayer) GetEventFeed(startDate, endDate *time.Time) (*models.EventFeedInternal, error) {
+	if startDate != nil && endDate != nil && !endDate.After(*startDate) {
+		return nil, ErrInvalidDateRange
+	}
+
 	centralTime, err := time.LoadLocation(eventsTimezoneName)
 	if err != nil {
 		return nil, err
 	}
 
-	monthStart := time.Date(year, month, 1, 0, 0, 0, 0, centralTime)
-	nextMonthStart := monthStart.AddDate(0, 1, 0)
+	start := time.Now()
+	if startDate != nil {
+		start = startOfDayIn(*startDate, centralTime)
+	}
 
-	events, err := a.store.GetEventsBetween(monthStart, nextMonthStart)
+	var events *[]store.Event
+	if endDate == nil {
+		events, err = a.store.GetEventsStartingFrom(start)
+	} else {
+		events, err = a.store.GetEventsBetween(start, startOfDayIn(*endDate, centralTime))
+	}
 	if err != nil {
 		return nil, err
 	}
 
+	return a.buildEventFeed(events)
+}
+
+func startOfDayIn(date time.Time, location *time.Location) time.Time {
+	return time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, location)
+}
+
+func (a *appLayer) buildEventFeed(events *[]store.Event) (*models.EventFeedInternal, error) {
 	feed := &models.EventFeedInternal{
 		Title:       eventsFeedTitle,
 		Link:        eventsFeedLink,

@@ -149,6 +149,20 @@ func (s *storeLayer) GetEventsBetween(start, end time.Time) (*[]Event, error) {
 	return &events, nil
 }
 
+// GetEventsStartingFrom returns events starting at or after start.
+func (s *storeLayer) GetEventsStartingFrom(start time.Time) (*[]Event, error) {
+	events := []Event{}
+
+	query := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).
+		Where("starts_at >= ?", start).
+		Order("starts_at")
+	if result := query.Find(&events); result.Error != nil {
+		return &[]Event{}, result.Error
+	}
+
+	return &events, nil
+}
+
 func (s *storeLayer) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
 	event, err := s.GetEvent(id)
 	if err != nil {

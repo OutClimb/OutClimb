@@ -32,15 +32,24 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func (h *httpLayer) getEventsForMonth(c *gin.Context) {
-	month, err := time.Parse("2006-01", c.Param("month"))
+func (h *httpLayer) getEventFeed(c *gin.Context) {
+	startDate, err := parseOptionalFeedDate(c.Query("startDate"))
 	if err != nil {
-		slog.Error("invalid month format", "param", c.Param("month"), "err", err)
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid month format, expected YYYY-MM"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid startDate format, expected YYYY-MM-DD"})
 		return
 	}
 
-	feed, err := h.app.GetEventsForMonth(month.Year(), month.Month())
+	endDate, err := parseOptionalFeedDate(c.Query("endDate"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid endDate format, expected YYYY-MM-DD"})
+		return
+	}
+
+	feed, err := h.app.GetEventFeed(startDate, endDate)
+	if errors.Is(err, app.ErrInvalidDateRange) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
 	if err != nil {
 		slog.Error("Unable to fetch events", "err", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch events"})
@@ -58,6 +67,19 @@ func (h *httpLayer) getEventsForMonth(c *gin.Context) {
 	}
 
 	c.Data(http.StatusOK, "application/rss+xml; charset=utf-8", append([]byte(xml.Header), output...))
+}
+
+func parseOptionalFeedDate(value string) (*time.Time, error) {
+	if value == "" {
+		return nil, nil
+	}
+
+	date, err := time.Parse(time.DateOnly, value)
+	if err != nil {
+		return nil, err
+	}
+
+	return &date, nil
 }
 
 func (h *httpLayer) createEvent(c *gin.Context) {

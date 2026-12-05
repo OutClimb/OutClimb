@@ -55,6 +55,20 @@ type fakeEventApp struct {
 	createdTitle string
 	createdTags  []string
 	createdLinks []models.EventLinkInternal
+
+	feedStartDate *time.Time
+	feedEndDate   *time.Time
+	feedErr       error
+}
+
+func (f *fakeEventApp) GetEventFeed(startDate, endDate *time.Time) (*models.EventFeedInternal, error) {
+	f.feedStartDate = startDate
+	f.feedEndDate = endDate
+	if f.feedErr != nil {
+		return nil, f.feedErr
+	}
+
+	return &models.EventFeedInternal{}, nil
 }
 
 func (f *fakeEventApp) GetUser(userID uint) (*models.UserInternal, error) {
@@ -283,11 +297,75 @@ func TestEventsFeedIsRateLimited(t *testing.T) {
 
 	var lastStatus int
 	for range eventTestRateLimit + 1 {
-		lastStatus = performEventRequest(handler, http.MethodGet, "/events/not-a-month", "", "").Code
+		lastStatus = performEventRequest(handler, http.MethodGet, "/rss?startDate=not-a-date", "", "").Code
 	}
 
 	if lastStatus != http.StatusTooManyRequests {
 		t.Errorf("status after exceeding limit = %d, want 429", lastStatus)
+	}
+}
+
+func TestEventFeedRejectsMalformedDates(t *testing.T) {
+	tests := []struct {
+		name   string
+		target string
+	}{
+		{"bad start date", "/rss?startDate=2026-12"},
+		{"bad end date", "/rss?endDate=12/01/2026"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			handler := newEventTestEngine(&fakeEventApp{})
+
+			recorder := performEventRequest(handler, http.MethodGet, test.target, "", "")
+
+			if recorder.Code != http.StatusBadRequest {
+				t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+			}
+		})
+	}
+}
+
+func TestEventFeedPassesDatesToApp(t *testing.T) {
+	fake := &fakeEventApp{}
+	handler := newEventTestEngine(fake)
+
+	recorder := performEventRequest(handler, http.MethodGet, "/rss?startDate=2026-12-01&endDate=2027-01-01", "", "")
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200: %s", recorder.Code, recorder.Body.String())
+	}
+	if fake.feedStartDate == nil || fake.feedStartDate.Format(time.DateOnly) != "2026-12-01" {
+		t.Errorf("start date = %v, want 2026-12-01", fake.feedStartDate)
+	}
+	if fake.feedEndDate == nil || fake.feedEndDate.Format(time.DateOnly) != "2027-01-01" {
+		t.Errorf("end date = %v, want 2027-01-01", fake.feedEndDate)
+	}
+}
+
+func TestEventFeedWithoutDatesPassesNoDates(t *testing.T) {
+	fake := &fakeEventApp{}
+	handler := newEventTestEngine(fake)
+
+	recorder := performEventRequest(handler, http.MethodGet, "/rss", "", "")
+
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200: %s", recorder.Code, recorder.Body.String())
+	}
+	if fake.feedStartDate != nil || fake.feedEndDate != nil {
+		t.Errorf("dates = %v, %v, want none", fake.feedStartDate, fake.feedEndDate)
+	}
+}
+
+func TestEventFeedRejectsInvalidDateRange(t *testing.T) {
+	fake := &fakeEventApp{feedErr: app.ErrInvalidDateRange}
+	handler := newEventTestEngine(fake)
+
+	recorder := performEventRequest(handler, http.MethodGet, "/rss?startDate=2026-12-02&endDate=2026-12-01", "", "")
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
 	}
 }
 

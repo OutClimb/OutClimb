@@ -71,7 +71,7 @@ type AppLayer interface {
 	GetAsset(id uint) (*models.AssetInternal, error)
 	GetEmail(id uint) (*models.EmailInternal, error)
 	GetEvent(id uint) (*models.EventInternal, error)
-	GetEventsForMonth(year int, month time.Month) (*models.EventFeedInternal, error)
+	GetEventFeed(startDate, endDate *time.Time) (*models.EventFeedInternal, error)
 	GetForm(user *models.UserInternal, id uint) (*models.FormInternal, error)
 	GetFormBySlug(slug string) (*models.FormInternal, error)
 	GetFormViewerCandidates(user *models.UserInternal) (*[]models.UserInternal, error)

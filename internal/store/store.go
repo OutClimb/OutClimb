@@ -94,6 +94,7 @@ type StoreLayer interface {
 	GetEmailWithSlug(slug string) (*Email, error)
 	GetEvent(id uint) (*Event, error)
 	GetEventsBetween(start, end time.Time) (*[]Event, error)
+	GetEventsStartingFrom(start time.Time) (*[]Event, error)
 	GetForm(id uint) (*Form, error)
 	GetFormField(id uint) (*FormField, error)
 	GetFormWithSlug(slug string) (*Form, error)
