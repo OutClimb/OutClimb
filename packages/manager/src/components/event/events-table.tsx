@@ -9,9 +9,13 @@ import { formatDateTime } from '@/lib/timezone'
 import { Link } from '@tanstack/react-router'
 import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { RowActions } from '@/components/row-actions'
-import { useMemo } from 'react'
+import { isPastEvent } from '@/lib/event'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useMemo, useState } from 'react'
 
 const columnHelper = createColumnHelper<DataTableFeatures, Event>()
+
+type EventTimeframe = 'upcoming' | 'past'
 
 const SORT_BY_NEWEST_START: SortingState = [{ id: 'startsAt', desc: true }]
 
@@ -26,6 +30,31 @@ const dataColumns = columnHelper.columns([
   columnHelper.accessor('locationName', { header: 'Location' }),
   columnHelper.accessor('city', { header: 'City' }),
 ])
+
+function filterEventsByTimeframe(events: Array<Event>, timeframe: EventTimeframe, now: Date) {
+  const showPast = timeframe === 'past'
+  return events.filter((event) => isPastEvent(event, now) === showPast)
+}
+
+function EventTimeframeSelect({
+  timeframe,
+  onTimeframeChange,
+}: {
+  timeframe: EventTimeframe
+  onTimeframeChange: (timeframe: EventTimeframe) => void
+}) {
+  return (
+    <Select value={timeframe} onValueChange={(value) => onTimeframeChange(value as EventTimeframe)}>
+      <SelectTrigger aria-label="Event timeframe">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="upcoming">Upcoming Events</SelectItem>
+        <SelectItem value="past">Past Events</SelectItem>
+      </SelectContent>
+    </Select>
+  )
+}
 
 function buildActionsColumn(canDelete: boolean, canEdit: boolean, onDelete: (id: number) => void) {
   return columnHelper.display({
@@ -78,13 +107,17 @@ export function EventsTable({
     [canDelete, canEdit, onDelete],
   )
 
+  const [timeframe, setTimeframe] = useState<EventTimeframe>('upcoming')
+  const filteredEvents = useMemo(() => filterEventsByTimeframe(data, timeframe, new Date()), [data, timeframe])
+
   return (
     <DataTable
       tableId="events"
       columns={columns}
-      data={data}
+      data={filteredEvents}
       searchPlaceholder="Search events..."
       initialSorting={SORT_BY_NEWEST_START}
+      toolbar={<EventTimeframeSelect timeframe={timeframe} onTimeframeChange={setTimeframe} />}
     />
   )
 }

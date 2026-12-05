@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyLocationTimesToEvent, applyLocationToEvent, parseTimeOfDay } from './event'
+import { applyLocationTimesToEvent, applyLocationToEvent, isPastEvent, parseTimeOfDay } from './event'
 import type { LocationAutofillFields } from './event'
 import type { Location } from '@/types/location'
 
@@ -240,5 +240,17 @@ describe('applyLocationTimesToEvent', () => {
   it('does nothing without a location', () => {
     const event = buildEvent({ startsAt: '2026-12-05T00:00' })
     expect(applyLocationTimesToEvent(event, undefined, undefined)).toEqual(event)
+  })
+})
+
+describe('isPastEvent', () => {
+  const now = new Date('2026-06-15T12:00:00Z')
+
+  it('treats an event that has ended as past', () => {
+    expect(isPastEvent({ endsAt: '2026-06-15T11:59:00Z' }, now)).toBe(true)
+  })
+
+  it('treats an event in progress as upcoming', () => {
+    expect(isPastEvent({ endsAt: '2026-06-15T13:00:00Z' }, now)).toBe(false)
   })
 })

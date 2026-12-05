@@ -13,6 +13,7 @@ import { Search } from 'lucide-react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FlexRender, useTable } from '@tanstack/react-table'
 import { useStoredTableState } from '@/components/data-table/use-stored-table-state'
+import type { ReactNode } from 'react'
 
 const NO_INITIAL_SORTING: SortingState = []
 
@@ -61,12 +62,14 @@ export function DataTable<TData extends RowData>({
   data,
   searchPlaceholder = 'Search...',
   initialSorting = NO_INITIAL_SORTING,
+  toolbar,
 }: {
   tableId: string
   columns: Array<ColumnDef<DataTableFeatures, TData, unknown>>
   data: Array<TData>
   searchPlaceholder?: string
   initialSorting?: SortingState
+  toolbar?: ReactNode
 }) {
   const { sorting, columnVisibility, setSorting, setColumnVisibility } = useStoredTableState(tableId, initialSorting)
 
@@ -97,6 +100,7 @@ export function DataTable<TData extends RowData>({
             className="pl-8"
           />
         </div>
+        {toolbar}
         <div className="ml-auto">
           <DataTableViewOptions columns={table.getAllLeafColumns()} columnVisibility={columnVisibility} />
         </div>

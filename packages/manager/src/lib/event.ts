@@ -132,3 +132,7 @@ export function applyLocationTimesToEvent<T extends LocationAutofillFields>(
   )
   return { ...event, startsAt, endsAt }
 }
+
+export function isPastEvent(event: { endsAt: string }, now: Date): boolean {
+  return new Date(event.endsAt).getTime() < now.getTime()
+}
