@@ -1,4 +1,4 @@
-FROM golang:alpine AS outclimb-local-be-builder
+FROM golang:1.27-alpine AS outclimb-local-be-builder
 
 WORKDIR /app
 
@@ -34,30 +34,64 @@ ENTRYPOINT ["/app/fe-entrypoint.sh"]
 
 FROM golang:alpine AS outclimb-builder
 
-COPY . /app
 WORKDIR /app
 
-# Ensure all packages are up to date
-RUN apk -U upgrade
+# Install Dependencies
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copy the backend files
+COPY main.go ./
+COPY cmd ./cmd
+COPY internal ./internal
 
 # Build the backend
-RUN go mod download && go mod verify
-RUN go build -v -o /app/outclimb main.go
+RUN CGO_ENABLED=0 go build -v -o /app/outclimb main.go
 
-FROM node:lts-alpine AS outclimb-fe-builder
+FROM node:26-alpine AS outclimb-fe-builder
 
-COPY . /app
 WORKDIR /app
 
-# Ensure all packages are up to date
-RUN apk -U upgrade && apk add --no-cache libc6-compat
+# Install corepack
+RUN apk add --no-cache libc6-compat
+RUN npm install -g corepack
 
 # Install PNPM at the version pinned by packageManager in package.json
-RUN npm install -g corepack && corepack enable && corepack install
+COPY package.json ./
+RUN corepack enable && corepack install
 
-# Build the frontend
+# Install Dependencies
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/donate/package.json packages/donate/
+COPY packages/events/package.json packages/events/
+COPY packages/form/package.json packages/form/
+COPY packages/manager/package.json packages/manager/
+COPY packages/site/package.json packages/site/
 RUN HUSKY=0 pnpm install --frozen-lockfile
-RUN pnpm run build
+
+# Copy site files
+COPY tsconfig.base.json ./
+COPY packages/site packages/site/
+
+FROM outclimb-fe-builder AS outclimb-donate-builder
+
+COPY packages/donate packages/donate/
+RUN pnpm run build:donate
+
+FROM outclimb-fe-builder AS outclimb-events-builder
+
+COPY packages/events packages/events/
+RUN pnpm run build:events
+
+FROM outclimb-fe-builder AS outclimb-form-builder
+
+COPY packages/form packages/form/
+RUN pnpm run build:form
+
+FROM outclimb-fe-builder AS outclimb-manager-builder
+
+COPY packages/manager packages/manager/
+RUN pnpm run build:manager
 
 FROM alpine:latest AS outclimb
 
@@ -65,21 +99,7 @@ ENV OUTCLIMB_ENV="prod"
 
 WORKDIR /app
 
-# Ensure all packages are up to date
-RUN apk -U upgrade
-
-# Copy the backend files
-COPY --from=outclimb-builder /app/outclimb /app/outclimb
-COPY --from=outclimb-builder /app/configs /app/configs
-COPY --from=outclimb-builder /app/web /app/web
-COPY --from=outclimb-builder /app/LICENSE.md /app/LICENSE.md
-COPY --from=outclimb-builder /app/README.md /app/README.md
-
-# Copy the frontend files
-COPY --from=outclimb-fe-builder /app/web/donate /app/web/donate
-COPY --from=outclimb-fe-builder /app/web/events /app/web/events
-COPY --from=outclimb-fe-builder /app/web/form /app/web/form
-COPY --from=outclimb-fe-builder /app/web/manager /app/web/manager
+RUN addgroup -g 65532 app && adduser -u 65532 -H -D -G app app
 
 # Install Curl for health checks and tzdata to set timezone
 RUN apk --no-cache add curl tzdata
@@ -88,4 +108,15 @@ RUN apk --no-cache add curl tzdata
 RUN ln -s /usr/share/zoneinfo/America/Chicago /etc/localtime
 RUN echo "America/Chicago" > /etc/timezone
 
+# Copy the backend files
+COPY --from=outclimb-builder /app/outclimb /app/outclimb
+COPY web /app/web
+
+# Copy the frontend files
+COPY --from=outclimb-donate-builder /app/web/donate /app/web/donate
+COPY --from=outclimb-events-builder /app/web/events /app/web/events
+COPY --from=outclimb-form-builder /app/web/form /app/web/form
+COPY --from=outclimb-manager-builder /app/web/manager /app/web/manager
+
+USER app:app
 ENTRYPOINT ["/app/outclimb", "service"]
