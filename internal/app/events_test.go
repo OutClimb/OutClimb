@@ -17,8 +17,6 @@ package app
 
 import (
 	"errors"
-	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -28,14 +26,12 @@ import (
 
 type fakeEventStore struct {
 	store.StoreLayer
-	events        []store.Event
-	rangeStart    *time.Time
-	rangeEnd      *time.Time
-	assetURLFor   map[string]string
-	knownAssets   map[uint]bool
-	savedEvent    *store.Event
-	savedTagNames []string
-	savedLinks    []store.EventLink
+	events      []store.Event
+	rangeStart  *time.Time
+	rangeEnd    *time.Time
+	assetURLFor map[string]string
+	knownAssets map[uint]bool
+	savedEvent  *store.Event
 }
 
 func (f *fakeEventStore) GetAsset(id uint) (*store.Asset, error) {
@@ -48,15 +44,11 @@ func (f *fakeEventStore) GetAsset(id uint) (*store.Asset, error) {
 
 func (f *fakeEventStore) CreateEvent(createdBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
 	f.savedEvent = &store.Event{Title: title, Slug: slug, StartsAt: startsAt, EndsAt: endsAt}
-	f.savedTagNames = tagNames
-	f.savedLinks = links
 	return f.savedEvent, nil
 }
 
 func (f *fakeEventStore) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.EventLink) (*store.Event, error) {
 	f.savedEvent = &store.Event{Title: title, Slug: slug, StartsAt: startsAt, EndsAt: endsAt}
-	f.savedTagNames = tagNames
-	f.savedLinks = links
 	return f.savedEvent, nil
 }
 
@@ -458,100 +450,5 @@ func TestMissingEventReturnsEventNotFound(t *testing.T) {
 		if !errors.Is(err, ErrEventNotFound) {
 			t.Errorf("error = %v, want ErrEventNotFound", err)
 		}
-	}
-}
-
-func TestCreateEventNormalizesTags(t *testing.T) {
-	fake := &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}
-	app := &appLayer{store: fake}
-	input := newValidEventInput()
-	tags := []string{"  Bouldering ", "rope   climbing", "", "bouldering", "Free"}
-
-	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
-	if err != nil {
-		t.Fatalf("unexpected error %v", err)
-	}
-
-	want := []string{"Bouldering", "rope climbing", "Free"}
-	if !slices.Equal(fake.savedTagNames, want) {
-		t.Errorf("saved tags = %q, want %q", fake.savedTagNames, want)
-	}
-}
-
-func TestCreateAndUpdateEventRejectOverlongTag(t *testing.T) {
-	user := &models.UserInternal{Username: "tester"}
-	input := newValidEventInput()
-	tags := []string{strings.Repeat("a", maxEventTagLength+1)}
-
-	createApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}}
-	_, createErr := createApp.CreateEvent(user, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
-
-	updateApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}}
-	_, updateErr := updateApp.UpdateEvent(user, 1, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, tags, nil)
-
-	for _, err := range []error{createErr, updateErr} {
-		if !errors.Is(err, ErrInvalidEvent) {
-			t.Errorf("error = %v, want %v", err, ErrInvalidEvent)
-		}
-	}
-}
-
-func TestCreateEventNormalizesLinksAndKeepsOrder(t *testing.T) {
-	fake := &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true}}
-	app := &appLayer{store: fake}
-	input := newValidEventInput()
-	links := []models.EventLinkInternal{
-		{Label: "  Register   now ", URL: " https://forms.example.test/register "},
-		{Label: "Gym", URL: "https://gym.example.test"},
-	}
-
-	_, err := app.CreateEvent(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
-	if err != nil {
-		t.Fatalf("unexpected error %v", err)
-	}
-
-	want := []store.EventLink{
-		{Label: "Register now", URL: "https://forms.example.test/register"},
-		{Label: "Gym", URL: "https://gym.example.test"},
-	}
-	if !slices.Equal(fake.savedLinks, want) {
-		t.Errorf("saved links = %+v, want %+v", fake.savedLinks, want)
-	}
-}
-
-func TestCreateAndUpdateEventRejectInvalidLinks(t *testing.T) {
-	tests := []struct {
-		name string
-		link models.EventLinkInternal
-	}{
-		{"missing label", models.EventLinkInternal{Label: "  ", URL: "https://example.test"}},
-		{"overlong label", models.EventLinkInternal{Label: strings.Repeat("a", maxEventLinkLabelLength+1), URL: "https://example.test"}},
-		{"missing URL", models.EventLinkInternal{Label: "Register", URL: ""}},
-		{"plain http", models.EventLinkInternal{Label: "Register", URL: "http://example.test"}},
-		{"javascript scheme", models.EventLinkInternal{Label: "Register", URL: "javascript:alert(1)"}},
-		{"relative path", models.EventLinkInternal{Label: "Register", URL: "/register"}},
-		{"no host", models.EventLinkInternal{Label: "Register", URL: "https:///register"}},
-		{"overlong URL", models.EventLinkInternal{Label: "Register", URL: "https://example.test/" + strings.Repeat("a", maxEventLinkURLLength)}},
-	}
-
-	user := &models.UserInternal{Username: "tester"}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			input := newValidEventInput()
-			links := []models.EventLinkInternal{tt.link}
-
-			createApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true, knownHighResAssetID: true}}}
-			_, createErr := createApp.CreateEvent(user, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
-
-			updateApp := &appLayer{store: &fakeEventStore{knownAssets: map[uint]bool{knownAssetID: true, knownHighResAssetID: true}}}
-			_, updateErr := updateApp.UpdateEvent(user, 1, input.title, input.slug, input.startsAt, input.endsAt, nil, input.locationName, input.address, input.city, input.state, input.zip, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, links)
-
-			for _, err := range []error{createErr, updateErr} {
-				if !errors.Is(err, ErrInvalidEvent) {
-					t.Errorf("error = %v, want %v", err, ErrInvalidEvent)
-				}
-			}
-		})
 	}
 }

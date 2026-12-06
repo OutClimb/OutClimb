@@ -25,7 +25,7 @@ import (
 
 var markdownRenderer = goldmark.New()
 
-func RenderEventBodyHTML(markdown string) (string, error) {
+func RenderBodyHTML(markdown string) (string, error) {
 	var renderedHTML bytes.Buffer
 	if err := markdownRenderer.Convert([]byte(markdown), &renderedHTML); err != nil {
 		return "", err

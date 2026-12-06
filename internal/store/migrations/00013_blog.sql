@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS posts (
     deleted_by text,
     title text NOT NULL,
     slug varchar(255) NOT NULL,
-    published_at timestamptz NOT NULL,
+    published_at timestamptz,
     featured_image_asset_id bigint REFERENCES assets (id) ON DELETE SET NULL,
     featured_image_high_res_asset_id bigint REFERENCES assets (id) ON DELETE SET NULL,
     featured_image_alt_text text NOT NULL,

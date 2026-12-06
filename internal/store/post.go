@@ -108,6 +108,16 @@ func (s *storeLayer) GetAllPosts() (*[]Post, error) {
 	return &posts, nil
 }
 
+func (s *storeLayer) GetAllPublishedPosts() (*[]Post, error) {
+	posts := []Post{}
+
+	if result := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderPostLinksByPosition).Order("published_at DESC").Where("published_at < NOW()").Find(&posts); result.Error != nil {
+		return &[]Post{}, result.Error
+	}
+
+	return &posts, nil
+}
+
 func (s *storeLayer) GetPost(id uint) (*Post, error) {
 	post := Post{}
 

@@ -42,6 +42,7 @@ type AppLayer interface {
 	CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error)
 	CreateForm(user *models.UserInternal, name, slug string, opensOn, closesOn *int64, maxSubmissions *uint, notOpenMessage, closedMessage, filledMessage, successMessage, confirmationEmailFieldSlug, confirmationEmailSlug, notificationEmailTo, notificationEmailSlug *string, viewableBy []uint, fields []FormFieldInput) (*models.FormInternal, error)
 	CreateLocation(user *models.UserInternal, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*models.LocationInternal, error)
+	CreatePost(user *models.UserInternal, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error)
 	CreateRedirect(user *models.UserInternal, fromPath, toUrl string, startsOn, stopsOn int64) (*models.RedirectInternal, error)
 	CreateRole(user *models.UserInternal, name string, order uint, requireTwoFactor bool, permissions map[string]uint) (*models.RoleInternal, error)
 	CreateSubmission(slug string, values map[string]string) (*models.SubmissionInternal, error)
@@ -51,6 +52,7 @@ type AppLayer interface {
 	DeleteEvent(id uint) error
 	DeleteForm(user *models.UserInternal, id uint) error
 	DeleteLocation(id uint) error
+	DeletePost(id uint) error
 	DeleteRedirect(id uint) error
 	DeleteRole(user *models.UserInternal, id uint) error
 	DeleteSubmission(user *models.UserInternal, submissionId uint) error
@@ -64,6 +66,7 @@ type AppLayer interface {
 	GetAllEvents() (*[]models.EventInternal, error)
 	GetAllForms(user *models.UserInternal) (*[]models.FormInternal, error)
 	GetAllLocations() (*[]models.LocationInternal, error)
+	GetAllPosts(includeDraftsAndScheduled bool) (*[]models.PostInternal, error)
 	GetAllRedirects() (*[]models.RedirectInternal, error)
 	GetAllRoles() (*[]models.RoleInternal, error)
 	GetAllTags() ([]string, error)
@@ -76,11 +79,14 @@ type AppLayer interface {
 	GetFormBySlug(slug string) (*models.FormInternal, error)
 	GetFormViewerCandidates(user *models.UserInternal) (*[]models.UserInternal, error)
 	GetLocation(id uint) (*models.LocationInternal, error)
+	GetPost(id uint) (*models.PostInternal, error)
+	GetPostFeed() (*models.PostFeedInternal, error)
 	GetRedirect(id uint) (*models.RedirectInternal, error)
 	GetRole(id uint) (*models.RoleInternal, error)
 	GetSubmissionsForForm(user *models.UserInternal, formId uint) (*[]models.SubmissionInternal, error)
 	GetUser(userId uint) (*models.UserInternal, error)
 	HandleStripeWebhook(payload []byte, signature string) error
+	PostExistsWithSlug(slug string) (bool, error)
 	SubscribeToNewsletter(firstName, lastName, email string) error
 	UpdateAsset(user *models.UserInternal, id uint, fileName, contentType, data string) (*models.AssetInternal, error)
 	UpdateEmail(user *models.UserInternal, id uint, name, slug, subject, htmlBody, textBody string) (*models.EmailInternal, error)
@@ -89,6 +95,7 @@ type AppLayer interface {
 	UpdateFormViewableBy(user *models.UserInternal, id uint, viewableBy []uint) (*models.FormInternal, error)
 	UpdateLocation(user *models.UserInternal, id uint, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*models.LocationInternal, error)
 	UpdatePassword(user *models.UserInternal, password string) error
+	UpdatePost(user *models.UserInternal, id uint, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error)
 	UpdateRedirect(user *models.UserInternal, id uint, fromPath, toUrl string, startsOn, stopsOn int64) (*models.RedirectInternal, error)
 	UpdateRole(user *models.UserInternal, id uint, name string, order uint, requireTwoFactor bool, permissions map[string]uint) (*models.RoleInternal, error)
 	UpdateUser(user *models.UserInternal, id uint, disabled bool, email, name, password string, requirePasswordReset, resetTwoFactor bool, username, roleName string) (*models.UserInternal, error)

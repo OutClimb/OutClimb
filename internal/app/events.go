@@ -20,26 +20,18 @@ package app
 import (
 	"errors"
 	"fmt"
-	"mime"
-	"net/url"
-	"path"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/OutClimb/OutClimb/internal/app/models"
 	"github.com/OutClimb/OutClimb/internal/store"
 )
 
 const (
-	eventsTimezoneName      = "America/Chicago"
-	eventsFeedTitle         = "OutClimb Events"
-	eventsFeedLink          = "https://outclimb.gay/events"
-	eventsFeedDescription   = "Upcoming events from OutClimb"
-	maxEventTagLength       = 50
-	maxEventLinkLabelLength = 100
-	maxEventLinkURLLength   = 2048
-	eventLinkURLScheme      = "https"
+	eventsTimezoneName    = "America/Chicago"
+	eventsFeedTitle       = "OutClimb Events"
+	eventsFeedLink        = "https://events.outclimb.gay/"
+	eventsFeedDescription = "Upcoming events from OutClimb"
 )
 
 var (
@@ -111,7 +103,7 @@ func (a *appLayer) buildFeedEvent(storedEvent *store.Event) (*models.EventIntern
 		return nil, err
 	}
 
-	bodyHTML, err := RenderEventBodyHTML(storedEvent.Body)
+	bodyHTML, err := RenderBodyHTML(storedEvent.Body)
 	if err != nil {
 		return nil, err
 	}
@@ -120,54 +112,28 @@ func (a *appLayer) buildFeedEvent(storedEvent *store.Event) (*models.EventIntern
 	return event, nil
 }
 
-func (a *appLayer) attachFeaturedImage(event *models.EventInternal, storedEvent *store.Event) error {
-	if storedEvent.FeaturedImage == nil {
-		return nil
-	}
-
-	imageURL, err := a.store.FindAsset(storedEvent.FeaturedImage.FileName)
-	if err != nil {
-		return err
-	}
-
-	event.FeaturedImageURL = imageURL
-	event.FeaturedImageType = mime.TypeByExtension(path.Ext(storedEvent.FeaturedImage.FileName))
-
-	return nil
-}
-
-func (a *appLayer) attachFeaturedImageHighRes(event *models.EventInternal, storedEvent *store.Event) error {
-	if storedEvent.FeaturedImageHighRes == nil {
-		return nil
-	}
-
-	imageURL, err := a.store.FindAsset(storedEvent.FeaturedImageHighRes.FileName)
-	if err != nil {
-		return err
-	}
-
-	event.FeaturedImageHighResURL = imageURL
-
-	return nil
-}
-
 func (a *appLayer) internalizeEvent(storedEvent *store.Event) (*models.EventInternal, error) {
 	event := &models.EventInternal{}
 	event.Internalize(storedEvent)
 
-	if err := a.attachFeaturedImage(event, storedEvent); err != nil {
+	featuredImageURL, featuredImageType, err := a.resolveAssetURLAndType(storedEvent.FeaturedImage)
+	if err != nil {
 		return &models.EventInternal{}, err
 	}
+	event.FeaturedImageURL = featuredImageURL
+	event.FeaturedImageType = featuredImageType
 
-	if err := a.attachFeaturedImageHighRes(event, storedEvent); err != nil {
+	featuredImageHighResURL, _, err := a.resolveAssetURLAndType(storedEvent.FeaturedImageHighRes)
+	if err != nil {
 		return &models.EventInternal{}, err
 	}
+	event.FeaturedImageHighResURL = featuredImageHighResURL
 
 	return event, nil
 }
 
 func (a *appLayer) CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
-	tags = normalizeEventTags(tags)
+	tags = normalizeTags(tags)
 	links = normalizeEventLinks(links)
 	if err := a.validateEvent(title, slug, startsAt, endsAt, locationName, address, city, state, zip, featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText, excerpt, body, tags, links); err != nil {
 		return &models.EventInternal{}, err
@@ -182,7 +148,7 @@ func (a *appLayer) CreateEvent(user *models.UserInternal, title, slug string, st
 }
 
 func (a *appLayer) UpdateEvent(user *models.UserInternal, id uint, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error) {
-	tags = normalizeEventTags(tags)
+	tags = normalizeTags(tags)
 	links = normalizeEventLinks(links)
 	if err := a.validateEvent(title, slug, startsAt, endsAt, locationName, address, city, state, zip, featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText, excerpt, body, tags, links); err != nil {
 		return &models.EventInternal{}, err
@@ -259,7 +225,7 @@ func (a *appLayer) validateEvent(title, slug string, startsAt, endsAt time.Time,
 		{"body", body},
 	}
 	for _, text := range requiredTexts {
-		if len(text.value) == 0 {
+		if len(strings.TrimSpace(text.value)) == 0 {
 			return newInvalidEventError(text.field + " is required")
 		}
 	}
@@ -272,74 +238,25 @@ func (a *appLayer) validateEvent(title, slug string, startsAt, endsAt time.Time,
 		return newInvalidEventError("end time must be after start time")
 	}
 
-	if err := a.validateEventFeaturedImage(featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText); err != nil {
+	featuredImageProblem, err := a.findFeaturedImageProblem(featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText)
+	if err != nil {
 		return err
 	}
+	if featuredImageProblem != "" {
+		return newInvalidEventError(featuredImageProblem)
+	}
 
-	for _, tag := range tags {
-		if utf8.RuneCountInString(tag) > maxEventTagLength {
-			return newInvalidEventError(fmt.Sprintf("tag %q is longer than %d characters", tag, maxEventTagLength))
-		}
+	if problem := findTagProblem(tags); problem != "" {
+		return newInvalidEventError(problem)
 	}
 
 	for _, link := range links {
-		if err := validateEventLink(link); err != nil {
-			return err
+		if problem := findLinkProblem(link.Label, link.URL); problem != "" {
+			return newInvalidEventError(problem)
 		}
 	}
 
 	return nil
-}
-
-func (a *appLayer) validateEventFeaturedImage(featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText string) error {
-	if featuredImageAssetID == nil {
-		if featuredImageHighResAssetID != nil {
-			return newInvalidEventError("high resolution featured image requires a featured image")
-		}
-		return nil
-	}
-
-	if len(featuredImageAltText) == 0 {
-		return newInvalidEventError("featured image alt text is required")
-	}
-
-	if err := a.validateEventAssetExists(*featuredImageAssetID, "featured image"); err != nil {
-		return err
-	}
-
-	if featuredImageHighResAssetID == nil {
-		return nil
-	}
-
-	return a.validateEventAssetExists(*featuredImageHighResAssetID, "high resolution featured image")
-}
-
-func (a *appLayer) validateEventAssetExists(assetID uint, field string) error {
-	if _, err := a.store.GetAsset(assetID); err != nil {
-		if errors.Is(err, store.ErrAssetNotFound) {
-			return newInvalidEventError(field + " does not exist")
-		}
-		return err
-	}
-
-	return nil
-}
-
-func normalizeEventTags(tags []string) []string {
-	normalized := make([]string, 0, len(tags))
-	seen := map[string]bool{}
-
-	for _, tag := range tags {
-		trimmed := strings.Join(strings.Fields(tag), " ")
-		key := strings.ToLower(trimmed)
-		if trimmed == "" || seen[key] {
-			continue
-		}
-		seen[key] = true
-		normalized = append(normalized, trimmed)
-	}
-
-	return normalized
 }
 
 func (a *appLayer) GetAllTags() ([]string, error) {
@@ -359,34 +276,11 @@ func (a *appLayer) GetAllTags() ([]string, error) {
 func normalizeEventLinks(links []models.EventLinkInternal) []models.EventLinkInternal {
 	normalized := make([]models.EventLinkInternal, len(links))
 	for i, link := range links {
-		normalized[i] = models.EventLinkInternal{
-			Label: strings.Join(strings.Fields(link.Label), " "),
-			URL:   strings.TrimSpace(link.URL),
-		}
+		label, linkURL := normalizeLink(link.Label, link.URL)
+		normalized[i] = models.EventLinkInternal{Label: label, URL: linkURL}
 	}
 
 	return normalized
-}
-
-func validateEventLink(link models.EventLinkInternal) error {
-	if link.Label == "" {
-		return newInvalidEventError("link label is required")
-	}
-
-	if utf8.RuneCountInString(link.Label) > maxEventLinkLabelLength {
-		return newInvalidEventError(fmt.Sprintf("link label %q is longer than %d characters", link.Label, maxEventLinkLabelLength))
-	}
-
-	if len(link.URL) > maxEventLinkURLLength {
-		return newInvalidEventError(fmt.Sprintf("link URL for %q is longer than %d characters", link.Label, maxEventLinkURLLength))
-	}
-
-	parsedURL, err := url.Parse(link.URL)
-	if err != nil || parsedURL.Scheme != eventLinkURLScheme || parsedURL.Host == "" {
-		return newInvalidEventError(fmt.Sprintf("link URL for %q must be a valid https URL", link.Label))
-	}
-
-	return nil
 }
 
 func buildStoreEventLinks(links []models.EventLinkInternal) []store.EventLink {

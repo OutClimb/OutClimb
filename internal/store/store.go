@@ -85,6 +85,7 @@ type StoreLayer interface {
 	GetAllLocations() (*[]Location, error)
 	GetAllPermissions() (*[]Permission, error)
 	GetAllPosts() (*[]Post, error)
+	GetAllPublishedPosts() (*[]Post, error)
 	GetAllRedirects() (*[]Redirect, error)
 	GetAllRoles() (*[]Role, error)
 	GetAllSubmissions() (*[]Submission, error)
