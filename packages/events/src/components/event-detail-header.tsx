@@ -25,8 +25,12 @@ export function EventDetailHeader({ event, className }: { event: PublicEvent; cl
       {event.tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {event.tags.map((tag) => (
-            <li key={tag} className="rounded-md border border-line px-2.5 py-1 text-[13px] font-medium text-ink-soft">
-              {tag}
+            <li key={tag}>
+              <a
+                href={`/tag/${encodeURI(tag)}`}
+                className="rounded-md border border-line px-2.5 py-1 text-[13px] font-medium text-ink-soft">
+                {tag}
+              </a>
             </li>
           ))}
         </ul>
