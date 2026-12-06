@@ -34,7 +34,7 @@ import (
 	"gorm.io/gorm"
 )
 
-var Entities = [...]string{"asset", "email", "form", "redirect", "location", "social", "user", "role", "donation", "event"}
+var Entities = [...]string{"asset", "donation", "email", "event", "form", "location", "post", "redirect", "role", "social", "user"}
 
 //go:embed migrations/*.sql
 var migrations embed.FS
@@ -48,6 +48,7 @@ type StoreLayer interface {
 	CreateFormField(createdBy string, formId uint, name, slug, fieldType string, metadata, validation *string, required bool, order uint) (*FormField, error)
 	CreateLocation(createdBy, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*Location, error)
 	CreatePermission(roleId uint, level PermissionLevel, entity string) (*Permission, error)
+	CreatePost(createdBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error)
 	CreateRedirect(createdBy, fromPath, toUrl string, startsOn, stopsOn *time.Time) (*Redirect, error)
 	CreateRole(createdBy, name string, order uint, requireTwoFactor bool) (*Role, error)
 	CreateSubmission(formId uint) (*Submission, error)
@@ -61,6 +62,7 @@ type StoreLayer interface {
 	DeleteFormFieldForForm(formId uint) error
 	DeleteLocation(id uint) error
 	DeletePermission(id uint) error
+	DeletePost(id uint) error
 	DeleteRedirect(id uint) error
 	DeleteRole(id uint) error
 	DeleteSubmission(id uint) error
@@ -82,6 +84,7 @@ type StoreLayer interface {
 	GetAllFormFieldsForForm(formId uint) (*[]FormField, error)
 	GetAllLocations() (*[]Location, error)
 	GetAllPermissions() (*[]Permission, error)
+	GetAllPosts() (*[]Post, error)
 	GetAllRedirects() (*[]Redirect, error)
 	GetAllRoles() (*[]Role, error)
 	GetAllSubmissions() (*[]Submission, error)
@@ -101,6 +104,7 @@ type StoreLayer interface {
 	GetPermission(id uint) (*Permission, error)
 	GetPermissionsWithRole(roleId uint) (*[]Permission, error)
 	GetPermissionWithRoleAndAccess(roleId, accessId uint) (*Permission, error)
+	GetPost(id uint) (*Post, error)
 	GetRedirect(id uint) (*Redirect, error)
 	GetRole(id uint) (*Role, error)
 	GetRoleWithName(name string) (*Role, error)
@@ -110,6 +114,7 @@ type StoreLayer interface {
 	GetUser(id uint) (*User, error)
 	GetUsersWithRole(roleId uint) (*[]User, error)
 	GetUserWithUsername(username string) (*User, error)
+	PostExistsWithSlug(slug string) (bool, error)
 	SetFormViewableBy(formId uint, userIds []uint) error
 	SetTotpSecret(id uint, secret, updatedBy string) error
 	UpdateAsset(id uint, updatedBy, filename, contentType, data string) (*Asset, error)
@@ -120,6 +125,7 @@ type StoreLayer interface {
 	UpdateLocation(id uint, updatedBy, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*Location, error)
 	UpdatePermission(id uint, level PermissionLevel) (*Permission, error)
 	UpdatePassword(id uint, password, updatedBy string) error
+	UpdatePost(id uint, updatedBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error)
 	UpdateRedirect(id uint, updatedBy, fromPath, toUrl string, startsOn, stopsOn *time.Time) (*Redirect, error)
 	UpdateRole(id uint, updatedBy, name string, order uint, requireTwoFactor bool) (*Role, error)
 	UpdateSubmissionValue(id uint, value string) (*SubmissionValue, error)

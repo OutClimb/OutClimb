@@ -63,6 +63,15 @@ func replaceEventTags(tx *gorm.DB, event *Event, names []string) error {
 	return tx.Model(event).Association("Tags").Replace(tags)
 }
 
+func replacePostTags(tx *gorm.DB, post *Post, names []string) error {
+	tags, err := findOrCreateTags(tx, names)
+	if err != nil {
+		return err
+	}
+
+	return tx.Model(post).Association("Tags").Replace(tags)
+}
+
 func orderTagsByName(db *gorm.DB) *gorm.DB {
 	return db.Order("lower(name)")
 }
