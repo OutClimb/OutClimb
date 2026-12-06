@@ -40,7 +40,11 @@ export function EventCard({ event, isNextUp }: EventCardProps) {
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-lg leading-[1.3] font-semibold text-ink">{event.title}</h3>
+          <h3 className="text-lg leading-[1.3] font-semibold text-ink">
+            <a href={`/${event.slug}`} className="hover:underline focus:underline">
+              {event.title}
+            </a>
+          </h3>
           {isNextUp && <span className="rounded-md bg-ink px-2 py-0.5 text-xs font-semibold text-white">Next up</span>}
         </div>
 
@@ -58,10 +62,12 @@ export function EventCard({ event, isNextUp }: EventCardProps) {
         {event.tags.length > 0 && (
           <ul className="mt-0.5 flex flex-wrap gap-1.5">
             {event.tags.map((tag) => (
-              <li
-                key={tag}
-                className="rounded-md border border-line bg-chip px-[9px] py-[3px] text-xs font-medium text-ink-soft">
-                {tag}
+              <li key={tag}>
+                <a
+                  href={`/tag/${encodeURI(tag)}`}
+                  className="rounded-md border border-line bg-chip px-[9px] py-[3px] text-xs font-medium text-ink-soft">
+                  {tag}
+                </a>
               </li>
             ))}
           </ul>
