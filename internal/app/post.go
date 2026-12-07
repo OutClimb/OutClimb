@@ -154,7 +154,7 @@ func (a *appLayer) GetPublishedPost(id uint) (*models.PostInternal, error) {
 		return &models.PostInternal{}, translatePostStoreError(err)
 	}
 
-	if !(post.PublishedAt != nil && post.PublishedAt.Before(time.Now())) {
+	if post.PublishedAt == nil || post.PublishedAt.After(time.Now()) {
 		return &models.PostInternal{}, ErrPostNotFound
 	}
 
