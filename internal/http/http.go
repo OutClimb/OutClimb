@@ -189,7 +189,10 @@ func (h *httpLayer) setupFrontendRoutes() {
 	h.engine.StaticFile("/robots.txt", "./web/robots.txt")
 	h.engine.Static("/manage", "./web/manager")
 
-	h.engine.GET("/rss", middleware.Domain(h.config.EventsDomain), h.newEventRateLimit(), h.getEventFeed)
+	h.engine.GET("/rss", dispatchByHost(map[string]gin.HandlersChain{
+		h.config.EventsDomain: {h.newEventRateLimit(), h.getEventFeed},
+		h.config.BlogDomain:   {h.newPostRateLimit(), h.getPostFeed},
+	}))
 	h.engine.GET("/ics", middleware.Domain(h.config.EventsDomain), h.newEventRateLimit(), h.getEventCalendar)
 
 	assets := h.engine.Group("/q/")
@@ -230,6 +233,8 @@ func (h *httpLayer) setupV1ApiRoutes() {
 		api.GET("/captcha", middleware.RateLimit(h.config.FormRateLimit, formRateLimitWindow, h.useClientIP()), h.getCaptcha)
 		api.GET("/events", h.newEventRateLimit(), h.getEvents)
 		api.GET("/events/:id", h.newEventRateLimit(), h.getEvent)
+		api.GET("/posts", h.newPostRateLimit(), h.getPublishedPosts)
+		api.GET("/posts/:id", h.newPostRateLimit(), h.getPublishedPost)
 
 		submissionRateLimitWindow, err := time.ParseDuration(h.config.SubmissionRateLimitWindow)
 		if err != nil {
@@ -346,6 +351,16 @@ func (h *httpLayer) setupV1ApiRoutes() {
 			eventApi.PUT("/:id", h.updateEvent)
 			eventApi.DELETE("/:id", h.deleteEvent)
 		}
+
+		postApi := api.Group("/post").Use(middleware.RequestBodyLimit(h.config.MaxJsonBodySize)).Use(middleware.Auth(h.config, false, false)).Use(middleware.Permission("post"))
+		{
+			postApi.GET("", h.getPosts)
+			postApi.GET("/tags", h.getTags)
+			postApi.GET("/:id", h.getPost)
+			postApi.POST("", h.createPost)
+			postApi.PUT("/:id", h.updatePost)
+			postApi.DELETE("/:id", h.deletePost)
+		}
 	}
 }
 
@@ -361,6 +376,37 @@ func (h *httpLayer) newEventRateLimit() gin.HandlerFunc {
 	}
 
 	return middleware.RateLimit(h.config.EventRateLimit, eventRateLimitWindow, h.useClientIP())
+}
+
+func (h *httpLayer) newPostRateLimit() gin.HandlerFunc {
+	postRateLimitWindow, err := time.ParseDuration(h.config.PostRateLimitWindow)
+	if err != nil {
+		slog.Error(
+			"Failed to parse post rate limit window, defaulting to 1 min",
+			"input", h.config.PostRateLimitWindow,
+			"error", err,
+		)
+		postRateLimitWindow = time.Minute
+	}
+
+	return middleware.RateLimit(h.config.PostRateLimit, postRateLimitWindow, h.useClientIP())
+}
+
+func dispatchByHost(handlersByHost map[string]gin.HandlersChain) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		handlers, ok := handlersByHost[c.Request.Host]
+		if !ok {
+			c.Status(http.StatusNotFound)
+			return
+		}
+
+		for _, handler := range handlers {
+			handler(c)
+			if c.IsAborted() {
+				return
+			}
+		}
+	}
 }
 
 func (h *httpLayer) useClientIP() bool {

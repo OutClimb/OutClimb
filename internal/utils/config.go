@@ -62,6 +62,7 @@ type HttpConfig struct {
 	AssetsDomain              string    `mapstructure:"OC_ASSETS_DOMAIN"`
 	BehindCloudflare          bool      `mapstructure:"OC_BEHIND_CLOUDFLARE"`
 	BehindTLS                 bool      `mapstructure:"OC_BEHIND_TLS"`
+	BlogDomain                string    `mapstructure:"OC_BLOG_DOMAIN"`
 	DefaultRedirectURL        string    `mapstructure:"OC_DEFAULT_REDIRECT_URL"`
 	DonateDomain              string    `mapstructure:"OC_DONATE_DOMAIN"`
 	EventRateLimit            int       `mapstructure:"OC_EVENT_RATE_LIMIT"`
@@ -75,6 +76,8 @@ type HttpConfig struct {
 	LoginRateLimitWindow      string    `mapstructure:"OC_LOGIN_RATE_LIMIT_WINDOW"`
 	MaxJsonBodySize           int64     `mapstructure:"OC_MAX_JSON_BODY_SIZE"`
 	MaxUploadSize             int64     `mapstructure:"OC_MAX_UPLOAD_SIZE"`
+	PostRateLimit             int       `mapstructure:"OC_POST_RATE_LIMIT"`
+	PostRateLimitWindow       string    `mapstructure:"OC_POST_RATE_LIMIT_WINDOW"`
 	RedirectDomain            string    `mapstructure:"OC_REDIRECT_DOMAIN"`
 	RegisterDomain            string    `mapstructure:"OC_REGISTER_DOMAIN"`
 	SubmissionRateLimit       int       `mapstructure:"OC_SUBMISSION_RATE_LIMIT"`

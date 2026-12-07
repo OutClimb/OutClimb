@@ -148,6 +148,19 @@ func (a *appLayer) GetPost(id uint) (*models.PostInternal, error) {
 	return a.internalizePost(post)
 }
 
+func (a *appLayer) GetPublishedPost(id uint) (*models.PostInternal, error) {
+	post, err := a.store.GetPost(id)
+	if err != nil {
+		return &models.PostInternal{}, translatePostStoreError(err)
+	}
+
+	if !(post.PublishedAt != nil && post.PublishedAt.Before(time.Now())) {
+		return &models.PostInternal{}, ErrPostNotFound
+	}
+
+	return a.internalizePost(post)
+}
+
 func (a *appLayer) GetAllPosts(includeDraftsAndScheduled bool) (*[]models.PostInternal, error) {
 	var posts *[]store.Post
 	var err error

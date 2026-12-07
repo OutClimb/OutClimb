@@ -321,3 +321,52 @@ func TestGetPostFeedRendersBodyMarkdownAsHTML(t *testing.T) {
 		t.Errorf("body html = %q, want %q", feedPost.BodyHTML, want)
 	}
 }
+
+type singlePostStore struct {
+	store.StoreLayer
+	post store.Post
+}
+
+func (s *singlePostStore) GetPost(id uint) (*store.Post, error) {
+	return &s.post, nil
+}
+
+func TestGetPublishedPostHidesDraftsAndScheduledPosts(t *testing.T) {
+	past := time.Now().Add(-time.Hour)
+	future := time.Now().Add(time.Hour)
+
+	tests := []struct {
+		name        string
+		publishedAt *time.Time
+		wantErr     error
+	}{
+		{"published", &past, nil},
+		{"draft", nil, ErrPostNotFound},
+		{"scheduled", &future, ErrPostNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stored := newStoredPost(1, "Trip")
+			stored.PublishedAt = tt.publishedAt
+			app := &appLayer{store: &singlePostStore{post: stored}}
+
+			post, err := app.GetPublishedPost(1)
+
+			if !errors.Is(err, tt.wantErr) {
+				t.Fatalf("error = %v, want %v", err, tt.wantErr)
+			}
+			if tt.wantErr == nil && post.Title != "Trip" {
+				t.Errorf("title = %q, want Trip", post.Title)
+			}
+		})
+	}
+}
+
+func TestGetPublishedPostReturnsPostNotFoundForMissingPost(t *testing.T) {
+	_, err := (&appLayer{store: &missingPostStore{}}).GetPublishedPost(1)
+
+	if !errors.Is(err, ErrPostNotFound) {
+		t.Errorf("error = %v, want ErrPostNotFound", err)
+	}
+}

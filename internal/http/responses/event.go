@@ -25,7 +25,7 @@ import (
 	"github.com/OutClimb/OutClimb/internal/app/models"
 )
 
-const eventsFeedTimezoneName = "America/Chicago"
+const feedTimezoneName = "America/Chicago"
 
 type EventFeedPublic struct {
 	XMLName xml.Name           `xml:"rss"`
@@ -69,7 +69,7 @@ type EventPublic struct {
 }
 
 func (f *EventFeedPublic) Publicize(feed *models.EventFeedInternal, eventDomain *string) {
-	centralTime, err := time.LoadLocation(eventsFeedTimezoneName)
+	centralTime, err := time.LoadLocation(feedTimezoneName)
 	if err != nil {
 		centralTime = time.UTC
 	}
