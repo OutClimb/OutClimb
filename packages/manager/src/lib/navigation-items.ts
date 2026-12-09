@@ -1,4 +1,16 @@
-import { CalendarDays, FileText, HandHeart, Image, Mail, MapPin, Upload, User, Users, Waypoints } from 'lucide-react'
+import {
+  CalendarDays,
+  FileText,
+  HandHeart,
+  Image,
+  Mail,
+  MapPin,
+  Newspaper,
+  Upload,
+  User,
+  Users,
+  Waypoints,
+} from 'lucide-react'
 
 export const NAVIGATION_ITEMS = [
   {
@@ -6,6 +18,13 @@ export const NAVIGATION_ITEMS = [
     href: '/manage/asset',
     icon: Upload,
     entity: 'asset',
+    group: 'general',
+  },
+  {
+    title: 'Blog Posts',
+    href: '/manage/post',
+    icon: Newspaper,
+    entity: 'post',
     group: 'general',
   },
   {

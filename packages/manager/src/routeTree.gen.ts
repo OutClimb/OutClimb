@@ -17,6 +17,7 @@ import { Route as ManageEventRouteImport } from './routes/manage_/event'
 import { Route as ManageFormRouteImport } from './routes/manage_/form'
 import { Route as ManageLocationRouteImport } from './routes/manage_/location'
 import { Route as ManageLoginRouteImport } from './routes/manage_/login'
+import { Route as ManagePostRouteImport } from './routes/manage_/post'
 import { Route as ManageRedirectRouteImport } from './routes/manage_/redirect'
 import { Route as ManageResetRouteImport } from './routes/manage_/reset'
 import { Route as ManageRolesRouteImport } from './routes/manage_/roles'
@@ -26,6 +27,7 @@ import { Route as ManageEmailCreateRouteImport } from './routes/manage_/email_/c
 import { Route as ManageEventCreateRouteImport } from './routes/manage_/event_/create'
 import { Route as ManageFormCreateRouteImport } from './routes/manage_/form_/create'
 import { Route as ManageLocationCreateRouteImport } from './routes/manage_/location_/create'
+import { Route as ManagePostCreateRouteImport } from './routes/manage_/post_/create'
 import { Route as ManageSocialImagesIndexRouteImport } from './routes/manage_/social-images/index'
 import { Route as ManageSocialImagesMonthlyRouteImport } from './routes/manage_/social-images/monthly'
 import { Route as ManageSocialImagesQtbipocRouteImport } from './routes/manage_/social-images/qtbipoc'
@@ -36,6 +38,8 @@ import { Route as ManageFormIdIndexRouteImport } from './routes/manage_/form_/$i
 import { Route as ManageFormIdDuplicateRouteImport } from './routes/manage_/form_/$id/duplicate'
 import { Route as ManageFormIdEditRouteImport } from './routes/manage_/form_/$id/edit'
 import { Route as ManageLocationIdEditRouteImport } from './routes/manage_/location_/$id/edit'
+import { Route as ManagePostIdDuplicateRouteImport } from './routes/manage_/post_/$id/duplicate'
+import { Route as ManagePostIdEditRouteImport } from './routes/manage_/post_/$id/edit'
 
 const ManageIndexRoute = ManageIndexRouteImport.update({
   id: '/manage_/',
@@ -75,6 +79,11 @@ const ManageLocationRoute = ManageLocationRouteImport.update({
 const ManageLoginRoute = ManageLoginRouteImport.update({
   id: '/manage_/login',
   path: '/manage/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManagePostRoute = ManagePostRouteImport.update({
+  id: '/manage_/post',
+  path: '/manage/post',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManageRedirectRoute = ManageRedirectRouteImport.update({
@@ -120,6 +129,11 @@ const ManageFormCreateRoute = ManageFormCreateRouteImport.update({
 const ManageLocationCreateRoute = ManageLocationCreateRouteImport.update({
   id: '/manage_/location_/create',
   path: '/manage/location/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManagePostCreateRoute = ManagePostCreateRouteImport.update({
+  id: '/manage_/post_/create',
+  path: '/manage/post/create',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManageSocialImagesIndexRoute = ManageSocialImagesIndexRouteImport.update({
@@ -174,6 +188,16 @@ const ManageLocationIdEditRoute = ManageLocationIdEditRouteImport.update({
   path: '/manage/location/$id/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManagePostIdDuplicateRoute = ManagePostIdDuplicateRouteImport.update({
+  id: '/manage_/post_/$id/duplicate',
+  path: '/manage/post/$id/duplicate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManagePostIdEditRoute = ManagePostIdEditRouteImport.update({
+  id: '/manage_/post_/$id/edit',
+  path: '/manage/post/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/manage/asset': typeof ManageAssetRoute
@@ -183,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/manage/form': typeof ManageFormRoute
   '/manage/location': typeof ManageLocationRoute
   '/manage/login': typeof ManageLoginRoute
+  '/manage/post': typeof ManagePostRoute
   '/manage/redirect': typeof ManageRedirectRoute
   '/manage/reset': typeof ManageResetRoute
   '/manage/roles': typeof ManageRolesRoute
@@ -193,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/manage/event/create': typeof ManageEventCreateRoute
   '/manage/form/create': typeof ManageFormCreateRoute
   '/manage/location/create': typeof ManageLocationCreateRoute
+  '/manage/post/create': typeof ManagePostCreateRoute
   '/manage/social-images/monthly': typeof ManageSocialImagesMonthlyRoute
   '/manage/social-images/qtbipoc': typeof ManageSocialImagesQtbipocRoute
   '/manage/social-images/': typeof ManageSocialImagesIndexRoute
@@ -202,6 +228,8 @@ export interface FileRoutesByFullPath {
   '/manage/form/$id/duplicate': typeof ManageFormIdDuplicateRoute
   '/manage/form/$id/edit': typeof ManageFormIdEditRoute
   '/manage/location/$id/edit': typeof ManageLocationIdEditRoute
+  '/manage/post/$id/duplicate': typeof ManagePostIdDuplicateRoute
+  '/manage/post/$id/edit': typeof ManagePostIdEditRoute
   '/manage/form/$id/': typeof ManageFormIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -212,6 +240,7 @@ export interface FileRoutesByTo {
   '/manage/form': typeof ManageFormRoute
   '/manage/location': typeof ManageLocationRoute
   '/manage/login': typeof ManageLoginRoute
+  '/manage/post': typeof ManagePostRoute
   '/manage/redirect': typeof ManageRedirectRoute
   '/manage/reset': typeof ManageResetRoute
   '/manage/roles': typeof ManageRolesRoute
@@ -222,6 +251,7 @@ export interface FileRoutesByTo {
   '/manage/event/create': typeof ManageEventCreateRoute
   '/manage/form/create': typeof ManageFormCreateRoute
   '/manage/location/create': typeof ManageLocationCreateRoute
+  '/manage/post/create': typeof ManagePostCreateRoute
   '/manage/social-images/monthly': typeof ManageSocialImagesMonthlyRoute
   '/manage/social-images/qtbipoc': typeof ManageSocialImagesQtbipocRoute
   '/manage/social-images': typeof ManageSocialImagesIndexRoute
@@ -231,6 +261,8 @@ export interface FileRoutesByTo {
   '/manage/form/$id/duplicate': typeof ManageFormIdDuplicateRoute
   '/manage/form/$id/edit': typeof ManageFormIdEditRoute
   '/manage/location/$id/edit': typeof ManageLocationIdEditRoute
+  '/manage/post/$id/duplicate': typeof ManagePostIdDuplicateRoute
+  '/manage/post/$id/edit': typeof ManagePostIdEditRoute
   '/manage/form/$id': typeof ManageFormIdIndexRoute
 }
 export interface FileRoutesById {
@@ -242,6 +274,7 @@ export interface FileRoutesById {
   '/manage_/form': typeof ManageFormRoute
   '/manage_/location': typeof ManageLocationRoute
   '/manage_/login': typeof ManageLoginRoute
+  '/manage_/post': typeof ManagePostRoute
   '/manage_/redirect': typeof ManageRedirectRoute
   '/manage_/reset': typeof ManageResetRoute
   '/manage_/roles': typeof ManageRolesRoute
@@ -252,6 +285,7 @@ export interface FileRoutesById {
   '/manage_/event_/create': typeof ManageEventCreateRoute
   '/manage_/form_/create': typeof ManageFormCreateRoute
   '/manage_/location_/create': typeof ManageLocationCreateRoute
+  '/manage_/post_/create': typeof ManagePostCreateRoute
   '/manage_/social-images/monthly': typeof ManageSocialImagesMonthlyRoute
   '/manage_/social-images/qtbipoc': typeof ManageSocialImagesQtbipocRoute
   '/manage_/social-images/': typeof ManageSocialImagesIndexRoute
@@ -261,6 +295,8 @@ export interface FileRoutesById {
   '/manage_/form_/$id/duplicate': typeof ManageFormIdDuplicateRoute
   '/manage_/form_/$id/edit': typeof ManageFormIdEditRoute
   '/manage_/location_/$id/edit': typeof ManageLocationIdEditRoute
+  '/manage_/post_/$id/duplicate': typeof ManagePostIdDuplicateRoute
+  '/manage_/post_/$id/edit': typeof ManagePostIdEditRoute
   '/manage_/form_/$id/': typeof ManageFormIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -273,6 +309,7 @@ export interface FileRouteTypes {
     | '/manage/form'
     | '/manage/location'
     | '/manage/login'
+    | '/manage/post'
     | '/manage/redirect'
     | '/manage/reset'
     | '/manage/roles'
@@ -283,6 +320,7 @@ export interface FileRouteTypes {
     | '/manage/event/create'
     | '/manage/form/create'
     | '/manage/location/create'
+    | '/manage/post/create'
     | '/manage/social-images/monthly'
     | '/manage/social-images/qtbipoc'
     | '/manage/social-images/'
@@ -292,6 +330,8 @@ export interface FileRouteTypes {
     | '/manage/form/$id/duplicate'
     | '/manage/form/$id/edit'
     | '/manage/location/$id/edit'
+    | '/manage/post/$id/duplicate'
+    | '/manage/post/$id/edit'
     | '/manage/form/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -302,6 +342,7 @@ export interface FileRouteTypes {
     | '/manage/form'
     | '/manage/location'
     | '/manage/login'
+    | '/manage/post'
     | '/manage/redirect'
     | '/manage/reset'
     | '/manage/roles'
@@ -312,6 +353,7 @@ export interface FileRouteTypes {
     | '/manage/event/create'
     | '/manage/form/create'
     | '/manage/location/create'
+    | '/manage/post/create'
     | '/manage/social-images/monthly'
     | '/manage/social-images/qtbipoc'
     | '/manage/social-images'
@@ -321,6 +363,8 @@ export interface FileRouteTypes {
     | '/manage/form/$id/duplicate'
     | '/manage/form/$id/edit'
     | '/manage/location/$id/edit'
+    | '/manage/post/$id/duplicate'
+    | '/manage/post/$id/edit'
     | '/manage/form/$id'
   id:
     | '__root__'
@@ -331,6 +375,7 @@ export interface FileRouteTypes {
     | '/manage_/form'
     | '/manage_/location'
     | '/manage_/login'
+    | '/manage_/post'
     | '/manage_/redirect'
     | '/manage_/reset'
     | '/manage_/roles'
@@ -341,6 +386,7 @@ export interface FileRouteTypes {
     | '/manage_/event_/create'
     | '/manage_/form_/create'
     | '/manage_/location_/create'
+    | '/manage_/post_/create'
     | '/manage_/social-images/monthly'
     | '/manage_/social-images/qtbipoc'
     | '/manage_/social-images/'
@@ -350,6 +396,8 @@ export interface FileRouteTypes {
     | '/manage_/form_/$id/duplicate'
     | '/manage_/form_/$id/edit'
     | '/manage_/location_/$id/edit'
+    | '/manage_/post_/$id/duplicate'
+    | '/manage_/post_/$id/edit'
     | '/manage_/form_/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -361,6 +409,7 @@ export interface RootRouteChildren {
   ManageFormRoute: typeof ManageFormRoute
   ManageLocationRoute: typeof ManageLocationRoute
   ManageLoginRoute: typeof ManageLoginRoute
+  ManagePostRoute: typeof ManagePostRoute
   ManageRedirectRoute: typeof ManageRedirectRoute
   ManageResetRoute: typeof ManageResetRoute
   ManageRolesRoute: typeof ManageRolesRoute
@@ -371,6 +420,7 @@ export interface RootRouteChildren {
   ManageEventCreateRoute: typeof ManageEventCreateRoute
   ManageFormCreateRoute: typeof ManageFormCreateRoute
   ManageLocationCreateRoute: typeof ManageLocationCreateRoute
+  ManagePostCreateRoute: typeof ManagePostCreateRoute
   ManageSocialImagesMonthlyRoute: typeof ManageSocialImagesMonthlyRoute
   ManageSocialImagesQtbipocRoute: typeof ManageSocialImagesQtbipocRoute
   ManageSocialImagesIndexRoute: typeof ManageSocialImagesIndexRoute
@@ -380,6 +430,8 @@ export interface RootRouteChildren {
   ManageFormIdDuplicateRoute: typeof ManageFormIdDuplicateRoute
   ManageFormIdEditRoute: typeof ManageFormIdEditRoute
   ManageLocationIdEditRoute: typeof ManageLocationIdEditRoute
+  ManagePostIdDuplicateRoute: typeof ManagePostIdDuplicateRoute
+  ManagePostIdEditRoute: typeof ManagePostIdEditRoute
   ManageFormIdIndexRoute: typeof ManageFormIdIndexRoute
 }
 
@@ -439,6 +491,13 @@ declare module '@tanstack/react-router' {
       path: '/manage/login'
       fullPath: '/manage/login'
       preLoaderRoute: typeof ManageLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manage_/post': {
+      id: '/manage_/post'
+      path: '/manage/post'
+      fullPath: '/manage/post'
+      preLoaderRoute: typeof ManagePostRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manage_/redirect': {
@@ -502,6 +561,13 @@ declare module '@tanstack/react-router' {
       path: '/manage/location/create'
       fullPath: '/manage/location/create'
       preLoaderRoute: typeof ManageLocationCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manage_/post_/create': {
+      id: '/manage_/post_/create'
+      path: '/manage/post/create'
+      fullPath: '/manage/post/create'
+      preLoaderRoute: typeof ManagePostCreateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manage_/social-images/': {
@@ -574,6 +640,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManageLocationIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manage_/post_/$id/duplicate': {
+      id: '/manage_/post_/$id/duplicate'
+      path: '/manage/post/$id/duplicate'
+      fullPath: '/manage/post/$id/duplicate'
+      preLoaderRoute: typeof ManagePostIdDuplicateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manage_/post_/$id/edit': {
+      id: '/manage_/post_/$id/edit'
+      path: '/manage/post/$id/edit'
+      fullPath: '/manage/post/$id/edit'
+      preLoaderRoute: typeof ManagePostIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -585,6 +665,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManageFormRoute: ManageFormRoute,
   ManageLocationRoute: ManageLocationRoute,
   ManageLoginRoute: ManageLoginRoute,
+  ManagePostRoute: ManagePostRoute,
   ManageRedirectRoute: ManageRedirectRoute,
   ManageResetRoute: ManageResetRoute,
   ManageRolesRoute: ManageRolesRoute,
@@ -595,6 +676,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManageEventCreateRoute: ManageEventCreateRoute,
   ManageFormCreateRoute: ManageFormCreateRoute,
   ManageLocationCreateRoute: ManageLocationCreateRoute,
+  ManagePostCreateRoute: ManagePostCreateRoute,
   ManageSocialImagesMonthlyRoute: ManageSocialImagesMonthlyRoute,
   ManageSocialImagesQtbipocRoute: ManageSocialImagesQtbipocRoute,
   ManageSocialImagesIndexRoute: ManageSocialImagesIndexRoute,
@@ -604,6 +686,8 @@ const rootRouteChildren: RootRouteChildren = {
   ManageFormIdDuplicateRoute: ManageFormIdDuplicateRoute,
   ManageFormIdEditRoute: ManageFormIdEditRoute,
   ManageLocationIdEditRoute: ManageLocationIdEditRoute,
+  ManagePostIdDuplicateRoute: ManagePostIdDuplicateRoute,
+  ManagePostIdEditRoute: ManagePostIdEditRoute,
   ManageFormIdIndexRoute: ManageFormIdIndexRoute,
 }
 export const routeTree = rootRouteImport
