@@ -33,6 +33,7 @@ import (
 )
 
 const (
+	blogFrontendDirectory   = "./web/blog"
 	donateFrontendDirectory = "./web/donate"
 	eventsFrontendDirectory = "./web/events"
 	indexPath               = "/index.html"
@@ -114,6 +115,11 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 			}
 
 			c.Data(http.StatusOK, "text/html", indexData)
+			return
+		}
+
+		if c.Request.Host == config.BlogDomain {
+			h.serveFrontend(c, blogFrontendDirectory)
 			return
 		}
 
@@ -234,7 +240,7 @@ func (h *httpLayer) setupV1ApiRoutes() {
 		api.GET("/events", h.newEventRateLimit(), h.getEvents)
 		api.GET("/events/:id", h.newEventRateLimit(), h.getEvent)
 		api.GET("/posts", h.newPostRateLimit(), h.getPublishedPosts)
-		api.GET("/posts/:id", h.newPostRateLimit(), h.getPublishedPost)
+		api.GET("/posts/:slug", h.newPostRateLimit(), h.getPublishedPost)
 
 		submissionRateLimitWindow, err := time.ParseDuration(h.config.SubmissionRateLimitWindow)
 		if err != nil {

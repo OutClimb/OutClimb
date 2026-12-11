@@ -6,6 +6,7 @@
 configs
 node_modules
 **/node_modules
+web/blog
 web/donate
 web/events
 web/form

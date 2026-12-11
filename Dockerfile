@@ -62,6 +62,7 @@ RUN corepack enable && corepack install
 
 # Install Dependencies
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/blog/package.json packages/blog/
 COPY packages/donate/package.json packages/donate/
 COPY packages/events/package.json packages/events/
 COPY packages/form/package.json packages/form/
@@ -72,6 +73,11 @@ RUN HUSKY=0 pnpm install --frozen-lockfile
 # Copy site files
 COPY tsconfig.base.json ./
 COPY packages/site packages/site/
+
+FROM outclimb-fe-builder AS outclimb-blog-builder
+
+COPY packages/blog packages/blog/
+RUN pnpm run build:blog
 
 FROM outclimb-fe-builder AS outclimb-donate-builder
 
@@ -113,6 +119,7 @@ COPY --from=outclimb-builder /app/outclimb /app/outclimb
 COPY web /app/web
 
 # Copy the frontend files
+COPY --from=outclimb-blog-builder /app/web/blog /app/web/blog
 COPY --from=outclimb-donate-builder /app/web/donate /app/web/donate
 COPY --from=outclimb-events-builder /app/web/events /app/web/events
 COPY --from=outclimb-form-builder /app/web/form /app/web/form

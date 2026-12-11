@@ -131,6 +131,19 @@ func (s *storeLayer) GetPost(id uint) (*Post, error) {
 	return &post, nil
 }
 
+func (s *storeLayer) GetPostWithSlug(slug string) (*Post, error) {
+	post := Post{}
+
+	if result := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderPostLinksByPosition).Where("slug = ?", slug).First(&post); result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+			return &Post{}, ErrPostNotFound
+		}
+		return &Post{}, result.Error
+	}
+
+	return &post, nil
+}
+
 func (s *storeLayer) UpdatePost(id uint, updatedBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error) {
 	post, err := s.GetPost(id)
 	if err != nil {

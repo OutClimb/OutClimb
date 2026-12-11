@@ -106,6 +106,7 @@ type StoreLayer interface {
 	GetPermissionsWithRole(roleId uint) (*[]Permission, error)
 	GetPermissionWithRoleAndAccess(roleId, accessId uint) (*Permission, error)
 	GetPost(id uint) (*Post, error)
+	GetPostWithSlug(slug string) (*Post, error)
 	GetRedirect(id uint) (*Redirect, error)
 	GetRole(id uint) (*Role, error)
 	GetRoleWithName(name string) (*Role, error)

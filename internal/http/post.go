@@ -132,12 +132,7 @@ func (h *httpLayer) getPost(c *gin.Context) {
 }
 
 func (h *httpLayer) getPublishedPost(c *gin.Context) {
-	id, ok := parsePostID(c)
-	if !ok {
-		return
-	}
-
-	post, err := h.app.GetPublishedPost(id)
+	post, err := h.app.GetPublishedPost(c.Param("slug"))
 	if err != nil {
 		respondWithPostError(c, err, "Unable to retrieve post")
 		return

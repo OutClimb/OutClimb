@@ -1,4 +1,5 @@
 configs/local.env
+web/blog
 web/donate/
 web/events/
 web/form/

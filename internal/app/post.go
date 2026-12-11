@@ -148,8 +148,8 @@ func (a *appLayer) GetPost(id uint) (*models.PostInternal, error) {
 	return a.internalizePost(post)
 }
 
-func (a *appLayer) GetPublishedPost(id uint) (*models.PostInternal, error) {
-	post, err := a.store.GetPost(id)
+func (a *appLayer) GetPublishedPost(slug string) (*models.PostInternal, error) {
+	post, err := a.store.GetPostWithSlug(slug)
 	if err != nil {
 		return &models.PostInternal{}, translatePostStoreError(err)
 	}

@@ -195,6 +195,10 @@ func (m *missingPostStore) GetPost(id uint) (*store.Post, error) {
 	return &store.Post{}, store.ErrPostNotFound
 }
 
+func (m *missingPostStore) GetPostWithSlug(slug string) (*store.Post, error) {
+	return &store.Post{}, store.ErrPostNotFound
+}
+
 func (m *missingPostStore) UpdatePost(id uint, updatedBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.PostLink) (*store.Post, error) {
 	return &store.Post{}, store.ErrPostNotFound
 }
@@ -331,6 +335,10 @@ func (s *singlePostStore) GetPost(id uint) (*store.Post, error) {
 	return &s.post, nil
 }
 
+func (s *singlePostStore) GetPostWithSlug(slug string) (*store.Post, error) {
+	return &s.post, nil
+}
+
 func TestGetPublishedPostHidesDraftsAndScheduledPosts(t *testing.T) {
 	past := time.Now().Add(-time.Hour)
 	future := time.Now().Add(time.Hour)
@@ -351,7 +359,7 @@ func TestGetPublishedPostHidesDraftsAndScheduledPosts(t *testing.T) {
 			stored.PublishedAt = tt.publishedAt
 			app := &appLayer{store: &singlePostStore{post: stored}}
 
-			post, err := app.GetPublishedPost(1)
+			post, err := app.GetPublishedPost("foo")
 
 			if !errors.Is(err, tt.wantErr) {
 				t.Fatalf("error = %v, want %v", err, tt.wantErr)
@@ -364,7 +372,7 @@ func TestGetPublishedPostHidesDraftsAndScheduledPosts(t *testing.T) {
 }
 
 func TestGetPublishedPostReturnsPostNotFoundForMissingPost(t *testing.T) {
-	_, err := (&appLayer{store: &missingPostStore{}}).GetPublishedPost(1)
+	_, err := (&appLayer{store: &missingPostStore{}}).GetPublishedPost("foo")
 
 	if !errors.Is(err, ErrPostNotFound) {
 		t.Errorf("error = %v, want ErrPostNotFound", err)

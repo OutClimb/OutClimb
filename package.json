@@ -15,6 +15,7 @@
   "homepage": "https://github.com/OutClimb/OutClimb#readme",
   "scripts": {
     "build": "pnpm run -r -F !@outclimb/root build",
+    "build:blog": "pnpm run -r -F @outclimb/blog build",
     "build:donate": "pnpm run -r -F @outclimb/donate build",
     "build:events": "pnpm run -r -F @outclimb/events build",
     "build:form": "pnpm run -r -F @outclimb/form build",
@@ -22,6 +23,7 @@
     "build:watch": "pnpm run -r -F !@outclimb/root build:watch",
     "commitlint": "commitlint",
     "dev": "pnpm run -r -F !@outclimb/root dev",
+    "dev:blog": "pnpm run -r -F @outclimb/blog dev",
     "dev:donate": "pnpm run -r -F @outclimb/donate dev",
     "dev:events": "pnpm run -r -F @outclimb/events dev",
     "dev:form": "pnpm run -r -F @outclimb/form dev",
@@ -33,6 +35,7 @@
     "prepare": "husky",
     "preinstall": "npx only-allow pnpm",
     "preview": "pnpm run -r -F !@outclimb/root preview",
+    "preview:blog": "pnpm run -r -F @outclimb/blog preview",
     "preview:donate": "pnpm run -r -F @outclimb/donate preview",
     "preview:events": "pnpm run -r -F @outclimb/events preview",
     "preview:form": "pnpm run -r -F @outclimb/form preview",

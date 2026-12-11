@@ -81,7 +81,7 @@ type AppLayer interface {
 	GetLocation(id uint) (*models.LocationInternal, error)
 	GetPost(id uint) (*models.PostInternal, error)
 	GetPostFeed() (*models.PostFeedInternal, error)
-	GetPublishedPost(id uint) (*models.PostInternal, error)
+	GetPublishedPost(slug string) (*models.PostInternal, error)
 	GetRedirect(id uint) (*models.RedirectInternal, error)
 	GetRole(id uint) (*models.RoleInternal, error)
 	GetSubmissionsForForm(user *models.UserInternal, formId uint) (*[]models.SubmissionInternal, error)

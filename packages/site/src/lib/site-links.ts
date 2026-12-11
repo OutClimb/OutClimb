@@ -5,7 +5,7 @@ export const NAVIGATION_LINKS = [
   { label: 'Events', href: `https://events.outclimb.gay` },
   { label: 'About Us', href: `${SITE_URL}/about-us` },
   { label: 'Community', href: `${SITE_URL}/community` },
-  { label: 'Blog', href: `${SITE_URL}/blog` },
+  { label: 'Blog', href: `https://blog.outclimb.gay` },
   { label: 'Contact', href: `${SITE_URL}/contact` },
 ] as const
 
@@ -21,7 +21,7 @@ export const FOOTER_SOCIAL_LINKS = [
 ]
 
 export const HOME_URL = SITE_URL
-export const FINANCIAL_REPORT_URL = `${SITE_URL}/blog/2025-financial-report`
+export const FINANCIAL_REPORT_URL = `https://blog.outclimb.gay/2025-financial-report`
 export const PRIVACY_POLICY_URL = `${SITE_URL}/privacy-policy`
 export const CONTACT_EMAIL = 'info@outclimb.gay'
 export const CONTACT_PHONE = '(612) 440-9209'
