@@ -1,4 +1,5 @@
 import 'altcha'
+import type {} from 'altcha/types/react'
 import type { AltchaWidgetElement } from 'altcha/types/generic'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { subscribeToNewsletter } from '@/api/newsletter'
