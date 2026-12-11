@@ -77,7 +77,7 @@ function PostDetailPage() {
             <PostMarkdown markdown={post.body} />
           </article>
         </div>
-        <PostSidebar />
+        <PostSidebar links={post.links} />
       </div>
     </>
   )

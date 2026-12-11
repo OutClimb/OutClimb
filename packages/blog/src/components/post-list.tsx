@@ -12,7 +12,7 @@ export function PostList({ posts }: { posts: PublicPost[] }) {
       </section>
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="flex flex-col gap-9">
+        <div className="flex flex-col gap-3">
           {posts.length > 0 ? (
             posts.map((post, index) => <PostCard post={post} isLatest={index === 0} />)
           ) : (

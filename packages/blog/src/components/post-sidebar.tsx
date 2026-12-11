@@ -1,8 +1,9 @@
 import 'altcha'
-import type {} from 'altcha/types/react'
 import type { AltchaWidgetElement } from 'altcha/types/generic'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { subscribeToNewsletter } from '@/api/newsletter'
+import { ArrowUpRight } from 'lucide-react'
+import type { PostLink } from '@/types/post'
 
 const INPUT_CLASS =
   'h-10 w-full rounded-md border border-line bg-white px-3 text-sm text-ink shadow-input placeholder:text-ink-muted focus-visible:border-brand focus-visible:outline-none'
@@ -183,9 +184,39 @@ function SignupCard() {
   )
 }
 
-export function PostSidebar() {
+interface LinksCardProps {
+  links: PostLink[]
+}
+
+function LinksCard({ links }: LinksCardProps) {
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border border-line bg-white p-6 shadow-card">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold text-ink">Related Links</h2>
+      </div>
+      {links.map((link) => (
+        <a
+          key={link.url}
+          href={link.url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-11 items-center justify-center gap-2 rounded-md border border-line bg-white px-[18px] text-sm font-medium text-ink shadow-control hover:bg-track">
+          {link.label}
+          <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+        </a>
+      ))}
+    </div>
+  )
+}
+
+interface PostSidebarProps {
+  links?: PostLink[]
+}
+
+export function PostSidebar({ links }: PostSidebarProps) {
   return (
     <aside className="hidden flex-col gap-5 lg:flex">
+      {links && links.length > 0 && <LinksCard links={links} />}
       <SignupCard />
     </aside>
   )
