@@ -27,6 +27,7 @@ type PostInternal struct {
 	ID                          uint
 	Title                       string
 	Slug                        string
+	AuthoredBy                  string
 	PublishedAt                 *time.Time
 	FeaturedImageAssetID        *uint
 	FeaturedImageAltText        string
@@ -50,6 +51,9 @@ func (p *PostInternal) Internalize(post *store.Post) {
 	p.ID = post.ID
 	p.Title = post.Title
 	p.Slug = post.Slug
+	if post.AuthoredBy != nil {
+		p.AuthoredBy = *post.AuthoredBy
+	}
 	p.PublishedAt = post.PublishedAt
 	p.FeaturedImageAssetID = post.FeaturedImageAssetID
 	p.FeaturedImageHighResAssetID = post.FeaturedImageHighResAssetID

@@ -36,6 +36,7 @@ type PublishMode = 'draft' | 'publish'
 interface EditorData {
   title: string
   slug: string
+  authoredBy: string
   publishMode: PublishMode
   publishedAt: string
   featuredImageAssetId: string
@@ -54,6 +55,7 @@ type EditorErrors = Record<EditorTextField, string>
 const emptyData: EditorData = {
   title: '',
   slug: '',
+  authoredBy: '',
   publishMode: 'draft',
   publishedAt: '',
   featuredImageAssetId: NO_FEATURED_IMAGE_VALUE,
@@ -68,6 +70,7 @@ const emptyData: EditorData = {
 const emptyErrors: EditorErrors = {
   title: '',
   slug: '',
+  authoredBy: '',
   publishedAt: '',
   featuredImageAssetId: '',
   featuredImageHighResAssetId: '',
@@ -86,6 +89,7 @@ function dataFromPost(post: Post): EditorData {
   return {
     title: post.title,
     slug: post.slug,
+    authoredBy: post.authoredBy || '',
     publishMode: post.publishedAt === null ? 'draft' : 'publish',
     publishedAt: post.publishedAt === null ? '' : formatForDateTimeInput(new Date(post.publishedAt).getTime()),
     featuredImageAssetId: post.featuredImage === null ? NO_FEATURED_IMAGE_VALUE : String(post.featuredImage.assetId),
@@ -143,6 +147,7 @@ function buildRequest(data: EditorData): PostRequest {
   return {
     title: data.title.trim(),
     slug: data.slug.trim(),
+    authoredBy: data.authoredBy.trim(),
     publishedAt: buildPublishedAt(data),
     featuredImageAssetId: includesFeaturedImage ? Number(data.featuredImageAssetId) : null,
     featuredImageHighResAssetId: hasFeaturedImageHighRes(data) ? Number(data.featuredImageHighResAssetId) : null,
@@ -341,6 +346,18 @@ export function PostEditor({ initialPost, onSave, submitLabel, submitLoadingLabe
                 disabled={isLoading}
               />
               <FieldError>{formErrors.slug}</FieldError>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="authoredBy">Authored By</FieldLabel>
+              <Input
+                id="authoredBy"
+                name="authoredBy"
+                type="text"
+                value={formData.authoredBy}
+                onChange={handleChange}
+                disabled={isLoading}
+              />
+              <FieldError>{formErrors.excerpt}</FieldError>
             </Field>
             <Field>
               <FieldLabel htmlFor="excerpt">Excerpt</FieldLabel>

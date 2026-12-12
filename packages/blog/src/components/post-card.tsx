@@ -5,18 +5,25 @@ export function PostCard({ post, isLatest }: { post: PublicPost; isLatest?: bool
   return (
     <article className="flex flex-wrap items-start gap-x-3.5 gap-y-3 rounded-xl bg-white p-4 shadow-card md:items-center md:gap-x-6 md:gap-y-4 md:px-6 md:py-5">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <h3 className="flex flex-wrap items-center gap-2">
           {isLatest && <span className="rounded-md bg-ink px-2 py-0.5 text-xs font-semibold text-white">Latest</span>}
-          <time dateTime={post.publishedAt} className="text-sm text-ink-muted">
-            {formatPostDateLabel(post.publishedAt)}
-          </time>
-        </div>
-
-        <h3 className="text-lg leading-[1.3] font-semibold text-ink">
-          <a href={`/${post.slug}`} className="hover:underline focus:underline">
+          <a
+            href={`/${post.slug}`}
+            className="text-lg leading-[1.3] font-semibold text-ink hover:underline focus:underline">
             {post.title}
           </a>
         </h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <time dateTime={post.publishedAt} className="text-sm text-ink-muted">
+            {formatPostDateLabel(post.publishedAt)}
+          </time>
+          {post.authoredBy && (
+            <>
+              <span className="text-sm text-ink">&#8226;</span>
+              <span className="text-sm text-ink-muted">{`By ${post.authoredBy}`}</span>
+            </>
+          )}
+        </div>
 
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink">{post.excerpt}</div>
 

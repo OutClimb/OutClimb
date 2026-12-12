@@ -21,6 +21,7 @@ export interface Post {
   id: number
   title: string
   slug: string
+  authoredBy: string | null
   publishedAt: string | null
   featuredImage: PostFeaturedImage | null
   excerpt: string
@@ -32,6 +33,7 @@ export interface Post {
 export interface PostRequest {
   title: string
   slug: string
+  authoredBy: string | null
   publishedAt: string | null
   featuredImageAssetId: number | null
   featuredImageHighResAssetId: number | null

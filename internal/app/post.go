@@ -101,14 +101,14 @@ func (a *appLayer) internalizePost(storedPost *store.Post) (*models.PostInternal
 	return post, nil
 }
 
-func (a *appLayer) CreatePost(user *models.UserInternal, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error) {
+func (a *appLayer) CreatePost(user *models.UserInternal, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error) {
 	tags = normalizeTags(tags)
 	links = normalizePostLinks(links)
 	if err := a.validatePost(title, slug, featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText, excerpt, body, tags, links); err != nil {
 		return &models.PostInternal{}, err
 	}
 
-	post, err := a.store.CreatePost(user.Username, title, slug, publishedAt, featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText, excerpt, body, tags, buildStorePostLinks(links))
+	post, err := a.store.CreatePost(user.Username, title, slug, authoredBy, publishedAt, featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText, excerpt, body, tags, buildStorePostLinks(links))
 	if err != nil {
 		return &models.PostInternal{}, err
 	}
@@ -116,14 +116,14 @@ func (a *appLayer) CreatePost(user *models.UserInternal, title, slug string, pub
 	return a.internalizePost(post)
 }
 
-func (a *appLayer) UpdatePost(user *models.UserInternal, id uint, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error) {
+func (a *appLayer) UpdatePost(user *models.UserInternal, id uint, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error) {
 	tags = normalizeTags(tags)
 	links = normalizePostLinks(links)
 	if err := a.validatePost(title, slug, featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText, excerpt, body, tags, links); err != nil {
 		return &models.PostInternal{}, err
 	}
 
-	post, err := a.store.UpdatePost(id, user.Username, title, slug, publishedAt, featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText, excerpt, body, tags, buildStorePostLinks(links))
+	post, err := a.store.UpdatePost(id, user.Username, title, slug, authoredBy, publishedAt, featuredImageAssetID, featuredImageHighResAssetID, featuredImageAltText, excerpt, body, tags, buildStorePostLinks(links))
 	if err != nil {
 		return &models.PostInternal{}, translatePostStoreError(err)
 	}

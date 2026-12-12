@@ -42,6 +42,7 @@ type PostPublic struct {
 	Title          string              `xml:"title"`
 	Link           string              `xml:"link"`
 	Description    string              `xml:"description"`
+	Author         string              `xml:"author"`
 	PubDate        string              `xml:"pubDate,omitempty"`
 	GUID           guidPublic          `xml:"guid"`
 	ContentEncoded *cdataContent       `xml:"http://purl.org/rss/1.0/modules/content/ encoded"`
@@ -68,6 +69,9 @@ func (f *PostFeedPublic) Publicize(feed *models.PostFeedInternal, blogDomain *st
 			GUID:        guidPublic{Value: "post-" + strconv.FormatUint(uint64(post.ID), 10)},
 			Categories:  post.Tags,
 		}
+		if post.AuthoredBy != "" {
+			item.Author = post.AuthoredBy
+		}
 		if post.PublishedAt != nil {
 			item.PubDate = post.PublishedAt.In(centralTime).Format(time.RFC1123Z)
 		}
@@ -84,6 +88,7 @@ func (f *PostFeedPublic) Publicize(feed *models.PostFeedInternal, blogDomain *st
 type PostRequestPublic struct {
 	Title                       string           `json:"title"`
 	Slug                        string           `json:"slug"`
+	AuthoredBy                  string           `json:"authoredBy"`
 	PublishedAt                 *time.Time       `json:"publishedAt"`
 	FeaturedImageAssetID        *uint            `json:"featuredImageAssetId"`
 	FeaturedImageHighResAssetID *uint            `json:"featuredImageHighResAssetId"`
@@ -120,6 +125,7 @@ type PostResponsePublic struct {
 	ID            uint                             `json:"id"`
 	Title         string                           `json:"title"`
 	Slug          string                           `json:"slug"`
+	AuthoredBy    string                           `json:"authoredBy"`
 	PublishedAt   *time.Time                       `json:"publishedAt"`
 	FeaturedImage *postFeaturedImageResponsePublic `json:"featuredImage"`
 	Excerpt       string                           `json:"excerpt"`
@@ -132,6 +138,7 @@ func (p *PostResponsePublic) Publicize(post *models.PostInternal) {
 	p.ID = post.ID
 	p.Title = post.Title
 	p.Slug = post.Slug
+	p.AuthoredBy = post.AuthoredBy
 	p.PublishedAt = post.PublishedAt
 	if post.FeaturedImageAssetID != nil {
 		p.FeaturedImage = &postFeaturedImageResponsePublic{

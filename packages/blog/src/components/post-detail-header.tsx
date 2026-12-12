@@ -19,9 +19,17 @@ export function PostDetailHeader({ post, className }: { post: PublicPost; classN
       <h1 className="text-[2rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-ink md:text-[2.4rem] lg:text-[3.5rem]">
         {post.title}
       </h1>
-      <time dateTime={post.publishedAt} className="text-lg font-semibold text-brand">
-        {formatPostDateLabel(post.publishedAt)}
-      </time>
+      <div className="flex flex-wrap items-center gap-2">
+        <time dateTime={post.publishedAt} className="text-lg font-semibold text-brand">
+          {formatPostDateLabel(post.publishedAt)}
+        </time>
+        {post.authoredBy && (
+          <>
+            <span className="text-sm text-ink">&#8226;</span>
+            <span className="text-sm text-ink-muted">{`By ${post.authoredBy}`}</span>
+          </>
+        )}
+      </div>
       {post.tags.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {post.tags.map((tag) => (

@@ -15,6 +15,7 @@ export interface PublicPost {
   id: number
   title: string
   slug: string
+  authoredBy: string | null
   publishedAt: string
   featuredImage: PostFeaturedImage | null
   excerpt: string

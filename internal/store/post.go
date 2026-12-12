@@ -30,6 +30,7 @@ type Post struct {
 	StandardAudit
 	Title                       string
 	Slug                        string
+	AuthoredBy                  *string
 	PublishedAt                 *time.Time
 	FeaturedImageAssetID        *uint
 	FeaturedImage               *Asset `gorm:"foreignKey:FeaturedImageAssetID"`
@@ -42,10 +43,11 @@ type Post struct {
 	Links                       []PostLink
 }
 
-func (s *storeLayer) CreatePost(createdBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error) {
+func (s *storeLayer) CreatePost(createdBy, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error) {
 	post := Post{
 		Title:                       title,
 		Slug:                        slug,
+		AuthoredBy:                  &authoredBy,
 		PublishedAt:                 publishedAt,
 		FeaturedImageAssetID:        featuredImageAssetID,
 		FeaturedImageHighResAssetID: featuredImageHighResAssetID,
@@ -144,7 +146,7 @@ func (s *storeLayer) GetPostWithSlug(slug string) (*Post, error) {
 	return &post, nil
 }
 
-func (s *storeLayer) UpdatePost(id uint, updatedBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error) {
+func (s *storeLayer) UpdatePost(id uint, updatedBy, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error) {
 	post, err := s.GetPost(id)
 	if err != nil {
 		return nil, err
@@ -153,6 +155,7 @@ func (s *storeLayer) UpdatePost(id uint, updatedBy, title, slug string, publishe
 	post.UpdatedBy = updatedBy
 	post.Title = title
 	post.Slug = slug
+	post.AuthoredBy = &authoredBy
 	post.PublishedAt = publishedAt
 	post.FeaturedImageAssetID = featuredImageAssetID
 	post.FeaturedImageHighResAssetID = featuredImageHighResAssetID

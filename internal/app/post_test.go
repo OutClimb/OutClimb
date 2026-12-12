@@ -47,12 +47,12 @@ func (f *fakePostStore) FindAsset(fileName string) (string, error) {
 	return f.assetURLFor[fileName], nil
 }
 
-func (f *fakePostStore) CreatePost(createdBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.PostLink) (*store.Post, error) {
+func (f *fakePostStore) CreatePost(createdBy, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.PostLink) (*store.Post, error) {
 	f.savedPost = &store.Post{Title: title, Slug: slug, PublishedAt: publishedAt}
 	return f.savedPost, nil
 }
 
-func (f *fakePostStore) UpdatePost(id uint, updatedBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.PostLink) (*store.Post, error) {
+func (f *fakePostStore) UpdatePost(id uint, updatedBy, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.PostLink) (*store.Post, error) {
 	f.savedPost = &store.Post{Title: title, Slug: slug, PublishedAt: publishedAt}
 	return f.savedPost, nil
 }
@@ -84,6 +84,7 @@ func newStoredPost(id uint, title string) store.Post {
 type postInput struct {
 	title                string
 	slug                 string
+	authoredBy           string
 	publishedAt          *time.Time
 	assetID              *uint
 	highResAssetID       *uint
@@ -99,6 +100,7 @@ func newValidPostInput() postInput {
 	return postInput{
 		title:                "Trip Report",
 		slug:                 "trip-report",
+		authoredBy:           "Foo Bar",
 		publishedAt:          &publishedAt,
 		assetID:              &assetID,
 		featuredImageAltText: "Climbers at the crag",
@@ -108,11 +110,11 @@ func newValidPostInput() postInput {
 }
 
 func createPostFromInput(app *appLayer, input postInput) (*models.PostInternal, error) {
-	return app.CreatePost(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.publishedAt, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
+	return app.CreatePost(&models.UserInternal{Username: "tester"}, input.title, input.slug, input.authoredBy, input.publishedAt, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
 }
 
 func updatePostFromInput(app *appLayer, input postInput) (*models.PostInternal, error) {
-	return app.UpdatePost(&models.UserInternal{Username: "tester"}, 1, input.title, input.slug, input.publishedAt, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
+	return app.UpdatePost(&models.UserInternal{Username: "tester"}, 1, input.title, input.slug, input.authoredBy, input.publishedAt, input.assetID, input.highResAssetID, input.featuredImageAltText, input.excerpt, input.body, nil, nil)
 }
 
 func TestCreateAndUpdatePostValidation(t *testing.T) {
@@ -199,7 +201,7 @@ func (m *missingPostStore) GetPostWithSlug(slug string) (*store.Post, error) {
 	return &store.Post{}, store.ErrPostNotFound
 }
 
-func (m *missingPostStore) UpdatePost(id uint, updatedBy, title, slug string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.PostLink) (*store.Post, error) {
+func (m *missingPostStore) UpdatePost(id uint, updatedBy, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []store.PostLink) (*store.Post, error) {
 	return &store.Post{}, store.ErrPostNotFound
 }
 

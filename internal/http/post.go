@@ -66,7 +66,7 @@ func (h *httpLayer) createPost(c *gin.Context) {
 		return
 	}
 
-	post, err := h.app.CreatePost(user, body.Title, body.Slug, body.PublishedAt, body.FeaturedImageAssetID, body.FeaturedImageHighResAssetID, body.FeaturedImageAltText, body.Excerpt, body.Body, body.Tags, body.InternalizeLinks())
+	post, err := h.app.CreatePost(user, body.Title, body.Slug, body.AuthoredBy, body.PublishedAt, body.FeaturedImageAssetID, body.FeaturedImageHighResAssetID, body.FeaturedImageAltText, body.Excerpt, body.Body, body.Tags, body.InternalizeLinks())
 	if err != nil {
 		respondWithPostError(c, err, "Unable to create post")
 		return
@@ -93,7 +93,7 @@ func (h *httpLayer) updatePost(c *gin.Context) {
 		return
 	}
 
-	post, err := h.app.UpdatePost(user, id, body.Title, body.Slug, body.PublishedAt, body.FeaturedImageAssetID, body.FeaturedImageHighResAssetID, body.FeaturedImageAltText, body.Excerpt, body.Body, body.Tags, body.InternalizeLinks())
+	post, err := h.app.UpdatePost(user, id, body.Title, body.Slug, body.AuthoredBy, body.PublishedAt, body.FeaturedImageAssetID, body.FeaturedImageHighResAssetID, body.FeaturedImageAltText, body.Excerpt, body.Body, body.Tags, body.InternalizeLinks())
 	if err != nil {
 		respondWithPostError(c, err, "Unable to update post")
 		return
