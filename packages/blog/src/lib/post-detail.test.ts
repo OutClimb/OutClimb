@@ -6,6 +6,7 @@ const buildPost = (overrides: Partial<PublicPost>): PublicPost => ({
   id: 1,
   title: 'Meetup',
   slug: 'meetup',
+  authoredBy: null,
   publishedAt: '2026-12-12T00:00:00Z',
   featuredImage: null,
   excerpt: '',
