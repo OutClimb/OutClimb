@@ -239,8 +239,8 @@ importers:
   packages/blog:
     dependencies:
       '@fontsource/poppins':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@outclimb/site':
         specifier: workspace:*
         version: link:../site
@@ -302,8 +302,8 @@ importers:
   packages/donate:
     dependencies:
       '@fontsource/poppins':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@outclimb/site':
         specifier: workspace:*
         version: link:../site
@@ -353,8 +353,8 @@ importers:
   packages/events:
     dependencies:
       '@fontsource/poppins':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@outclimb/site':
         specifier: workspace:*
         version: link:../site
@@ -416,8 +416,8 @@ importers:
   packages/form:
     dependencies:
       '@fontsource/poppins':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@outclimb/site':
         specifier: workspace:*
         version: link:../site
@@ -473,8 +473,8 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0
       '@fontsource/poppins':
-        specifier: ^5.3.0
-        version: 5.3.0
+        specifier: ^5.3.1
+        version: 5.3.1
       '@mdxeditor/editor':
         specifier: ^4.5.0
         version: 4.5.0(@codemirror/language@6.13.1)(@lezer/highlight@1.2.5)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)(typescript@6.0.3)(yjs@13.6.33)
@@ -1018,8 +1018,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/poppins@5.3.0':
-    resolution: {integrity: sha512-cms1nM7U6SN8epIV1WMVOV8VsA645aSm3wHfzIQnkk188U341ThbJGSl2Sv54V29gnDbT2arMPfLzvVIIVCceQ==}
+  '@fontsource/poppins@5.3.1':
+    resolution: {integrity: sha512-sH7ktN6Hs8VatX6SgvQCVDXk3HonZZNMPhjJT3PaY/4qhzDWKDcqydQG/550sqbjiSLrEqHTsr0EnAT+zcgq/A==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -6556,7 +6556,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/poppins@5.3.0': {}
+  '@fontsource/poppins@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
