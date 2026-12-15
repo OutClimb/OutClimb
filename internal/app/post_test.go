@@ -361,7 +361,7 @@ func TestGetPublishedPostHidesDraftsAndScheduledPosts(t *testing.T) {
 			stored.PublishedAt = tt.publishedAt
 			app := &appLayer{store: &singlePostStore{post: stored}}
 
-			post, err := app.GetPublishedPost("foo")
+			post, err := app.GetPublishedPost(0, "foo")
 
 			if !errors.Is(err, tt.wantErr) {
 				t.Fatalf("error = %v, want %v", err, tt.wantErr)
@@ -374,7 +374,7 @@ func TestGetPublishedPostHidesDraftsAndScheduledPosts(t *testing.T) {
 }
 
 func TestGetPublishedPostReturnsPostNotFoundForMissingPost(t *testing.T) {
-	_, err := (&appLayer{store: &missingPostStore{}}).GetPublishedPost("foo")
+	_, err := (&appLayer{store: &missingPostStore{}}).GetPublishedPost(0, "foo")
 
 	if !errors.Is(err, ErrPostNotFound) {
 		t.Errorf("error = %v, want ErrPostNotFound", err)

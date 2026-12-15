@@ -239,10 +239,10 @@ func (h *httpLayer) setupV1ApiRoutes() {
 		api.GET("/captcha", middleware.RateLimit(h.config.FormRateLimit, formRateLimitWindow, h.useClientIP()), h.getCaptcha)
 
 		api.GET("/events", h.newEventRateLimit(), h.getEvents)
-		api.GET("/events/:slug", h.newEventRateLimit(), h.getEvent)
+		api.GET("/events/:identifier", h.newEventRateLimit(), h.getEvent)
 
 		api.GET("/posts", h.newPostRateLimit(), h.getPublishedPosts)
-		api.GET("/posts/:slug", h.newPostRateLimit(), h.getPublishedPost)
+		api.GET("/posts/:identifier", h.newPostRateLimit(), h.getPublishedPost)
 
 		submissionRateLimitWindow, err := time.ParseDuration(h.config.SubmissionRateLimitWindow)
 		if err != nil {

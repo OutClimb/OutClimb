@@ -443,7 +443,7 @@ func (m *missingEventStore) DeleteEvent(id uint) error {
 func TestMissingEventReturnsEventNotFound(t *testing.T) {
 	app := &appLayer{store: &missingEventStore{}}
 
-	_, getErr := app.GetEvent("foo")
+	_, getErr := app.GetEvent(0, "foo")
 	deleteErr := app.DeleteEvent(1)
 
 	for _, err := range []error{getErr, deleteErr} {

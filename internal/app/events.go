@@ -170,8 +170,16 @@ func (a *appLayer) EventExistsWithSlug(slug string) (bool, error) {
 	return a.store.EventExistsWithSlug(slug)
 }
 
-func (a *appLayer) GetEvent(slug string) (*models.EventInternal, error) {
-	event, err := a.store.GetEventWithSlug(slug)
+func (a *appLayer) GetEvent(id uint, slug string) (*models.EventInternal, error) {
+	var event *store.Event
+	var err error
+
+	if id != 0 {
+		event, err = a.store.GetEvent(id)
+	} else if slug != "" {
+		event, err = a.store.GetEventWithSlug(slug)
+	}
+
 	if err != nil {
 		return &models.EventInternal{}, translateEventStoreError(err)
 	}

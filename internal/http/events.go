@@ -188,7 +188,8 @@ func (h *httpLayer) deleteEvent(c *gin.Context) {
 }
 
 func (h *httpLayer) getEvent(c *gin.Context) {
-	event, err := h.app.GetEvent(c.Param("slug"))
+	id, _ := strconv.ParseUint(c.Param("identifier"), 10, 32)
+	event, err := h.app.GetEvent(uint(id), c.Param("identifier"))
 	if err != nil {
 		respondWithEventError(c, err, "Unable to retrieve event")
 		return
