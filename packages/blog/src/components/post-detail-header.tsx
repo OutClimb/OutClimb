@@ -8,7 +8,7 @@ export function PostFeaturedImageBanner({ image, className }: { image: PostFeatu
       src={image.url}
       srcSet={image.highResUrl ? `${image.url} 1x, ${image.highResUrl} 2x` : undefined}
       alt={image.altText}
-      className={cn('h-55 w-full rounded-2xl bg-tint object-cover md:h-85 lg:h-105', className)}
+      className={cn('mb-5 h-55 w-full rounded-2xl bg-tint object-cover md:h-85 lg:h-105', className)}
     />
   )
 }

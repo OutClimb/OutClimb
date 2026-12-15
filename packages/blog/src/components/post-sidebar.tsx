@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { subscribeToNewsletter } from '@/api/newsletter'
 import { ArrowUpRight } from 'lucide-react'
 import type { PostLink } from '@/types/post'
+import { cn } from '@/lib/utils'
 
 const INPUT_CLASS =
   'h-10 w-full rounded-md border border-line bg-white px-3 text-sm text-ink shadow-input placeholder:text-ink-muted focus-visible:border-brand focus-visible:outline-none'
@@ -211,12 +212,13 @@ function LinksCard({ links }: LinksCardProps) {
 }
 
 interface PostSidebarProps {
+  className?: string
   links?: PostLink[]
 }
 
-export function PostSidebar({ links }: PostSidebarProps) {
+export function PostSidebar({ className, links }: PostSidebarProps) {
   return (
-    <aside className="hidden flex-col gap-5 lg:flex">
+    <aside className={cn('hidden flex-col gap-5 lg:flex', className)}>
       {links && links.length > 0 && <LinksCard links={links} />}
       <SignupCard />
     </aside>

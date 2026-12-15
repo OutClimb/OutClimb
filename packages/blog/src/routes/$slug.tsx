@@ -1,6 +1,5 @@
 'use client'
 
-import { cn } from 'cn'
 import { ArrowLeft } from 'lucide-react'
 import { createFileRoute, Link, type ErrorComponentProps } from '@tanstack/react-router'
 import { GENERIC_ERROR_MESSAGE } from '@/api/client'
@@ -11,11 +10,6 @@ import { PostSidebar } from '@/components/post-sidebar'
 
 const PAGE_TITLE_SUFFIX = 'OutClimb - Queer Climbing'
 const STATUS_MESSAGE_CLASS = 'rounded-xl border border-line bg-white p-6 text-ink-soft shadow-card'
-
-const LAYOUT_WITH_IMAGE_CLASS =
-  "[grid-template-areas:'img''head''aside''body'] lg:[grid-template-areas:'img_img''head_aside''body_aside']"
-const LAYOUT_WITHOUT_IMAGE_CLASS =
-  "[grid-template-areas:'head''aside''body'] lg:[grid-template-areas:'head_aside''body_aside']"
 
 export const Route = createFileRoute('/$slug')({
   component: PostDetailPage,
@@ -65,19 +59,15 @@ function PostDetailPage() {
     <>
       <BackToPostsLink />
 
-      <div
-        className={cn(
-          'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-14 lg:gap-y-8',
-          post.featuredImage ? LAYOUT_WITH_IMAGE_CLASS : LAYOUT_WITHOUT_IMAGE_CLASS,
-        )}>
-        <div>
-          {post.featuredImage && <PostFeaturedImageBanner image={post.featuredImage} className="[grid-area:img]" />}
-          <article className="flex flex-col gap-8">
-            <PostDetailHeader post={post} className="[grid-area:head]" />
-            <PostMarkdown markdown={post.body} />
-          </article>
-        </div>
-        <PostSidebar links={post.links} />
+      {post.featuredImage && <PostFeaturedImageBanner image={post.featuredImage} />}
+
+      <div className="flex gap-6 lg:gap-14">
+        <article className="flex-1 flex flex-col gap-8">
+          <PostDetailHeader post={post} className="[grid-area:head]" />
+          <PostMarkdown markdown={post.body} />
+        </article>
+
+        <PostSidebar links={post.links} className="w-360px flex-none" />
       </div>
     </>
   )
