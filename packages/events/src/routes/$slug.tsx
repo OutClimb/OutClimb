@@ -25,7 +25,7 @@ export const Route = createFileRoute('/$slug')({
   pendingComponent: EventDetailPending,
   errorComponent: EventDetailError,
   head: ({ loaderData }) => ({
-    meta: [{ title: loaderData ? `${loaderData.event.title} — ${PAGE_TITLE_SUFFIX}` : PAGE_TITLE_SUFFIX }],
+    meta: [{ title: loaderData ? `${loaderData.title} — ${PAGE_TITLE_SUFFIX}` : PAGE_TITLE_SUFFIX }],
   }),
 })
 
@@ -77,7 +77,7 @@ function QuestionsCallout() {
 }
 
 function EventDetailPage() {
-  const { event } = Route.useLoaderData()
+  const event = Route.useLoaderData()
 
   return (
     <>
