@@ -354,7 +354,7 @@ func (h *httpLayer) setupV1ApiRoutes() {
 		{
 			eventApi.GET("", h.getEvents)
 			eventApi.GET("/tags", h.getTags)
-			eventApi.GET("/:id", h.getEvent)
+			eventApi.GET("/:identifier", h.getEvent)
 			eventApi.POST("", h.createEvent)
 			eventApi.PUT("/:id", h.updateEvent)
 			eventApi.DELETE("/:id", h.deleteEvent)
