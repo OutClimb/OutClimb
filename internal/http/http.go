@@ -237,8 +237,10 @@ func (h *httpLayer) setupV1ApiRoutes() {
 		}
 		api.GET("/form/:slug", middleware.OptionalAuth(h.config), middleware.UnauthenticatedRateLimit(h.config.FormRateLimit, formRateLimitWindow, h.useClientIP()), h.getForm)
 		api.GET("/captcha", middleware.RateLimit(h.config.FormRateLimit, formRateLimitWindow, h.useClientIP()), h.getCaptcha)
+
 		api.GET("/events", h.newEventRateLimit(), h.getEvents)
-		api.GET("/events/:id", h.newEventRateLimit(), h.getEvent)
+		api.GET("/events/:slug", h.newEventRateLimit(), h.getEvent)
+
 		api.GET("/posts", h.newPostRateLimit(), h.getPublishedPosts)
 		api.GET("/posts/:slug", h.newPostRateLimit(), h.getPublishedPost)
 

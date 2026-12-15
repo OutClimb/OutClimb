@@ -188,13 +188,7 @@ func (h *httpLayer) deleteEvent(c *gin.Context) {
 }
 
 func (h *httpLayer) getEvent(c *gin.Context) {
-	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
-		return
-	}
-
-	event, err := h.app.GetEvent(uint(id))
+	event, err := h.app.GetEvent(c.Param("slug"))
 	if err != nil {
 		respondWithEventError(c, err, "Unable to retrieve event")
 		return

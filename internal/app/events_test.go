@@ -432,7 +432,7 @@ type missingEventStore struct {
 	store.StoreLayer
 }
 
-func (m *missingEventStore) GetEvent(id uint) (*store.Event, error) {
+func (m *missingEventStore) GetEventWithSlug(slug string) (*store.Event, error) {
 	return &store.Event{}, store.ErrEventNotFound
 }
 
@@ -443,7 +443,7 @@ func (m *missingEventStore) DeleteEvent(id uint) error {
 func TestMissingEventReturnsEventNotFound(t *testing.T) {
 	app := &appLayer{store: &missingEventStore{}}
 
-	_, getErr := app.GetEvent(1)
+	_, getErr := app.GetEvent("foo")
 	deleteErr := app.DeleteEvent(1)
 
 	for _, err := range []error{getErr, deleteErr} {

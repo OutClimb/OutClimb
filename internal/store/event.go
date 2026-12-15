@@ -155,6 +155,19 @@ func (s *storeLayer) GetEventsInRange(start, end *time.Time) (*[]Event, error) {
 	return &events, nil
 }
 
+func (s *storeLayer) GetEventWithSlug(slug string) (*Event, error) {
+	event := Event{}
+
+	if result := s.db.Preload("FeaturedImage").Preload("FeaturedImageHighRes").Preload("Tags", orderTagsByName).Preload("Links", orderLinksByPosition).Where("slug = ?", slug).First(&event); result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+			return &Event{}, ErrEventNotFound
+		}
+		return &Event{}, result.Error
+	}
+
+	return &event, nil
+}
+
 func (s *storeLayer) UpdateEvent(id uint, updatedBy, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []EventLink) (*Event, error) {
 	event, err := s.GetEvent(id)
 	if err != nil {
