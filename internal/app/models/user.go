@@ -55,10 +55,15 @@ func (u *UserInternal) Internalize(user *store.User, role *store.Role, permissio
 	}
 	u.RequireTwoFactorSetup = role.RequireTwoFactor && !user.TotpEnabled
 
-	// Build permission map
 	permissionMap := map[string]uint{}
-	for _, permission := range *permissions {
-		permissionMap[permission.Entity] = uint(permission.Level)
+	if role.Name == "Owner" {
+		for _, entity := range store.Entities {
+			permissionMap[entity] = uint(store.LevelWrite)
+		}
+	} else {
+		for _, permission := range *permissions {
+			permissionMap[permission.Entity] = uint(permission.Level)
+		}
 	}
 	u.Permissions = permissionMap
 }
