@@ -18,6 +18,7 @@
 package http
 
 import (
+	"html/template"
 	"log/slog"
 	"net/http"
 	"os"
@@ -40,9 +41,10 @@ const (
 )
 
 type httpLayer struct {
-	app    app.AppLayer
-	config *utils.HttpConfig
-	engine *gin.Engine
+	app                   app.AppLayer
+	config                *utils.HttpConfig
+	engine                *gin.Engine
+	openGraphHeadTemplate *template.Template
 }
 
 func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer {
@@ -57,6 +59,8 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 		config: config,
 		engine: gin.New(),
 	}
+
+	h.loadOpenGraphHeadTemplate()
 
 	h.engine.Use(gin.Recovery())
 	h.engine.Use(ginSlog.SetLogger())
@@ -129,7 +133,7 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 		}
 
 		if c.Request.Host == config.EventsDomain {
-			h.serveFrontend(c, eventsFrontendDirectory)
+			h.serveEventsFrontend(c)
 			return
 		}
 

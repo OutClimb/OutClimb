@@ -1,0 +1,23 @@
+    <title>{{.PageTitle}}</title>
+    <meta name="description" content="{{.Description}}" />
+    <link rel="canonical" href="{{.URL}}" />
+    <meta property="og:site_name" content="{{.SiteName}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{.Title}}" />
+    <meta property="og:description" content="{{.Description}}" />
+    <meta property="og:url" content="{{.URL}}" />
+    {{- if .ImageURL}}
+    <meta property="og:image" content="{{.ImageURL}}" />
+    {{- if .ImageType}}
+    <meta property="og:image:type" content="{{.ImageType}}" />
+    {{- end}}
+    {{- if .ImageAltText}}
+    <meta property="og:image:alt" content="{{.ImageAltText}}" />
+    {{- end}}
+    {{- end}}
+    <meta name="twitter:card" content="{{if .ImageURL}}summary_large_image{{else}}summary{{end}}" />
+    <meta name="twitter:title" content="{{.Title}}" />
+    <meta name="twitter:description" content="{{.Description}}" />
+    {{- if .ImageURL}}
+    <meta name="twitter:image" content="{{.ImageURL}}" />
+    {{- end}}
