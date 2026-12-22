@@ -20,7 +20,7 @@
     "build:events": "pnpm run -r -F @outclimb/events build",
     "build:form": "pnpm run -r -F @outclimb/form build",
     "build:manager": "pnpm run -r -F @outclimb/manager build",
-    "build:watch": "pnpm run -r -F !@outclimb/root build:watch",
+    "build:watch": "pnpm run -r --workspace-concurrency=0 -F !@outclimb/root build:watch",
     "commitlint": "commitlint",
     "dev": "pnpm run -r -F !@outclimb/root dev",
     "dev:blog": "pnpm run -r -F @outclimb/blog dev",

@@ -24,7 +24,7 @@ FROM node:lts-alpine AS outclimb-local-fe-builder
 WORKDIR /app
 
 # Ensure all packages are up to date
-RUN apk -U upgrade && apk add --no-cache libc6-compat
+RUN apk -U upgrade && apk add --no-cache libc6-compat libatomic
 
 # Install PNPM at the version pinned by packageManager in package.json
 COPY package.json /app/package.json
