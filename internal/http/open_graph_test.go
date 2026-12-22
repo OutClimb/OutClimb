@@ -27,11 +27,11 @@ const testTemplatePath = "../../web/templates/open_graph_head.html"
 
 const testIndexHTML = `<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>OutClimb Events</title>
-  </head>
-  <body><div id="root"></div></body>
+	<head>
+		<meta charset="UTF-8" />
+		<title>OutClimb Events</title>
+	</head>
+	<body><div id="root"></div></body>
 </html>`
 
 func loadTestHeadTemplate(t *testing.T) *template.Template {
@@ -127,7 +127,7 @@ func TestInjectOpenGraphMetadataOmitsImageTagsWithoutImage(t *testing.T) {
 	}
 }
 
-func TestIsEventSlugCandidate(t *testing.T) {
+func TestIsSingleSegmentSlug(t *testing.T) {
 	cases := map[string]bool{
 		"":               false,
 		"night-climb":    true,
@@ -135,8 +135,8 @@ func TestIsEventSlugCandidate(t *testing.T) {
 		"assets/main.js": false,
 	}
 	for slug, expected := range cases {
-		if isEventSlugCandidate(slug) != expected {
-			t.Errorf("isEventSlugCandidate(%q) expected %v", slug, expected)
+		if isSingleSegmentSlug(slug) != expected {
+			t.Errorf("isSingleSegmentSlug(%q) expected %v", slug, expected)
 		}
 	}
 }

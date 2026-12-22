@@ -123,7 +123,7 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 		}
 
 		if c.Request.Host == config.BlogDomain {
-			h.serveFrontend(c, blogFrontendDirectory)
+			h.serveBlogFrontend(c)
 			return
 		}
 

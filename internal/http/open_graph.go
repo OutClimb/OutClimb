@@ -29,7 +29,6 @@ import (
 	"strings"
 
 	"github.com/OutClimb/OutClimb/internal/app"
-	"github.com/OutClimb/OutClimb/internal/app/models"
 	"github.com/gin-gonic/gin"
 )
 
@@ -70,45 +69,71 @@ func (h *httpLayer) loadOpenGraphHeadTemplate() {
 }
 
 func (h *httpLayer) serveEventsFrontend(c *gin.Context) {
+	h.serveFrontendWithOpenGraph(c, eventsFrontendDirectory, app.ErrEventNotFound, h.fetchEventOpenGraphMetadata)
+}
+
+func (h *httpLayer) serveBlogFrontend(c *gin.Context) {
+	h.serveFrontendWithOpenGraph(c, blogFrontendDirectory, app.ErrPostNotFound, h.fetchPostOpenGraphMetadata)
+}
+
+func (h *httpLayer) serveFrontendWithOpenGraph(c *gin.Context, directory string, notFoundError error, fetchMetadata func(slug string) (openGraphMetadata, error)) {
 	cleanedPath := path.Clean("/" + c.Request.URL.Path)
 	slug := strings.TrimPrefix(cleanedPath, "/")
 
-	if h.openGraphHeadTemplate == nil || !isEventSlugCandidate(slug) || staticFileExists(eventsFrontendDirectory, cleanedPath) {
-		h.serveFrontend(c, eventsFrontendDirectory)
+	if h.openGraphHeadTemplate == nil || !isSingleSegmentSlug(slug) || staticFileExists(directory, cleanedPath) {
+		h.serveFrontend(c, directory)
 		return
 	}
 
-	event, err := h.app.GetEvent(0, slug)
-	if errors.Is(err, app.ErrEventNotFound) {
-		h.serveIndexWithStatus(c, eventsFrontendDirectory, http.StatusNotFound, nil)
+	metadata, err := fetchMetadata(slug)
+	if errors.Is(err, notFoundError) {
+		h.serveIndexWithStatus(c, directory, http.StatusNotFound, nil)
 		return
 	}
 	if err != nil {
 		slog.Error(
-			"Unable to fetch event for open graph metadata",
+			"Unable to fetch content for open graph metadata",
 			"layer", "http",
 			"entity", "http",
+			"directory", directory,
 			"slug", slug,
 			"error", err,
 		)
-		h.serveFrontend(c, eventsFrontendDirectory)
+		h.serveFrontend(c, directory)
 		return
 	}
 
-	metadata := h.newEventOpenGraphMetadata(event)
-	h.serveIndexWithStatus(c, eventsFrontendDirectory, http.StatusOK, &metadata)
+	h.serveIndexWithStatus(c, directory, http.StatusOK, &metadata)
 }
 
-func (h *httpLayer) newEventOpenGraphMetadata(event *models.EventInternal) openGraphMetadata {
+func (h *httpLayer) fetchEventOpenGraphMetadata(slug string) (openGraphMetadata, error) {
+	event, err := h.app.GetEvent(0, slug)
+	if err != nil {
+		return openGraphMetadata{}, err
+	}
+
+	return newOpenGraphMetadata(event.Title, event.Excerpt, h.config.EventsDomain, event.Slug, event.FeaturedImageURL, event.FeaturedImageType, event.FeaturedImageAltText), nil
+}
+
+func (h *httpLayer) fetchPostOpenGraphMetadata(slug string) (openGraphMetadata, error) {
+	post, err := h.app.GetPublishedPost(0, slug)
+	if err != nil {
+		return openGraphMetadata{}, err
+	}
+
+	return newOpenGraphMetadata(post.Title, post.Excerpt, h.config.BlogDomain, post.Slug, post.FeaturedImageURL, post.FeaturedImageType, post.FeaturedImageAltText), nil
+}
+
+func newOpenGraphMetadata(title, description, domain, slug, imageURL, imageType, imageAltText string) openGraphMetadata {
 	return openGraphMetadata{
 		SiteName:     siteName,
-		PageTitle:    event.Title + " — " + pageTitleSuffix,
-		Title:        event.Title,
-		Description:  event.Excerpt,
-		URL:          "https://" + h.config.EventsDomain + "/" + event.Slug,
-		ImageURL:     event.FeaturedImageURL,
-		ImageType:    event.FeaturedImageType,
-		ImageAltText: event.FeaturedImageAltText,
+		PageTitle:    title + " — " + pageTitleSuffix,
+		Title:        title,
+		Description:  description,
+		URL:          "https://" + domain + "/" + slug,
+		ImageURL:     imageURL,
+		ImageType:    imageType,
+		ImageAltText: imageAltText,
 	}
 }
 
@@ -162,7 +187,7 @@ func injectOpenGraphMetadata(indexHTML []byte, headTemplate *template.Template, 
 	return indexHTML, nil
 }
 
-func isEventSlugCandidate(slug string) bool {
+func isSingleSegmentSlug(slug string) bool {
 	return slug != "" && !strings.Contains(slug, "/")
 }
 
