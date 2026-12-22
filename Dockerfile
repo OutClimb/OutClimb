@@ -28,7 +28,9 @@ RUN apk -U upgrade && apk add --no-cache libc6-compat libatomic
 
 # Install PNPM at the version pinned by packageManager in package.json
 COPY package.json /app/package.json
-RUN npm install -g corepack && corepack enable && corepack install
+ENV COREPACK_HOME=/usr/local/share/corepack
+RUN npm install -g corepack && corepack enable && corepack install \
+    && chmod -R a+rX /usr/local/share/corepack
 
 ENTRYPOINT ["/app/fe-entrypoint.sh"]
 

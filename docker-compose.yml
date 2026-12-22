@@ -4,7 +4,12 @@ services:
       context: .
       target: outclimb-local-be-builder
     container_name: be-builder
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     env_file: configs/local.env
+    environment:
+      HOME: /tmp/home
+      GOCACHE: /tmp/home/.cache/go-build
+      GOMODCACHE: /tmp/home/go/pkg/mod
     ports:
       - 80:8080
     volumes:
@@ -15,7 +20,10 @@ services:
       context: .
       target: outclimb-local-fe-builder
     container_name: fe-builder
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     env_file: configs/local.env
+    environment:
+      HOME: /tmp/home
     volumes:
       - ./:/app
 
