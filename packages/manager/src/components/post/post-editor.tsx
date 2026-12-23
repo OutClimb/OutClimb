@@ -1,6 +1,7 @@
 'use client'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { AssetPicker } from '@/components/asset/asset-picker'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { fetchAssets } from '@/api/asset'
@@ -29,7 +30,7 @@ const REQUIRED_FIELD_MESSAGE = 'Please fill in this field'
 const SAVE_FAILED_MESSAGE = 'An error occurred while saving the post. Please try again.'
 const NO_FEATURED_IMAGE_VALUE = 'none'
 const DATETIME_LOCAL_FORMAT = "yyyy-MM-dd'T'HH:mm"
-const IMAGE_FILE_NAME_PATTERN = /\.(jpe?g|png|svg|webp)$/i
+const IMAGE_FILE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'svg', 'webp']
 
 type PublishMode = 'draft' | 'publish'
 
@@ -107,6 +108,14 @@ function isPublishing(data: EditorData): boolean {
   return data.publishMode === 'publish'
 }
 
+function toAssetId(value: string): number | null {
+  return value === NO_FEATURED_IMAGE_VALUE ? null : Number(value)
+}
+
+function fromAssetId(assetId: number | null): string {
+  return assetId === null ? NO_FEATURED_IMAGE_VALUE : String(assetId)
+}
+
 function hasFeaturedImage(data: EditorData): boolean {
   return data.featuredImageAssetId !== NO_FEATURED_IMAGE_VALUE
 }
@@ -179,10 +188,7 @@ export function PostEditor({ initialPost, onSave, submitLabel, submitLoadingLabe
   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(Boolean(initialPost))
   const [tagSuggestions, setTagSuggestions] = useState<Array<string>>([])
 
-  const imageAssets = useMemo(
-    () => Object.values(assetsById).filter((asset) => IMAGE_FILE_NAME_PATTERN.test(asset.fileName)),
-    [assetsById],
-  )
+  const allAssets = useMemo(() => Object.values(assetsById), [assetsById])
 
   useEffect(() => {
     const loadOptions = async () => {
@@ -425,43 +431,33 @@ export function PostEditor({ initialPost, onSave, submitLabel, submitLoadingLabe
             <Field>
               <FieldLabel htmlFor="featuredImageAssetId">Image</FieldLabel>
               <FieldDescription>Upload images on the Assets page first</FieldDescription>
-              <Select
-                value={formData.featuredImageAssetId}
-                onValueChange={handleFeaturedImageChange}
-                disabled={isLoading}>
-                <SelectTrigger id="featuredImageAssetId" className="w-full">
-                  <SelectValue placeholder="Select an image" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_FEATURED_IMAGE_VALUE}>No image</SelectItem>
-                  {imageAssets.map((asset) => (
-                    <SelectItem key={asset.id} value={String(asset.id)}>
-                      {asset.fileName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <AssetPicker
+                id="featuredImageAssetId"
+                assets={allAssets}
+                extensions={IMAGE_FILE_EXTENSIONS}
+                selectedAssetId={toAssetId(formData.featuredImageAssetId)}
+                onSelect={(assetId) => handleFeaturedImageChange(fromAssetId(assetId))}
+                title="Select an image"
+                placeholder="Select an image"
+                clearLabel="No image"
+                disabled={isLoading}
+              />
               <FieldError>{formErrors.featuredImageAssetId}</FieldError>
             </Field>
             <Field>
               <FieldLabel htmlFor="featuredImageHighResAssetId">High resolution image</FieldLabel>
               <FieldDescription>Optional larger version of the image above</FieldDescription>
-              <Select
-                value={formData.featuredImageHighResAssetId}
-                onValueChange={handleFeaturedImageHighResChange}
-                disabled={isLoading || !hasFeaturedImage(formData)}>
-                <SelectTrigger id="featuredImageHighResAssetId" className="w-full">
-                  <SelectValue placeholder="Select an image" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_FEATURED_IMAGE_VALUE}>No high resolution image</SelectItem>
-                  {imageAssets.map((asset) => (
-                    <SelectItem key={asset.id} value={String(asset.id)}>
-                      {asset.fileName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <AssetPicker
+                id="featuredImageHighResAssetId"
+                assets={allAssets}
+                extensions={IMAGE_FILE_EXTENSIONS}
+                selectedAssetId={toAssetId(formData.featuredImageHighResAssetId)}
+                onSelect={(assetId) => handleFeaturedImageHighResChange(fromAssetId(assetId))}
+                title="Select a high resolution image"
+                placeholder="Select an image"
+                clearLabel="No high resolution image"
+                disabled={isLoading || !hasFeaturedImage(formData)}
+              />
               <FieldError>{formErrors.featuredImageHighResAssetId}</FieldError>
             </Field>
             <Field>

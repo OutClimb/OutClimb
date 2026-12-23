@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { joinFolderPath, listFolderEntries, splitFolderPath } from './asset-folder'
+import {
+  filterAssetsByExtensions,
+  getParentFolderPath,
+  hasAllowedExtension,
+  joinFolderPath,
+  listFolderEntries,
+  splitFolderPath,
+} from './asset-folder'
 
 const assets = [
   { id: 1, fileName: 'logo.png' },
@@ -36,5 +43,41 @@ describe('folder paths', () => {
     expect(joinFolderPath('photos', '2026')).toBe('photos/2026')
     expect(splitFolderPath('photos/2026')).toEqual(['photos', '2026'])
     expect(splitFolderPath('')).toEqual([])
+  })
+})
+
+describe('filterAssetsByExtensions', () => {
+  it('returns every asset when no extensions are given', () => {
+    expect(filterAssetsByExtensions(assets, [])).toEqual(assets)
+  })
+
+  it('keeps only assets with a matching extension, ignoring case', () => {
+    const mixedCase = [...assets, { id: 6, fileName: 'photos/LOUD.JPG' }]
+    expect(filterAssetsByExtensions(mixedCase, ['jpg'])).toEqual([assets[1], assets[2], assets[3], mixedCase[5]])
+  })
+
+  it('drops assets without an extension', () => {
+    expect(filterAssetsByExtensions([{ id: 1, fileName: 'README' }], ['png'])).toEqual([])
+  })
+})
+
+describe('getParentFolderPath', () => {
+  it('returns an empty path for root files', () => {
+    expect(getParentFolderPath('logo.png')).toBe('')
+  })
+
+  it('returns the containing folder for nested files', () => {
+    expect(getParentFolderPath('photos/2026/gym.jpg')).toBe('photos/2026')
+  })
+})
+
+describe('hasAllowedExtension', () => {
+  it('allows any file when no extensions are given', () => {
+    expect(hasAllowedExtension('README', [])).toBe(true)
+  })
+
+  it('matches extensions ignoring case', () => {
+    expect(hasAllowedExtension('photos/LOUD.JPG', ['jpg'])).toBe(true)
+    expect(hasAllowedExtension('photos/loud.gif', ['jpg'])).toBe(false)
   })
 })

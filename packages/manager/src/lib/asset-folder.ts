@@ -35,3 +35,22 @@ export function listFolderEntries(assets: Array<Asset>, folderPath: string): Arr
   const byName = (a: AssetEntry, b: AssetEntry) => a.name.localeCompare(b.name)
   return [...[...folders.values()].sort(byName), ...files.sort(byName)]
 }
+
+export function getParentFolderPath(fileName: string): string {
+  const separatorIndex = fileName.lastIndexOf(FOLDER_SEPARATOR)
+  return separatorIndex === -1 ? '' : fileName.slice(0, separatorIndex)
+}
+
+export function hasAllowedExtension(fileName: string, extensions: Array<string>): boolean {
+  if (extensions.length === 0) return true
+
+  const extensionIndex = fileName.lastIndexOf('.')
+  if (extensionIndex === -1) return false
+
+  const fileExtension = fileName.slice(extensionIndex + 1).toLowerCase()
+  return extensions.some((extension) => extension.toLowerCase() === fileExtension)
+}
+
+export function filterAssetsByExtensions(assets: Array<Asset>, extensions: Array<string>): Array<Asset> {
+  return assets.filter((asset) => hasAllowedExtension(asset.fileName, extensions))
+}
