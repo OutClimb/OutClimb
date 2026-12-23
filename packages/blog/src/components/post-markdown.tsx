@@ -73,6 +73,9 @@ const MARKDOWN_COMPONENTS: Components = {
   strong: ({ node: _node, ...props }) => <strong className="font-semibold text-ink" {...props} />,
   em: ({ node: _node, ...props }) => <em className="italic" {...props} />,
   u: ({ node: _node, ...props }) => <u className="underline underline-offset-2" {...props} />,
+  img: ({ node: _node, alt, ...props }) => (
+    <img className="mt-4 h-auto max-w-full rounded-[10px]" alt={alt ?? ''} {...props} />
+  ),
   hr: ({ node: _node, ...props }) => <hr className="mt-8 border-line" {...props} />,
 }
 
