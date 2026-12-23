@@ -4,6 +4,7 @@ import {
   BoldItalicUnderlineToggles,
   CreateLink,
   headingsPlugin,
+  imagePlugin,
   linkDialogPlugin,
   linkPlugin,
   listsPlugin,
@@ -18,6 +19,7 @@ import {
 } from '@mdxeditor/editor'
 import type { MDXEditorMethods } from '@mdxeditor/editor'
 import { cn } from 'cn'
+import { InsertAssetImage } from '@/components/insert-asset-image'
 import { removeMarkdownEscapes } from '@/lib/markdown'
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 
@@ -32,11 +34,19 @@ const VARIANT_MAP = {
   events: {
     contentClassName: cn(
       BASE_CONTENT_CLASS_NAME,
-      'min-h-40',
-      '[&_h1]:text-2xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-bold [&_h3]:text-lg [&_h3]:font-semibold',
-      '[&_h4]:font-semibold [&_h5]:font-semibold [&_h6]:font-semibold',
-      '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6',
-      '[&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground',
+      'min-h-40 leading-[1.7]',
+      '[&>:first-child]:mt-0 [&_:is(h2,h3,h4,h5,h6)]:mt-8 [&_:is(h2,h3,h4,h5,h6)]:font-bold [&_:is(h2,h3,h4,h5,h6)+*]:mt-2.5',
+      '[&_h2]:text-[22px] [&_h2]:leading-[1.3] [&_h2]:tracking-[-0.01em]',
+      '[&_h3]:text-lg [&_h3]:leading-[1.35] [&_h4]:text-base [&_h4]:leading-[1.4]',
+      '[&_h5]:text-sm [&_h5]:leading-[1.4] [&_h5]:font-semibold',
+      '[&_h6]:text-xs [&_h6]:leading-[1.4] [&_h6]:font-semibold [&_h6]:tracking-[0.06em] [&_h6]:text-muted-foreground [&_h6]:uppercase',
+      '[&_p]:mt-4 [&_ul]:mt-4 [&_ol]:mt-4 [&_blockquote]:mt-4',
+      '[&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-6 [&_ul]:marker:text-primary',
+      '[&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-1.5 [&_ol]:pl-6 [&_ol]:marker:font-semibold [&_ol]:marker:text-primary',
+      '[&_li>p]:mt-0',
+      '[&_blockquote]:rounded-r-[10px] [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:bg-muted [&_blockquote]:px-5 [&_blockquote]:py-4 [&_blockquote>p:first-child]:mt-0',
+      '[&_strong]:font-semibold [&_a]:font-medium [&_a]:underline-offset-2',
+      '[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-[10px] [&_hr]:mt-8 [&_hr]:border-border',
     ),
     plugins: [
       headingsPlugin({
@@ -46,6 +56,7 @@ const VARIANT_MAP = {
       quotePlugin(),
       linkPlugin(),
       linkDialogPlugin(),
+      imagePlugin(),
       thematicBreakPlugin(),
       markdownShortcutPlugin(),
       toolbarPlugin({
@@ -55,10 +66,12 @@ const VARIANT_MAP = {
             <Separator />
             <BoldItalicUnderlineToggles />
             <Separator />
+            <ListsToggle />
+            <Separator />
             <BlockTypeSelect />
             <Separator />
-            <ListsToggle />
             <CreateLink />
+            <InsertAssetImage />
           </>
         ),
       }),

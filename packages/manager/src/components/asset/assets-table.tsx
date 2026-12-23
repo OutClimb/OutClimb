@@ -7,19 +7,12 @@ import { DataTable } from '@/components/data-table/data-table'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { ChevronRight, Folder, Pencil, SquareArrowOutUpRight, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { getAssetUrl } from '@/lib/asset-url'
 import { joinFolderPath, listFolderEntries, splitFolderPath, type AssetEntry } from '@/lib/asset-folder'
 import { RowActions } from '@/components/row-actions'
 import { useMemo, useState } from 'react'
 
 const columnHelper = createColumnHelper<DataTableFeatures, AssetEntry>()
-
-function getLink(fileName: string) {
-  if (import.meta.env.MODE === 'dev') {
-    return `http://assets.outclimb.local/${fileName}`
-  } else {
-    return `https://assets.outclimb.gay/${fileName}`
-  }
-}
 
 function buildDataColumns(onOpenFolder: (path: string) => void) {
   return columnHelper.columns([
@@ -42,7 +35,7 @@ function buildDataColumns(onOpenFolder: (path: string) => void) {
         }
 
         return (
-          <a href={getLink(entry.asset.fileName)} target="_blank" className="group hover:underline">
+          <a href={getAssetUrl(entry.asset.fileName)} target="_blank" className="group hover:underline">
             {entry.name} <SquareArrowOutUpRight className="size-3 inline invisible group-hover:visible" />
           </a>
         )
