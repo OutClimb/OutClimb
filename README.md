@@ -29,8 +29,12 @@ Add the following entries to your hosts file (`/etc/hosts` on macOS/Linux, `C:\W
 ```
 127.0.0.1 outclimb.local
 127.0.0.1 assets.outclimb.local
-127.0.0.1 register.outclimb.local
+127.0.0.1 blog.outclimb.local
 127.0.0.1 donate.outclimb.local
+127.0.0.1 events.outclimb.local
+127.0.0.1 outclimb.storage.outclimb.local
+127.0.0.1 register.outclimb.local
+127.0.0.1 storage.outclimb.local
 ```
 
 Then from the root of the project directory run:
@@ -39,7 +43,7 @@ Then from the root of the project directory run:
 docker compose up -d
 ```
 
-This will start the backend, frontend, and PostgreSQL database. The backend and frontend will automatically rebuild on changes. Once running, the url shortner is available at `http://outclimb.local`, registration at `http://register.outclimb.local`, donations at `http://donate.outclimb.local`, and assets at `http://assets.outclimb.local`. The management portal can be accessed via `/manage` on any domain.
+This will start the backend, frontend, PostgreSQL database, and a local S3-compatible object store ([RustFS](https://rustfs.com)) with the assets bucket created and publicly readable. The RustFS console is available at `http://localhost:9001` (log in with `rustfsadmin` / `rustfsadmin`; if you change `OC_STORAGE_ACCESS_KEY` or `OC_STORAGE_SECRET_KEY` in `configs/local.env`, update `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` for the `storage` service in `docker-compose.yml` to match). The backend and frontend will automatically rebuild on changes. Once running, the url shortner is available at `http://outclimb.local`, registration at `http://register.outclimb.local`, donations at `http://donate.outclimb.local`, and assets at `http://assets.outclimb.local`. The management portal can be accessed via `/manage` on any domain.
 
 To follow logs:
 

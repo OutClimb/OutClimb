@@ -30,6 +30,7 @@ RUN apk -U upgrade && apk add --no-cache libc6-compat libatomic
 COPY package.json /app/package.json
 ENV COREPACK_HOME=/usr/local/share/corepack
 RUN npm install -g corepack && corepack enable && corepack install \
+    && pnpm --version \
     && chmod -R a+rX /usr/local/share/corepack
 
 ENTRYPOINT ["/app/fe-entrypoint.sh"]

@@ -14,6 +14,9 @@ services:
       - 80:8080
     volumes:
       - ./:/app
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
 
   fe-builder:
     build:
@@ -35,3 +38,38 @@ services:
     hostname: db
     volumes:
       - ./db-entrypoint.sh:/db-entrypoint.sh
+
+  storage:
+    image: rustfs/rustfs:latest
+    container_name: storage
+    environment:
+      RUSTFS_ACCESS_KEY: rustfsadmin
+      RUSTFS_SECRET_KEY: rustfsadmin
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_SERVER_DOMAINS: storage.outclimb.local:9000
+    networks:
+      default:
+        aliases:
+          - storage.outclimb.local
+          - outclimb.storage.outclimb.local
+    ports:
+      - 9000:9000
+      - 9001:9001
+    volumes:
+      - storage-data:/data
+
+  storage-init:
+    image: amazon/aws-cli:latest
+    container_name: storage-init
+    entrypoint: /storage-init-entrypoint.sh
+    depends_on:
+      - storage
+    env_file: configs/local.env
+    volumes:
+      - ./storage-init-entrypoint.sh:/storage-init-entrypoint.sh:ro
+
+volumes:
+  storage-data:
