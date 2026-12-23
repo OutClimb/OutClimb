@@ -93,8 +93,38 @@ func (s *storeLayer) CreateAsset(createdBy, filename, contentType, key, data str
 }
 
 func (s *storeLayer) DeleteAsset(id uint) error {
-	if result := s.db.Delete(&Asset{}, id); result.Error != nil {
-		return result.Error
+	asset, err := s.GetAsset(id)
+	if err != nil {
+		return err
+	}
+
+	return s.db.Transaction(func(tx *gorm.DB) error {
+		if result := tx.Unscoped().Delete(&Asset{}, id); result.Error != nil {
+			return result.Error
+		}
+
+		return s.deleteAssetObject(asset.Key)
+	})
+}
+
+func (s *storeLayer) deleteAssetObject(key string) error {
+	objectKey := strings.TrimRight(s.storageConfig.Prefix, "/") + "/" + key
+
+	input := &s3.DeleteObjectInput{
+		Bucket: aws.String(s.storageConfig.Bucket),
+		Key:    aws.String(objectKey),
+	}
+
+	if _, err := s.s3.DeleteObject(context.TODO(), input); err != nil {
+		slog.Error(
+			"Unable to delete asset",
+			"layer", "store",
+			"entity", "asset",
+			"bucket", s.storageConfig.Bucket,
+			"key", objectKey,
+			"error", err,
+		)
+		return err
 	}
 
 	return nil
