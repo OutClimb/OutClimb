@@ -122,6 +122,11 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 			return
 		}
 
+		if c.Request.Host == config.AssetsDomain {
+			h.asset(c)
+			return
+		}
+
 		if c.Request.Host == config.BlogDomain {
 			h.serveBlogFrontend(c)
 			return
@@ -204,12 +209,6 @@ func (h *httpLayer) setupFrontendRoutes() {
 		h.config.BlogDomain:   {h.newPostRateLimit(), h.getPostFeed},
 	}))
 	h.engine.GET("/ics", middleware.Domain(h.config.EventsDomain), h.newEventRateLimit(), h.getEventCalendar)
-
-	assets := h.engine.Group("/q/")
-	{
-		assets.Use(middleware.Domain(h.config.AssetsDomain))
-		assets.GET("/:filename", h.asset)
-	}
 
 	redirect := h.engine.Group("/b")
 	{

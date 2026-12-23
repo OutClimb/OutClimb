@@ -29,7 +29,7 @@ import (
 )
 
 func (h *httpLayer) asset(c *gin.Context) {
-	fileName := strings.TrimLeft(c.Param("filename"), "/")
+	fileName := strings.TrimLeft(c.Request.URL.Path, "/")
 
 	if assetUrl, err := h.app.FindAsset(fileName); err != nil {
 		c.String(404, "Asset not found")
