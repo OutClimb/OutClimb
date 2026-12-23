@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { createAsset, updateAsset } from '@/api/asset'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Field, FieldError, FieldGroup, FieldLabel } from '../ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '../ui/field'
 import { Input } from '@/components/ui/input'
 import { readFileToBase64 } from '@/lib/file'
 import { UnauthorizedError } from '@/errors/unauthorized'
@@ -89,7 +89,7 @@ export function AssetEditorDialog({ open, onOpenChange, initialAsset }: AssetEdi
       let hasError = false
       const nextError = { file: '', fileName: '' }
 
-      if (isEditing && !formData.fileName.trim()) {
+      if (!formData.fileName.trim()) {
         hasError = true
         nextError.fileName = 'Please fill in this field'
       }
@@ -137,7 +137,7 @@ export function AssetEditorDialog({ open, onOpenChange, initialAsset }: AssetEdi
         <div className="no-scrollbar -mx-6 -my-1 max-h-[70vh] overflow-y-auto px-6 py-1">
           <form onSubmit={() => false}>
             <FieldGroup>
-              {isEditing && (
+              {(isEditing || formData.data) && (
                 <Field>
                   <FieldLabel htmlFor="fileName">File name</FieldLabel>
                   <Input
@@ -149,6 +149,9 @@ export function AssetEditorDialog({ open, onOpenChange, initialAsset }: AssetEdi
                     disabled={isLoading}
                     required
                   />
+                  <FieldDescription>
+                    Use forward slashes to place the file in a folder, e.g. photos/2026/gym.jpg
+                  </FieldDescription>
                   <FieldError>{formError.fileName}</FieldError>
                 </Field>
               )}
