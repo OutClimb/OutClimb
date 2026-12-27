@@ -34,6 +34,8 @@ const (
 	maxLinkLabelLength = 100
 	maxLinkURLLength   = 2048
 	linkURLScheme      = "https"
+	mailURLScheme      = "mailto"
+	telURLScheme       = "tel"
 )
 
 func collapseWhitespace(text string) string {
@@ -85,7 +87,7 @@ func findLinkProblem(label, linkURL string) string {
 	}
 
 	parsedURL, err := url.Parse(linkURL)
-	if err != nil || parsedURL.Scheme != linkURLScheme || parsedURL.Host == "" {
+	if err != nil || (parsedURL.Scheme == linkURLScheme && parsedURL.Host == "") || (parsedURL.Scheme != linkURLScheme && parsedURL.Scheme != mailURLScheme && parsedURL.Scheme != telURLScheme) {
 		return fmt.Sprintf("link URL for %q must be a valid https URL", label)
 	}
 

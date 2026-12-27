@@ -28,7 +28,9 @@ import (
 const (
 	headerMenu  = "header"
 	exploreMenu = "explore"
+	contactMenu = "contact"
 	socialMenu  = "social"
+	footerMenu  = "footer"
 
 	maxLinksPerMenu = 20
 )
@@ -50,8 +52,12 @@ func (a *appLayer) GetNavigation() (*models.NavigationInternal, error) {
 			navigation.Header = append(navigation.Header, internalLink)
 		case exploreMenu:
 			navigation.Explore = append(navigation.Explore, internalLink)
+		case contactMenu:
+			navigation.Contact = append(navigation.Contact, internalLink)
 		case socialMenu:
 			navigation.Social = append(navigation.Social, internalLink)
+		case footerMenu:
+			navigation.Footer = append(navigation.Footer, internalLink)
 		}
 	}
 
@@ -65,7 +71,9 @@ func (a *appLayer) UpdateNavigation(user *models.UserInternal, navigation models
 	}{
 		{headerMenu, navigation.Header},
 		{exploreMenu, navigation.Explore},
+		{contactMenu, navigation.Contact},
 		{socialMenu, navigation.Social},
+		{footerMenu, navigation.Footer},
 	}
 
 	storeLinks := []store.NavigationLink{}

@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_LINK, EIN, PRIVACY_POLICY_URL } from '../lib/site-links'
+import { EIN } from '../lib/site-links'
 import { readNavigation } from '../lib/navigation'
 
 const COLUMN_TITLE_CLASS = 'font-semibold text-white'
@@ -17,7 +17,7 @@ function FooterWave() {
 }
 
 export function SiteFooter() {
-  const { explore, social } = readNavigation()
+  const { explore, contact, social, footer } = readNavigation()
 
   return (
     <footer className="text-sm text-footer-text">
@@ -43,12 +43,11 @@ export function SiteFooter() {
 
             <div className="flex flex-col gap-2.5">
               <span className={COLUMN_TITLE_CLASS}>Contact</span>
-              <a href={CONTACT_PHONE_LINK} className={FOOTER_LINK_CLASS}>
-                {CONTACT_PHONE}
-              </a>
-              <a href={`mailto:${CONTACT_EMAIL}`} className={FOOTER_LINK_CLASS}>
-                {CONTACT_EMAIL}
-              </a>
+              {contact.map((link, index) => (
+                <a key={index} href={link.url} className={FOOTER_LINK_CLASS}>
+                  {link.label}
+                </a>
+              ))}
             </div>
 
             <div className="flex flex-col gap-2.5">
@@ -62,10 +61,12 @@ export function SiteFooter() {
           </div>
 
           <div className="flex flex-wrap justify-between gap-3 text-footer-muted">
-            <span>© 2026 OutClimb · All rights reserved · EIN {EIN}</span>
-            <a href={PRIVACY_POLICY_URL} className="text-footer-text hover:text-white">
-              Privacy Policy
-            </a>
+            <span className="flex-1">© 2026 OutClimb · All rights reserved · EIN {EIN}</span>
+            {footer.map((link, index) => (
+              <a key={index} href={link.url} className="text-footer-text hover:text-white">
+                {link.label}
+              </a>
+            ))}
           </div>
         </div>
       </div>

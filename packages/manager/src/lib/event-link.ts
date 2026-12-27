@@ -4,8 +4,8 @@ export const MAX_EVENT_LINK_LABEL_LENGTH = 100
 export const MAX_EVENT_LINK_URL_LENGTH = 2048
 
 const REQUIRED_LINK_LABEL_MESSAGE = 'Please enter a label'
-const INVALID_LINK_URL_MESSAGE = 'Please enter a full https:// URL'
-const ALLOWED_LINK_PROTOCOL = 'https:'
+const INVALID_LINK_URL_MESSAGE = 'Please enter a full https://, mailto:, or tel: URL'
+const ALLOWED_LINK_PROTOCOLS = ['https:', 'mailto:', 'tel:']
 
 export interface EventLinkErrors {
   label: string
@@ -20,7 +20,10 @@ export function isValidEventLinkUrl(url: string): boolean {
   if (url.length > MAX_EVENT_LINK_URL_LENGTH || !URL.canParse(url)) return false
 
   const parsedUrl = new URL(url)
-  return parsedUrl.protocol === ALLOWED_LINK_PROTOCOL && parsedUrl.hostname !== ''
+  return (
+    (parsedUrl.protocol === 'https:' && parsedUrl.hostname !== '') ||
+    ALLOWED_LINK_PROTOCOLS.includes(parsedUrl.protocol)
+  )
 }
 
 export function validateEventLink(link: EventLink): EventLinkErrors {

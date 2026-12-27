@@ -37,23 +37,25 @@ describe('normalizeEventLink', () => {
 })
 
 describe('isValidEventLinkUrl', () => {
-  it.each(['https://example.test', 'https://forms.example.test/register?event=7'])('accepts %s', (url) => {
+  it.each([
+    'https://example.test',
+    'https://forms.example.test/register?event=7',
+    'mailto:a@example.test',
+    'tel:1234567890',
+  ])('accepts %s', (url) => {
     expect(isValidEventLinkUrl(url)).toBe(true)
   })
 
-  it.each(['', 'example.test', '/register', 'http://example.test', 'javascript:alert(1)', 'mailto:a@example.test'])(
-    'rejects %s',
-    (url) => {
-      expect(isValidEventLinkUrl(url)).toBe(false)
-    },
-  )
+  it.each(['', 'example.test', '/register', 'http://example.test', 'javascript:alert(1)'])('rejects %s', (url) => {
+    expect(isValidEventLinkUrl(url)).toBe(false)
+  })
 })
 
 describe('validateEventLink', () => {
   it('flags a blank label and an invalid URL', () => {
     expect(validateEventLink({ label: '   ', url: 'http://example.test' })).toEqual({
       label: 'Please enter a label',
-      url: 'Please enter a full https:// URL',
+      url: 'Please enter a full https://, mailto:, or tel: URL',
     })
   })
 
@@ -71,7 +73,7 @@ describe('hasEventLinkErrors', () => {
     expect(
       hasEventLinkErrors([
         { label: '', url: '' },
-        { label: '', url: 'Please enter a full https:// URL' },
+        { label: '', url: 'Please enter a full https://, mailto:, or tel: URL' },
       ]),
     ).toBe(true)
   })

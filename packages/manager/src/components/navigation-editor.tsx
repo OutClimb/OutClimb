@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FieldError } from '@/components/ui/field'
 import { FormActions } from '@/components/form-actions'
 import { LinkInput } from '@/components/event/link-input'
@@ -9,14 +9,16 @@ import { useState } from 'react'
 import type { Navigation } from '@/types/navigation'
 
 const MENUS = [
-  { id: 'header', title: 'Top Navigation', description: 'Links in the header of the public sites.' },
-  { id: 'explore', title: 'Footer: Explore', description: 'Links in the Explore column of the footer.' },
-  { id: 'social', title: 'Footer: Follow', description: 'Links in the Follow column of the footer.' },
+  { id: 'header', title: 'Top Navigation' },
+  { id: 'explore', title: 'Footer Explore Column' },
+  { id: 'contact', title: 'Footer Contact Column' },
+  { id: 'social', title: 'Footer Follow Column' },
+  { id: 'footer', title: 'Footer Bottom Row' },
 ] as const
 
 type NavigationErrors = Record<keyof Navigation, Array<EventLinkErrors>>
 
-const NO_ERRORS: NavigationErrors = { header: [], explore: [], social: [] }
+const NO_ERRORS: NavigationErrors = { header: [], explore: [], contact: [], social: [], footer: [] }
 
 interface NavigationEditorProps {
   initialNavigation: Navigation
@@ -39,7 +41,9 @@ export function NavigationEditor({ initialNavigation, canEdit, onSave }: Navigat
     const linkErrors: NavigationErrors = {
       header: navigation.header.map(validateEventLink),
       explore: navigation.explore.map(validateEventLink),
+      contact: navigation.contact.map(validateEventLink),
       social: navigation.social.map(validateEventLink),
+      footer: navigation.footer.map(validateEventLink),
     }
     setErrors(linkErrors)
     if (Object.values(linkErrors).some(hasEventLinkErrors)) return
@@ -49,7 +53,9 @@ export function NavigationEditor({ initialNavigation, canEdit, onSave }: Navigat
       await onSave({
         header: navigation.header.map(normalizeEventLink),
         explore: navigation.explore.map(normalizeEventLink),
+        contact: navigation.contact.map(normalizeEventLink),
         social: navigation.social.map(normalizeEventLink),
+        footer: navigation.footer.map(normalizeEventLink),
       })
       setSaveMessage('Navigation saved')
     } catch (error) {
@@ -65,7 +71,6 @@ export function NavigationEditor({ initialNavigation, canEdit, onSave }: Navigat
         <Card key={menu.id}>
           <CardHeader>
             <CardTitle>{menu.title}</CardTitle>
-            <CardDescription>{menu.description}</CardDescription>
           </CardHeader>
           <CardContent>
             <LinkInput
