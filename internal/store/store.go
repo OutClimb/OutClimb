@@ -34,7 +34,7 @@ import (
 	"gorm.io/gorm"
 )
 
-var Entities = [...]string{"asset", "donation", "email", "event", "form", "location", "navigation", "post", "redirect", "role", "social", "user"}
+var Entities = [...]string{"asset", "donation", "email", "event", "form", "location", "navigation", "page", "post", "redirect", "role", "social", "user"}
 
 //go:embed migrations/*.sql
 var migrations embed.FS
@@ -47,6 +47,7 @@ type StoreLayer interface {
 	CreateForm(createdBy, name, slug string, opensOn, closesOn *time.Time, maxSubmissions *uint, notOpenMessage, closedMessage, filledMessage, successMessage, confirmationEmailFieldSlug, confirmationEmailSlug, notificationEmailTo, notificationEmailSlug *string) (*Form, error)
 	CreateFormField(createdBy string, formId uint, name, slug, fieldType string, metadata, validation *string, required bool, order uint) (*FormField, error)
 	CreateLocation(createdBy, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*Location, error)
+	CreatePage(createdBy string, page Page) (*Page, error)
 	CreatePermission(roleId uint, level PermissionLevel, entity string) (*Permission, error)
 	CreatePost(createdBy, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error)
 	CreateRedirect(createdBy, fromPath, toUrl string, startsOn, stopsOn *time.Time) (*Redirect, error)
@@ -61,6 +62,7 @@ type StoreLayer interface {
 	DeleteFormField(id uint) error
 	DeleteFormFieldForForm(formId uint) error
 	DeleteLocation(id uint) error
+	DeletePage(id uint) error
 	DeletePermission(id uint) error
 	DeletePost(id uint) error
 	DeleteRedirect(id uint) error
@@ -75,6 +77,7 @@ type StoreLayer interface {
 	EventExistsWithSlug(slug string) (bool, error)
 	FindActiveRedirectByPath(path string) (*Redirect, error)
 	FindAsset(fileName string) (string, error)
+	FormExists(id uint) (bool, error)
 	GetAllAssets() (*[]Asset, error)
 	GetAllDonations() (*[]Donation, error)
 	GetAllEmails() (*[]Email, error)
@@ -84,6 +87,7 @@ type StoreLayer interface {
 	GetAllFormFieldsForForm(formId uint) (*[]FormField, error)
 	GetAllLocations() (*[]Location, error)
 	GetAllNavigationLinks() (*[]NavigationLink, error)
+	GetAllPages() (*[]Page, error)
 	GetAllPermissions() (*[]Permission, error)
 	GetAllPosts() (*[]Post, error)
 	GetAllPublishedPosts() (*[]Post, error)
@@ -104,6 +108,8 @@ type StoreLayer interface {
 	GetFormField(id uint) (*FormField, error)
 	GetFormWithSlug(slug string) (*Form, error)
 	GetLocation(id uint) (*Location, error)
+	GetPage(id uint) (*Page, error)
+	GetPageWithSlug(slug string) (*Page, error)
 	GetPermission(id uint) (*Permission, error)
 	GetPermissionsWithRole(roleId uint) (*[]Permission, error)
 	GetPermissionWithRoleAndAccess(roleId, accessId uint) (*Permission, error)
@@ -128,6 +134,7 @@ type StoreLayer interface {
 	UpdateForm(id uint, updatedBy, name, slug string, opensOn, closesOn *time.Time, maxSubmissions *uint, notOpenMessage, closedMessage, filledMessage, successMessage, confirmationEmailFieldSlug, confirmationEmailSlug, notificationEmailTo, notificationEmailSlug *string) (*Form, error)
 	UpdateFormField(id uint, updatedBy, name, slug, fieldType string, metadata, validation *string, required bool, order uint) (*FormField, error)
 	UpdateLocation(id uint, updatedBy, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*Location, error)
+	UpdatePage(id uint, updatedBy string, page Page) (*Page, error)
 	UpdatePermission(id uint, level PermissionLevel) (*Permission, error)
 	UpdatePassword(id uint, password, updatedBy string) error
 	UpdatePost(id uint, updatedBy, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tagNames []string, links []PostLink) (*Post, error)

@@ -21,6 +21,8 @@ import (
 	"html/template"
 	"strings"
 	"testing"
+
+	"github.com/OutClimb/OutClimb/internal/app/models"
 )
 
 const testTemplatePath = "../../web/templates/open_graph_head.html"
@@ -137,6 +139,69 @@ func TestIsSingleSegmentSlug(t *testing.T) {
 	for slug, expected := range cases {
 		if isSingleSegmentSlug(slug) != expected {
 			t.Errorf("isSingleSegmentSlug(%q) expected %v", slug, expected)
+		}
+	}
+}
+
+func TestNewPageOpenGraphMetadata(t *testing.T) {
+	tests := []struct {
+		name          string
+		page          models.PageInternal
+		wantPageTitle string
+		wantTitle     string
+		wantURL       string
+	}{
+		{
+			name:          "falls back to name",
+			page:          models.PageInternal{Name: "About Us", Slug: "about-us"},
+			wantPageTitle: "About Us — " + pageTitleSuffix,
+			wantTitle:     "About Us",
+			wantURL:       "https://main.example.test/about-us",
+		},
+		{
+			name:          "uses open graph title override",
+			page:          models.PageInternal{Name: "About Us", Slug: "about-us/team", OgTitle: "Meet the Team"},
+			wantPageTitle: "About Us — " + pageTitleSuffix,
+			wantTitle:     "Meet the Team",
+			wantURL:       "https://main.example.test/about-us/team",
+		},
+		{
+			name:          "homepage",
+			page:          models.PageInternal{Name: "Home", Slug: ""},
+			wantPageTitle: "Home — " + pageTitleSuffix,
+			wantTitle:     "Home",
+			wantURL:       "https://main.example.test/",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			metadata := newPageOpenGraphMetadata(&test.page, "main.example.test")
+
+			if metadata.PageTitle != test.wantPageTitle {
+				t.Errorf("PageTitle = %q, want %q", metadata.PageTitle, test.wantPageTitle)
+			}
+			if metadata.Title != test.wantTitle {
+				t.Errorf("Title = %q, want %q", metadata.Title, test.wantTitle)
+			}
+			if metadata.URL != test.wantURL {
+				t.Errorf("URL = %q, want %q", metadata.URL, test.wantURL)
+			}
+		})
+	}
+}
+
+func TestIsPossiblePageSlug(t *testing.T) {
+	cases := map[string]bool{
+		"":               true,
+		"about-us":       true,
+		"about-us/team":  true,
+		"assets/main.js": false,
+		"favicon.svg":    false,
+	}
+	for slug, expected := range cases {
+		if isPossiblePageSlug(slug) != expected {
+			t.Errorf("isPossiblePageSlug(%q) expected %v", slug, expected)
 		}
 	}
 }

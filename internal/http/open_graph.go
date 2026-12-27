@@ -29,6 +29,7 @@ import (
 	"strings"
 
 	"github.com/OutClimb/OutClimb/internal/app"
+	"github.com/OutClimb/OutClimb/internal/app/models"
 	"github.com/gin-gonic/gin"
 )
 
@@ -69,18 +70,22 @@ func (h *httpLayer) loadOpenGraphHeadTemplate() {
 }
 
 func (h *httpLayer) serveEventsFrontend(c *gin.Context) {
-	h.serveFrontendWithOpenGraph(c, eventsFrontendDirectory, app.ErrEventNotFound, h.fetchEventOpenGraphMetadata)
+	h.serveFrontendWithOpenGraph(c, eventsFrontendDirectory, isSingleSegmentSlug, app.ErrEventNotFound, h.fetchEventOpenGraphMetadata)
 }
 
 func (h *httpLayer) serveBlogFrontend(c *gin.Context) {
-	h.serveFrontendWithOpenGraph(c, blogFrontendDirectory, app.ErrPostNotFound, h.fetchPostOpenGraphMetadata)
+	h.serveFrontendWithOpenGraph(c, blogFrontendDirectory, isSingleSegmentSlug, app.ErrPostNotFound, h.fetchPostOpenGraphMetadata)
 }
 
-func (h *httpLayer) serveFrontendWithOpenGraph(c *gin.Context, directory string, notFoundError error, fetchMetadata func(slug string) (openGraphMetadata, error)) {
+func (h *httpLayer) servePagesFrontend(c *gin.Context) {
+	h.serveFrontendWithOpenGraph(c, pagesFrontendDirectory, isPossiblePageSlug, app.ErrPageNotFound, h.fetchPageOpenGraphMetadata)
+}
+
+func (h *httpLayer) serveFrontendWithOpenGraph(c *gin.Context, directory string, isContentSlug func(slug string) bool, notFoundError error, fetchMetadata func(slug string) (openGraphMetadata, error)) {
 	cleanedPath := path.Clean("/" + c.Request.URL.Path)
 	slug := strings.TrimPrefix(cleanedPath, "/")
 
-	if h.openGraphHeadTemplate == nil || !isSingleSegmentSlug(slug) || staticFileExists(directory, cleanedPath) {
+	if h.openGraphHeadTemplate == nil || !isContentSlug(slug) || staticFileExists(directory, cleanedPath) {
 		h.serveFrontend(c, directory)
 		return
 	}
@@ -122,6 +127,33 @@ func (h *httpLayer) fetchPostOpenGraphMetadata(slug string) (openGraphMetadata, 
 	}
 
 	return newOpenGraphMetadata(post.Title, post.Excerpt, h.config.BlogDomain, post.Slug, post.FeaturedImageURL, post.FeaturedImageType, post.FeaturedImageAltText), nil
+}
+
+func (h *httpLayer) fetchPageOpenGraphMetadata(slug string) (openGraphMetadata, error) {
+	page, err := h.app.GetPublishedPage(slug)
+	if err != nil {
+		return openGraphMetadata{}, err
+	}
+
+	return newPageOpenGraphMetadata(page, h.config.MainDomain), nil
+}
+
+func newPageOpenGraphMetadata(page *models.PageInternal, domain string) openGraphMetadata {
+	title := page.OgTitle
+	if title == "" {
+		title = page.Name
+	}
+
+	return openGraphMetadata{
+		SiteName:     siteName,
+		PageTitle:    page.Name + " — " + pageTitleSuffix,
+		Title:        title,
+		Description:  page.OgDescription,
+		URL:          "https://" + domain + "/" + page.Slug,
+		ImageURL:     page.OgImageURL,
+		ImageType:    page.OgImageType,
+		ImageAltText: page.OgImageAltText,
+	}
 }
 
 func newOpenGraphMetadata(title, description, domain, slug, imageURL, imageType, imageAltText string) openGraphMetadata {
@@ -189,6 +221,10 @@ func injectOpenGraphMetadata(indexHTML []byte, headTemplate *template.Template, 
 
 func isSingleSegmentSlug(slug string) bool {
 	return slug != "" && !strings.Contains(slug, "/")
+}
+
+func isPossiblePageSlug(slug string) bool {
+	return !strings.Contains(slug, ".")
 }
 
 func staticFileExists(directory string, cleanedPath string) bool {

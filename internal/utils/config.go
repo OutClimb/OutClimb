@@ -74,8 +74,11 @@ type HttpConfig struct {
 	ListeningAddress          string    `mapstructure:"OC_LISTENING_ADDRESS"`
 	LoginRateLimit            int       `mapstructure:"OC_LOGIN_RATE_LIMIT"`
 	LoginRateLimitWindow      string    `mapstructure:"OC_LOGIN_RATE_LIMIT_WINDOW"`
+	MainDomain                string    `mapstructure:"OC_MAIN_DOMAIN"`
 	MaxJsonBodySize           int64     `mapstructure:"OC_MAX_JSON_BODY_SIZE"`
 	MaxUploadSize             int64     `mapstructure:"OC_MAX_UPLOAD_SIZE"`
+	PageRateLimit             int       `mapstructure:"OC_PAGE_RATE_LIMIT"`
+	PageRateLimitWindow       string    `mapstructure:"OC_PAGE_RATE_LIMIT_WINDOW"`
 	PostRateLimit             int       `mapstructure:"OC_POST_RATE_LIMIT"`
 	PostRateLimitWindow       string    `mapstructure:"OC_POST_RATE_LIMIT_WINDOW"`
 	RedirectDomain            string    `mapstructure:"OC_REDIRECT_DOMAIN"`
@@ -254,6 +257,10 @@ func (c *Config) Validate() error {
 
 	if len(c.Http.ListeningAddress) == 0 {
 		return errors.New("no listening address provided")
+	}
+
+	if len(c.Http.MainDomain) == 0 {
+		return errors.New("no domain for main site provided")
 	}
 
 	if len(c.Http.RedirectDomain) == 0 {

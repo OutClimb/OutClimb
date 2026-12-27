@@ -72,6 +72,16 @@ func (s *storeLayer) DeleteForm(id uint) error {
 	return nil
 }
 
+func (s *storeLayer) FormExists(id uint) (bool, error) {
+	var count int64
+
+	if result := s.db.Model(&Form{}).Where("id = ?", id).Count(&count); result.Error != nil {
+		return false, result.Error
+	}
+
+	return count > 0, nil
+}
+
 func (s *storeLayer) GetAllForms() (*[]Form, error) {
 	forms := []Form{}
 

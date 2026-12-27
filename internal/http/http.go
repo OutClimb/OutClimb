@@ -38,6 +38,7 @@ const (
 	blogFrontendDirectory   = "./web/blog"
 	donateFrontendDirectory = "./web/donate"
 	eventsFrontendDirectory = "./web/events"
+	pagesFrontendDirectory  = "./web/pages"
 	indexPath               = "/index.html"
 )
 
@@ -140,6 +141,11 @@ func New(appLayer app.AppLayer, config *utils.HttpConfig, env string) *httpLayer
 
 		if c.Request.Host == config.EventsDomain {
 			h.serveEventsFrontend(c)
+			return
+		}
+
+		if c.Request.Host == config.MainDomain {
+			h.servePagesFrontend(c)
 			return
 		}
 
@@ -276,6 +282,8 @@ func (h *httpLayer) setupV1ApiRoutes() {
 		api.GET("/posts", h.newPostRateLimit(), h.getPublishedPosts)
 		api.GET("/posts/:identifier", h.newPostRateLimit(), h.getPublishedPost)
 
+		api.GET("/pages", h.newPageRateLimit(), h.getPublishedPage)
+
 		submissionRateLimitWindow, err := time.ParseDuration(h.config.SubmissionRateLimitWindow)
 		if err != nil {
 			slog.Error(
@@ -407,6 +415,15 @@ func (h *httpLayer) setupV1ApiRoutes() {
 			postApi.PUT("/:id", h.updatePost)
 			postApi.DELETE("/:id", h.deletePost)
 		}
+
+		pageApi := api.Group("/page").Use(middleware.RequestBodyLimit(h.config.MaxJsonBodySize)).Use(middleware.Auth(h.config, false, false)).Use(middleware.Permission("page"))
+		{
+			pageApi.GET("", h.getPages)
+			pageApi.GET("/:id", h.getPage)
+			pageApi.POST("", h.createPage)
+			pageApi.PUT("/:id", h.updatePage)
+			pageApi.DELETE("/:id", h.deletePage)
+		}
 	}
 }
 
@@ -436,6 +453,20 @@ func (h *httpLayer) newPostRateLimit() gin.HandlerFunc {
 	}
 
 	return middleware.RateLimit(h.config.PostRateLimit, postRateLimitWindow, h.useClientIP())
+}
+
+func (h *httpLayer) newPageRateLimit() gin.HandlerFunc {
+	pageRateLimitWindow, err := time.ParseDuration(h.config.PageRateLimitWindow)
+	if err != nil {
+		slog.Error(
+			"Failed to parse page rate limit window, defaulting to 1 min",
+			"input", h.config.PageRateLimitWindow,
+			"error", err,
+		)
+		pageRateLimitWindow = time.Minute
+	}
+
+	return middleware.RateLimit(h.config.PageRateLimit, pageRateLimitWindow, h.useClientIP())
 }
 
 func dispatchByHost(handlersByHost map[string]gin.HandlersChain) gin.HandlerFunc {

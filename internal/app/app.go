@@ -42,6 +42,7 @@ type AppLayer interface {
 	CreateEvent(user *models.UserInternal, title, slug string, startsAt, endsAt time.Time, locationID *uint, locationName, address, city, state, zip string, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.EventLinkInternal) (*models.EventInternal, error)
 	CreateForm(user *models.UserInternal, name, slug string, opensOn, closesOn *int64, maxSubmissions *uint, notOpenMessage, closedMessage, filledMessage, successMessage, confirmationEmailFieldSlug, confirmationEmailSlug, notificationEmailTo, notificationEmailSlug *string, viewableBy []uint, fields []FormFieldInput) (*models.FormInternal, error)
 	CreateLocation(user *models.UserInternal, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*models.LocationInternal, error)
+	CreatePage(user *models.UserInternal, page models.PageInternal) (*models.PageInternal, error)
 	CreatePost(user *models.UserInternal, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error)
 	CreateRedirect(user *models.UserInternal, fromPath, toUrl string, startsOn, stopsOn int64) (*models.RedirectInternal, error)
 	CreateRole(user *models.UserInternal, name string, order uint, requireTwoFactor bool, permissions map[string]uint) (*models.RoleInternal, error)
@@ -52,6 +53,7 @@ type AppLayer interface {
 	DeleteEvent(id uint) error
 	DeleteForm(user *models.UserInternal, id uint) error
 	DeleteLocation(id uint) error
+	DeletePage(id uint) error
 	DeletePost(id uint) error
 	DeleteRedirect(id uint) error
 	DeleteRole(user *models.UserInternal, id uint) error
@@ -66,6 +68,7 @@ type AppLayer interface {
 	GetAllEvents() (*[]models.EventInternal, error)
 	GetAllForms(user *models.UserInternal) (*[]models.FormInternal, error)
 	GetAllLocations() (*[]models.LocationInternal, error)
+	GetAllPages() (*[]models.PageInternal, error)
 	GetAllPosts(includeDraftsAndScheduled bool) (*[]models.PostInternal, error)
 	GetAllRedirects() (*[]models.RedirectInternal, error)
 	GetAllRoles() (*[]models.RoleInternal, error)
@@ -80,8 +83,10 @@ type AppLayer interface {
 	GetFormViewerCandidates(user *models.UserInternal) (*[]models.UserInternal, error)
 	GetLocation(id uint) (*models.LocationInternal, error)
 	GetNavigation() (*models.NavigationInternal, error)
+	GetPage(id uint) (*models.PageInternal, error)
 	GetPost(id uint) (*models.PostInternal, error)
 	GetPostFeed() (*models.PostFeedInternal, error)
+	GetPublishedPage(slug string) (*models.PageInternal, error)
 	GetPublishedPost(id uint, slug string) (*models.PostInternal, error)
 	GetRedirect(id uint) (*models.RedirectInternal, error)
 	GetRole(id uint) (*models.RoleInternal, error)
@@ -97,6 +102,7 @@ type AppLayer interface {
 	UpdateFormViewableBy(user *models.UserInternal, id uint, viewableBy []uint) (*models.FormInternal, error)
 	UpdateLocation(user *models.UserInternal, id uint, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*models.LocationInternal, error)
 	UpdateNavigation(user *models.UserInternal, navigation models.NavigationInternal) (*models.NavigationInternal, error)
+	UpdatePage(user *models.UserInternal, id uint, page models.PageInternal) (*models.PageInternal, error)
 	UpdatePassword(user *models.UserInternal, password string) error
 	UpdatePost(user *models.UserInternal, id uint, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error)
 	UpdateRedirect(user *models.UserInternal, id uint, fromPath, toUrl string, startsOn, stopsOn int64) (*models.RedirectInternal, error)
