@@ -5,6 +5,7 @@ import {
   Image,
   Mail,
   MapPin,
+  Menu,
   Newspaper,
   Upload,
   User,
@@ -61,6 +62,13 @@ export const NAVIGATION_ITEMS = [
     icon: MapPin,
     entity: 'location',
     group: 'events',
+  },
+  {
+    title: 'Navigation',
+    href: '/manage/navigation',
+    icon: Menu,
+    entity: 'navigation',
+    group: 'general',
   },
   {
     title: 'Redirects',

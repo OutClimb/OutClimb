@@ -19,6 +19,7 @@ package http
 
 import (
 	"html/template"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -164,7 +165,35 @@ func (h *httpLayer) serveFrontend(c *gin.Context, directory string) {
 	}
 	defer func() { _ = file.Close() }()
 
+	if fileInfo.Name() == path.Base(indexPath) {
+		h.servePageWithNavigation(c, file)
+		return
+	}
+
 	http.ServeContent(c.Writer, c.Request, fileInfo.Name(), fileInfo.ModTime(), file)
+}
+
+// Pages are served without a modification time, so that browsers cannot keep
+// showing outdated navigation after it has been edited.
+func (h *httpLayer) servePageWithNavigation(c *gin.Context, file http.File) {
+	pageData, err := io.ReadAll(file)
+	if err != nil {
+		slog.Error(
+			"Unable to read index file",
+			"layer", "http",
+			"entity", "http",
+			"error", err,
+		)
+		c.Status(http.StatusInternalServerError)
+		return
+	}
+
+	h.servePage(c, http.StatusOK, h.addNavigation(pageData))
+}
+
+func (h *httpLayer) servePage(c *gin.Context, status int, pageData []byte) {
+	c.Header("Cache-Control", "no-cache")
+	c.Data(status, "text/html; charset=utf-8", pageData)
 }
 
 func openFile(fileSystem http.FileSystem, cleanedPath string) (http.File, os.FileInfo) {
@@ -307,6 +336,12 @@ func (h *httpLayer) setupV1ApiRoutes() {
 			locationApi.POST("", h.createLocation)
 			locationApi.PUT("/:id", h.updateLocation)
 			locationApi.DELETE("/:id", h.deleteLocation)
+		}
+
+		navigationApi := api.Group("/navigation").Use(middleware.RequestBodyLimit(h.config.MaxJsonBodySize)).Use(middleware.Auth(h.config, false, false)).Use(middleware.Permission("navigation"))
+		{
+			navigationApi.GET("", h.getNavigation)
+			navigationApi.PUT("", h.updateNavigation)
 		}
 
 		userApi := api.Group("/user").Use(middleware.RequestBodyLimit(h.config.MaxJsonBodySize)).Use(middleware.Auth(h.config, false, false)).Use(middleware.Permission("user"))

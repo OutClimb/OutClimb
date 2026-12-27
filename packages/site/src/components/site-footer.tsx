@@ -1,12 +1,5 @@
-import {
-  CONTACT_EMAIL,
-  CONTACT_PHONE,
-  CONTACT_PHONE_LINK,
-  EIN,
-  FOOTER_EXPLORE_LINKS,
-  FOOTER_SOCIAL_LINKS,
-  PRIVACY_POLICY_URL,
-} from '../lib/site-links'
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_LINK, EIN, PRIVACY_POLICY_URL } from '../lib/site-links'
+import { readNavigation } from '../lib/navigation'
 
 const COLUMN_TITLE_CLASS = 'font-semibold text-white'
 const FOOTER_LINK_CLASS = 'hover:text-white'
@@ -24,6 +17,8 @@ function FooterWave() {
 }
 
 export function SiteFooter() {
+  const { explore, social } = readNavigation()
+
   return (
     <footer className="text-sm text-footer-text">
       <FooterWave />
@@ -39,8 +34,8 @@ export function SiteFooter() {
 
             <div className="flex flex-col gap-2.5">
               <span className={COLUMN_TITLE_CLASS}>Explore</span>
-              {FOOTER_EXPLORE_LINKS.map((link) => (
-                <a key={link.label} href={link.href} className={FOOTER_LINK_CLASS}>
+              {explore.map((link, index) => (
+                <a key={index} href={link.url} className={FOOTER_LINK_CLASS}>
                   {link.label}
                 </a>
               ))}
@@ -58,8 +53,8 @@ export function SiteFooter() {
 
             <div className="flex flex-col gap-2.5">
               <span className={COLUMN_TITLE_CLASS}>Follow</span>
-              {FOOTER_SOCIAL_LINKS.map((link) => (
-                <a key={link.label} href={link.href} target="_blank" className={FOOTER_LINK_CLASS}>
+              {social.map((link, index) => (
+                <a key={index} href={link.url} target="_blank" className={FOOTER_LINK_CLASS}>
                   {link.label}
                 </a>
               ))}

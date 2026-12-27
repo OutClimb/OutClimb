@@ -17,6 +17,7 @@ import { Route as ManageEventRouteImport } from './routes/manage_/event'
 import { Route as ManageFormRouteImport } from './routes/manage_/form'
 import { Route as ManageLocationRouteImport } from './routes/manage_/location'
 import { Route as ManageLoginRouteImport } from './routes/manage_/login'
+import { Route as ManageNavigationRouteImport } from './routes/manage_/navigation'
 import { Route as ManagePostRouteImport } from './routes/manage_/post'
 import { Route as ManageRedirectRouteImport } from './routes/manage_/redirect'
 import { Route as ManageResetRouteImport } from './routes/manage_/reset'
@@ -79,6 +80,11 @@ const ManageLocationRoute = ManageLocationRouteImport.update({
 const ManageLoginRoute = ManageLoginRouteImport.update({
   id: '/manage_/login',
   path: '/manage/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManageNavigationRoute = ManageNavigationRouteImport.update({
+  id: '/manage_/navigation',
+  path: '/manage/navigation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManagePostRoute = ManagePostRouteImport.update({
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/manage/form': typeof ManageFormRoute
   '/manage/location': typeof ManageLocationRoute
   '/manage/login': typeof ManageLoginRoute
+  '/manage/navigation': typeof ManageNavigationRoute
   '/manage/post': typeof ManagePostRoute
   '/manage/redirect': typeof ManageRedirectRoute
   '/manage/reset': typeof ManageResetRoute
@@ -240,6 +247,7 @@ export interface FileRoutesByTo {
   '/manage/form': typeof ManageFormRoute
   '/manage/location': typeof ManageLocationRoute
   '/manage/login': typeof ManageLoginRoute
+  '/manage/navigation': typeof ManageNavigationRoute
   '/manage/post': typeof ManagePostRoute
   '/manage/redirect': typeof ManageRedirectRoute
   '/manage/reset': typeof ManageResetRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/manage_/form': typeof ManageFormRoute
   '/manage_/location': typeof ManageLocationRoute
   '/manage_/login': typeof ManageLoginRoute
+  '/manage_/navigation': typeof ManageNavigationRoute
   '/manage_/post': typeof ManagePostRoute
   '/manage_/redirect': typeof ManageRedirectRoute
   '/manage_/reset': typeof ManageResetRoute
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | '/manage/form'
     | '/manage/location'
     | '/manage/login'
+    | '/manage/navigation'
     | '/manage/post'
     | '/manage/redirect'
     | '/manage/reset'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/manage/form'
     | '/manage/location'
     | '/manage/login'
+    | '/manage/navigation'
     | '/manage/post'
     | '/manage/redirect'
     | '/manage/reset'
@@ -375,6 +386,7 @@ export interface FileRouteTypes {
     | '/manage_/form'
     | '/manage_/location'
     | '/manage_/login'
+    | '/manage_/navigation'
     | '/manage_/post'
     | '/manage_/redirect'
     | '/manage_/reset'
@@ -409,6 +421,7 @@ export interface RootRouteChildren {
   ManageFormRoute: typeof ManageFormRoute
   ManageLocationRoute: typeof ManageLocationRoute
   ManageLoginRoute: typeof ManageLoginRoute
+  ManageNavigationRoute: typeof ManageNavigationRoute
   ManagePostRoute: typeof ManagePostRoute
   ManageRedirectRoute: typeof ManageRedirectRoute
   ManageResetRoute: typeof ManageResetRoute
@@ -491,6 +504,13 @@ declare module '@tanstack/react-router' {
       path: '/manage/login'
       fullPath: '/manage/login'
       preLoaderRoute: typeof ManageLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manage_/navigation': {
+      id: '/manage_/navigation'
+      path: '/manage/navigation'
+      fullPath: '/manage/navigation'
+      preLoaderRoute: typeof ManageNavigationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manage_/post': {
@@ -665,6 +685,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManageFormRoute: ManageFormRoute,
   ManageLocationRoute: ManageLocationRoute,
   ManageLoginRoute: ManageLoginRoute,
+  ManageNavigationRoute: ManageNavigationRoute,
   ManagePostRoute: ManagePostRoute,
   ManageRedirectRoute: ManageRedirectRoute,
   ManageResetRoute: ManageResetRoute,

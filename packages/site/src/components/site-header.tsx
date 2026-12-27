@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { cn } from 'cn'
 import { HandHeart, Menu, X } from 'lucide-react'
-import { DONATE_URL, HOME_URL, NAVIGATION_LINKS, type NavigationLabel } from '../lib/site-links'
+import { isSameUrl, readNavigation } from '../lib/navigation'
+import { DONATE_URL, HOME_URL } from '../lib/site-links'
 import { SiteLogo } from './site-logo'
 
 const NAVIGATION_LINK_CLASS = 'rounded-lg px-3 py-2.5 text-sm font-medium'
@@ -9,20 +10,20 @@ const INACTIVE_NAVIGATION_LINK_CLASS = 'text-ink hover:bg-track'
 const ACTIVE_NAVIGATION_LINK_CLASS = 'bg-tint-soft text-tint-ink'
 
 type SiteHeaderProps = {
-  activeLink?: NavigationLabel
+  activeUrl?: string
 }
 
 type NavigationLinksProps = {
-  activeLink?: NavigationLabel
+  activeUrl?: string
 }
 
-function NavigationLinks({ activeLink }: NavigationLinksProps) {
-  return NAVIGATION_LINKS.map((link) => {
-    const isActive = link.label === activeLink
+function NavigationLinks({ activeUrl }: NavigationLinksProps) {
+  return readNavigation().header.map((link, index) => {
+    const isActive = activeUrl !== undefined && isSameUrl(link.url, activeUrl)
     return (
       <a
-        key={link.label}
-        href={link.href}
+        key={index}
+        href={link.url}
         aria-current={isActive ? 'page' : undefined}
         className={cn(NAVIGATION_LINK_CLASS, isActive ? ACTIVE_NAVIGATION_LINK_CLASS : INACTIVE_NAVIGATION_LINK_CLASS)}>
         {link.label}
@@ -31,7 +32,7 @@ function NavigationLinks({ activeLink }: NavigationLinksProps) {
   })
 }
 
-export function SiteHeader({ activeLink }: SiteHeaderProps) {
+export function SiteHeader({ activeUrl }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -42,7 +43,7 @@ export function SiteHeader({ activeLink }: SiteHeaderProps) {
         </a>
 
         <div className="hidden items-center gap-0.5 md:flex">
-          <NavigationLinks activeLink={activeLink} />
+          <NavigationLinks activeUrl={activeUrl} />
         </div>
 
         <a
@@ -70,7 +71,7 @@ export function SiteHeader({ activeLink }: SiteHeaderProps) {
         )}>
         <div className="overflow-hidden">
           <div className="flex flex-col gap-0.5 border-t border-[#e2e1ee] px-4 py-2">
-            <NavigationLinks activeLink={activeLink} />
+            <NavigationLinks activeUrl={activeUrl} />
           </div>
         </div>
       </div>

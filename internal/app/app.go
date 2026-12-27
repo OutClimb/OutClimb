@@ -79,6 +79,7 @@ type AppLayer interface {
 	GetFormBySlug(slug string) (*models.FormInternal, error)
 	GetFormViewerCandidates(user *models.UserInternal) (*[]models.UserInternal, error)
 	GetLocation(id uint) (*models.LocationInternal, error)
+	GetNavigation() (*models.NavigationInternal, error)
 	GetPost(id uint) (*models.PostInternal, error)
 	GetPostFeed() (*models.PostFeedInternal, error)
 	GetPublishedPost(id uint, slug string) (*models.PostInternal, error)
@@ -95,6 +96,7 @@ type AppLayer interface {
 	UpdateForm(user *models.UserInternal, id uint, name, slug string, opensOn, closesOn *int64, maxSubmissions *uint, notOpenMessage, closedMessage, filledMessage, successMessage, confirmationEmailFieldSlug, confirmationEmailSlug, notificationEmailTo, notificationEmailSlug *string, viewableBy []uint, fields []FormFieldInput) (*models.FormInternal, error)
 	UpdateFormViewableBy(user *models.UserInternal, id uint, viewableBy []uint) (*models.FormInternal, error)
 	UpdateLocation(user *models.UserInternal, id uint, name, mainImageName, individualImageName, backgroundImagePath, color, address, city, state, zip, startTime, endTime, description, excerpt, longDescription string) (*models.LocationInternal, error)
+	UpdateNavigation(user *models.UserInternal, navigation models.NavigationInternal) (*models.NavigationInternal, error)
 	UpdatePassword(user *models.UserInternal, password string) error
 	UpdatePost(user *models.UserInternal, id uint, title, slug, authoredBy string, publishedAt *time.Time, featuredImageAssetID, featuredImageHighResAssetID *uint, featuredImageAltText, excerpt, body string, tags []string, links []models.PostLinkInternal) (*models.PostInternal, error)
 	UpdateRedirect(user *models.UserInternal, id uint, fromPath, toUrl string, startsOn, stopsOn int64) (*models.RedirectInternal, error)

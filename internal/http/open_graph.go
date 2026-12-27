@@ -165,7 +165,7 @@ func (h *httpLayer) serveIndexWithStatus(c *gin.Context, directory string, statu
 		}
 	}
 
-	c.Data(status, "text/html; charset=utf-8", indexData)
+	h.servePage(c, status, h.addNavigation(indexData))
 }
 
 func injectOpenGraphMetadata(indexHTML []byte, headTemplate *template.Template, metadata openGraphMetadata) ([]byte, error) {

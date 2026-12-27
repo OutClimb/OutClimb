@@ -34,7 +34,7 @@ import (
 	"gorm.io/gorm"
 )
 
-var Entities = [...]string{"asset", "donation", "email", "event", "form", "location", "post", "redirect", "role", "social", "user"}
+var Entities = [...]string{"asset", "donation", "email", "event", "form", "location", "navigation", "post", "redirect", "role", "social", "user"}
 
 //go:embed migrations/*.sql
 var migrations embed.FS
@@ -83,6 +83,7 @@ type StoreLayer interface {
 	GetAllFormFields() (*[]FormField, error)
 	GetAllFormFieldsForForm(formId uint) (*[]FormField, error)
 	GetAllLocations() (*[]Location, error)
+	GetAllNavigationLinks() (*[]NavigationLink, error)
 	GetAllPermissions() (*[]Permission, error)
 	GetAllPosts() (*[]Post, error)
 	GetAllPublishedPosts() (*[]Post, error)
@@ -118,6 +119,7 @@ type StoreLayer interface {
 	GetUsersWithRole(roleId uint) (*[]User, error)
 	GetUserWithUsername(username string) (*User, error)
 	PostExistsWithSlug(slug string) (bool, error)
+	ReplaceNavigationLinks(links []NavigationLink) error
 	SetFormViewableBy(formId uint, userIds []uint) error
 	SetTotpSecret(id uint, secret, updatedBy string) error
 	UpdateAsset(id uint, updatedBy, filename, contentType, data string) (*Asset, error)
