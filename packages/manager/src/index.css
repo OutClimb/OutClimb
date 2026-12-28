@@ -211,6 +211,10 @@ button {
   }
 }
 
+html {
+  overflow-y: hidden;
+}
+
 .dark-theme:is(.mdxeditor, .mdxeditor-popup-container) {
   --basePageBg: var(--popover);
 }
