@@ -7,6 +7,7 @@ import {
   MapPin,
   Menu,
   Newspaper,
+  PanelsTopLeft,
   Upload,
   User,
   Users,
@@ -68,6 +69,13 @@ export const NAVIGATION_ITEMS = [
     href: '/manage/navigation',
     icon: Menu,
     entity: 'navigation',
+    group: 'general',
+  },
+  {
+    title: 'Pages',
+    href: '/manage/page',
+    icon: PanelsTopLeft,
+    entity: 'page',
     group: 'general',
   },
   {

@@ -1,0 +1,75 @@
+export type CreatePageResponse = Page
+export type GetPagesResponse = Array<PageSummary>
+export type GetPageResponse = Page
+export type UpdatePageResponse = Page
+
+export type PageTheme = 'primary' | 'light' | 'dark'
+
+export type PageLayout =
+  | 'one_column'
+  | 'two_column_even'
+  | 'two_column_narrow_left'
+  | 'two_column_narrow_right'
+  | 'three_column'
+
+export type PageBottomDivider = 'flat' | 'wave'
+
+export type PageBlockType = 'rich_text' | 'image' | 'form' | 'latest_posts' | 'upcoming_events'
+
+export type PageBlockOptions = { body: string } | { altText: string } | { count: number } | Record<string, never>
+
+export interface PageSummary {
+  id: number
+  name: string
+  slug: string
+  publishedAt: string | null
+}
+
+export interface PageBlock {
+  columnIndex: number
+  type: PageBlockType
+  image: { assetId: number; url: string; highResAssetId: number | null; highResUrl: string } | null
+  form: { id: number; slug: string } | null
+  options: { body?: string; altText?: string; count?: number }
+}
+
+export interface PageSection {
+  theme: PageTheme
+  layout: PageLayout
+  bottomDivider: PageBottomDivider
+  blocks: Array<PageBlock>
+}
+
+export interface Page extends PageSummary {
+  ogTitle: string
+  ogDescription: string
+  ogImage: { assetId: number; url: string; altText: string } | null
+  sections: Array<PageSection>
+}
+
+export interface PageBlockRequest {
+  columnIndex: number
+  type: PageBlockType
+  assetId: number | null
+  highResAssetId: number | null
+  formId: number | null
+  options: PageBlockOptions
+}
+
+export interface PageSectionRequest {
+  theme: PageTheme
+  layout: PageLayout
+  bottomDivider: PageBottomDivider
+  blocks: Array<PageBlockRequest>
+}
+
+export interface PageRequest {
+  name: string
+  slug: string
+  publishedAt: string | null
+  ogTitle: string
+  ogDescription: string
+  ogImageAssetId: number | null
+  ogImageAltText: string
+  sections: Array<PageSectionRequest>
+}
