@@ -380,7 +380,7 @@ export function PostEditor({ initialPost, onSave, submitLabel, submitLoadingLabe
             <Field>
               <FieldLabel>Body</FieldLabel>
               <MarkdownEditor
-                variant="events"
+                variant="structured"
                 markdown={formData.body}
                 onChange={handleBodyChange}
                 disabled={isLoading}

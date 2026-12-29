@@ -437,7 +437,7 @@ export function EventEditor({ initialEvent, onSave, submitLabel, submitLoadingLa
             <Field>
               <FieldLabel>Body</FieldLabel>
               <MarkdownEditor
-                variant="events"
+                variant="structured"
                 markdown={formData.body}
                 onChange={handleBodyChange}
                 disabled={isLoading}

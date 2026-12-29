@@ -261,7 +261,7 @@ export function LocationEditor({ initialLocation, onSave, submitLabel, submitLoa
             <Field>
               <FieldLabel>Description</FieldLabel>
               <MarkdownEditor
-                variant="events"
+                variant="structured"
                 markdown={formData.longDescription}
                 onChange={handleLongDescriptionChange}
                 disabled={isLoading}

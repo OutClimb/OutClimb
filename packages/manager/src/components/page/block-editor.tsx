@@ -125,7 +125,7 @@ function BlockFields(props: BlockEditorProps) {
         <Field>
           <FieldLabel>Text</FieldLabel>
           <MarkdownEditor
-            variant="events"
+            variant="unstructured"
             markdown={block.body}
             onChange={(body) => onChange({ body })}
             disabled={disabled}
