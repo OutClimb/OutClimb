@@ -21,7 +21,6 @@ export const NO_BLOCK_TYPE = 'none'
 
 const MAX_SLUG_LENGTH = 255
 const DEFAULT_BLOCK_ITEM_COUNT = 3
-const MAX_COLUMN_COUNT = 3
 const DATETIME_LOCAL_FORMAT = "yyyy-MM-dd'T'HH:mm"
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/
 const RESERVED_SLUG_SEGMENTS = ['api', 'assets', 'b', 'blog', 'donate', 'events', 'form', 'ics', 'manage', 'rss']
@@ -71,6 +70,8 @@ const PAGE_LAYOUT_COLUMN_COUNTS: Record<PageLayout, number> = {
   three_column: 3,
   three_column_with_header: 4,
 }
+
+const MAX_COLUMN_COUNT = Math.max(...Object.values(PAGE_LAYOUT_COLUMN_COUNTS))
 
 export type PublishMode = 'draft' | 'publish'
 
