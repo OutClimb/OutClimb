@@ -50,7 +50,7 @@ const VARIANT_MAP = {
       '[&_blockquote]:rounded-r-[10px] [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:bg-muted [&_blockquote]:px-5 [&_blockquote]:py-4 [&_blockquote>p:first-child]:mt-0',
       '[&_strong]:font-semibold [&_a]:font-medium [&_a]:underline-offset-2',
       '[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-[10px] [&_hr]:mt-8 [&_hr]:border-border',
-      '[&_table]:mt-4 [&_table]:w-full [&_table]:border-collapse [&_:is(th,td)]:border [&_:is(th,td)]:border-border [&_:is(th,td)]:px-3 [&_:is(th,td)]:py-2 [&_:is(th,td)]:text-left [&_:is(th,td)>p]:mt-0 [&_th]:bg-muted [&_th]:font-semibold',
+      '[&_:is(th,td)_p]:mt-0',
     ),
     plugins: [
       headingsPlugin({
