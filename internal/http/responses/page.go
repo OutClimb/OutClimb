@@ -40,6 +40,7 @@ type PageSectionRequestPublic struct {
 	Layout        string                   `json:"layout"`
 	BottomDivider string                   `json:"bottomDivider"`
 	Blocks        []PageBlockRequestPublic `json:"blocks"`
+	Name          string                   `json:"name"`
 }
 
 type PageBlockRequestPublic struct {
@@ -76,6 +77,7 @@ func (r *PageSectionRequestPublic) Internalize() models.PageSectionInternal {
 		Layout:        r.Layout,
 		BottomDivider: r.BottomDivider,
 		Blocks:        make([]models.PageBlockInternal, len(r.Blocks)),
+		Name:          r.Name,
 	}
 
 	for i, block := range r.Blocks {
@@ -128,6 +130,7 @@ type PageSectionResponsePublic struct {
 	Layout        string                    `json:"layout"`
 	BottomDivider string                    `json:"bottomDivider"`
 	Blocks        []PageBlockResponsePublic `json:"blocks"`
+	Name          string                    `json:"name"`
 }
 
 type pageBlockImageResponsePublic struct {
@@ -175,6 +178,7 @@ func (s *PageSectionResponsePublic) Publicize(section *models.PageSectionInterna
 	s.Theme = section.Theme
 	s.Layout = section.Layout
 	s.BottomDivider = section.BottomDivider
+	s.Name = section.Name
 
 	s.Blocks = make([]PageBlockResponsePublic, len(section.Blocks))
 	for i, block := range section.Blocks {

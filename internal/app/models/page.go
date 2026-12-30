@@ -43,6 +43,7 @@ type PageSectionInternal struct {
 	Layout        string
 	BottomDivider string
 	Blocks        []PageBlockInternal
+	Name          string
 }
 
 type PageBlockInternal struct {
@@ -77,6 +78,7 @@ func (s *PageSectionInternal) Internalize(section *store.PageSection) {
 	s.Theme = section.Theme
 	s.Layout = section.Layout
 	s.BottomDivider = section.BottomDivider
+	s.Name = section.Name
 
 	s.Blocks = make([]PageBlockInternal, len(section.Blocks))
 	for i, block := range section.Blocks {

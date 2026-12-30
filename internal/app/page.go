@@ -534,6 +534,7 @@ func buildStorePageSection(section models.PageSectionInternal) store.PageSection
 		Layout:        section.Layout,
 		BottomDivider: section.BottomDivider,
 		Blocks:        make([]store.PageBlock, len(section.Blocks)),
+		Name:          section.Name,
 	}
 
 	for i, block := range section.Blocks {

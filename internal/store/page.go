@@ -47,6 +47,7 @@ type PageSection struct {
 	Layout        string
 	BottomDivider string
 	Blocks        []PageBlock
+	Name          string
 }
 
 type PageBlock struct {
@@ -180,6 +181,7 @@ func replacePageSections(tx *gorm.DB, pageID uint, sections []PageSection) error
 			Theme:         section.Theme,
 			Layout:        section.Layout,
 			BottomDivider: section.BottomDivider,
+			Name:          section.Name,
 		}
 		if result := tx.Create(&sectionToCreate); result.Error != nil {
 			return result.Error
