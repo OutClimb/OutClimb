@@ -17,9 +17,18 @@ import {
 } from '@/lib/page'
 import type { Asset } from '@/types/asset'
 import type { Form } from '@/types/form'
+import type { PageLayout } from '@/types/page'
 import { cn } from 'cn'
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+
+const COLUMN_GRID_CLASS_NAMES: Record<PageLayout, string> = {
+  one_column: '',
+  two_column_even: 'lg:grid-cols-2',
+  two_column_narrow_left: 'lg:grid-cols-2',
+  two_column_narrow_right: 'lg:grid-cols-2',
+  three_column: 'lg:grid-cols-3',
+}
 
 interface SectionEditorProps {
   section: SectionDraft
@@ -144,19 +153,21 @@ export function SectionEditor({
               <FieldDescription>Content in columns hidden by this layout is discarded when you save.</FieldDescription>
             )}
 
-            {columns.map((block, columnIndex) => (
-              <BlockEditor
-                key={columnIndex}
-                id={`${section.key}-column-${columnIndex}`}
-                label={columns.length === 1 ? 'Content' : `Column ${columnIndex + 1} content`}
-                block={block}
-                error={blockErrors[getBlockErrorKey(section.key, columnIndex)]}
-                assets={assets}
-                forms={forms}
-                onChange={(changes) => onBlockChange(columnIndex, changes)}
-                disabled={disabled}
-              />
-            ))}
+            <div className={cn('grid items-start gap-5', COLUMN_GRID_CLASS_NAMES[section.layout])}>
+              {columns.map((block, columnIndex) => (
+                <BlockEditor
+                  key={columnIndex}
+                  id={`${section.key}-column-${columnIndex}`}
+                  label={columns.length === 1 ? 'Content' : `Column ${columnIndex + 1} content`}
+                  block={block}
+                  error={blockErrors[getBlockErrorKey(section.key, columnIndex)]}
+                  assets={assets}
+                  forms={forms}
+                  onChange={(changes) => onBlockChange(columnIndex, changes)}
+                  disabled={disabled}
+                />
+              ))}
+            </div>
           </FieldGroup>
         </CardContent>
       )}
