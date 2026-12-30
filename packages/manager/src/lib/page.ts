@@ -330,6 +330,7 @@ function buildBlockOptions(type: PageBlockType, block: BlockDraft): PageBlockOpt
     case 'upcoming_events':
       return { count: Number(block.itemCount) }
     case 'form':
+    case 'newsletter_sign_up':
       return {}
   }
 }
