@@ -206,7 +206,7 @@ func TestCreatePageValidation(t *testing.T) {
 		{"no sections", func(page *models.PageInternal) { page.Sections = nil }, nil},
 		{"empty columns", func(page *models.PageInternal) { page.Sections[0].Blocks = nil }, nil},
 		{"unknown theme", func(page *models.PageInternal) { page.Sections[0].Theme = "neon" }, ErrInvalidPage},
-		{"unknown layout", func(page *models.PageInternal) { page.Sections[0].Layout = "four_column" }, ErrInvalidPage},
+		{"unknown layout", func(page *models.PageInternal) { page.Sections[0].Layout = "five_column" }, ErrInvalidPage},
 		{"unknown bottom divider", func(page *models.PageInternal) { page.Sections[0].BottomDivider = "zigzag" }, ErrInvalidPage},
 		{"negative column", func(page *models.PageInternal) { page.Sections[0].Blocks[0].ColumnIndex = -1 }, ErrInvalidPage},
 		{"two blocks in one column", func(page *models.PageInternal) { page.Sections[0].Blocks[1].ColumnIndex = 0 }, ErrInvalidPage},

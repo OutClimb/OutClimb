@@ -52,6 +52,8 @@ const (
 	pageLayoutTwoColumnNarrowRightWithHeader = "two_column_narrow_right_with_header"
 	pageLayoutThreeColumn                    = "three_column"
 	pageLayoutThreeColumnWithHeader          = "three_column_with_header"
+	pageLayoutFourColumn                     = "four_column"
+	pageLayoutFourColumnWithHeader           = "four_column_with_header"
 
 	pageBottomDividerFlat = "flat"
 	pageBottomDividerWave = "wave"
@@ -82,6 +84,8 @@ var (
 		pageLayoutTwoColumnNarrowRightWithHeader: 3,
 		pageLayoutThreeColumn:                    3,
 		pageLayoutThreeColumnWithHeader:          4,
+		pageLayoutFourColumn:                     4,
+		pageLayoutFourColumnWithHeader:           5,
 	}
 )
 
