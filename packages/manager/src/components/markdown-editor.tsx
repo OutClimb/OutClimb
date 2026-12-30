@@ -3,6 +3,7 @@ import {
   BlockTypeSelect,
   BoldItalicUnderlineToggles,
   CreateLink,
+  directivesPlugin,
   headingsPlugin,
   imagePlugin,
   InsertTable,
@@ -21,6 +22,8 @@ import {
 } from '@mdxeditor/editor'
 import type { MDXEditorMethods } from '@mdxeditor/editor'
 import { cn } from 'cn'
+import { InsertButtonLink } from '@/components/button-link'
+import { buttonLinkDirectiveDescriptor } from '@/components/button-link-directive'
 import { InsertAssetImage } from '@/components/insert-asset-image'
 import { removeMarkdownEscapes } from '@/lib/markdown'
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
@@ -63,6 +66,10 @@ const VARIANT_MAP = {
       imagePlugin(),
       thematicBreakPlugin(),
       tablePlugin(),
+      directivesPlugin({
+        directiveDescriptors: [buttonLinkDirectiveDescriptor],
+        escapeUnknownTextDirectives: true,
+      }),
       markdownShortcutPlugin(),
       toolbarPlugin({
         toolbarContents: () => (
@@ -76,6 +83,7 @@ const VARIANT_MAP = {
             <BlockTypeSelect />
             <Separator />
             <CreateLink />
+            <InsertButtonLink />
             <InsertAssetImage />
             <Separator />
             <InsertTable />
