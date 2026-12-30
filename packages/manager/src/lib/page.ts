@@ -42,6 +42,8 @@ export const PAGE_LAYOUT_LABELS: Record<PageLayout, string> = {
   two_column_narrow_right_with_header: 'Two columns, narrow right, with a header above',
   three_column: 'Three columns',
   three_column_with_header: 'Three columns with a header above',
+  four_column: 'Four columns',
+  four_column_with_header: 'Four columns with a header above',
 }
 
 export const PAGE_BOTTOM_DIVIDER_LABELS: Record<PageBottomDivider, string> = {
@@ -70,6 +72,8 @@ const PAGE_LAYOUT_COLUMN_COUNTS: Record<PageLayout, number> = {
   two_column_narrow_right_with_header: 3,
   three_column: 3,
   three_column_with_header: 4,
+  four_column: 4,
+  four_column_with_header: 5,
 }
 
 const MAX_COLUMN_COUNT = Math.max(...Object.values(PAGE_LAYOUT_COLUMN_COUNTS))

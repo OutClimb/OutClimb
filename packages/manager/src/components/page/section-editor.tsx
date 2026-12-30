@@ -33,6 +33,8 @@ const COLUMN_GRID_CLASS_NAMES: Record<PageLayout, string> = {
   two_column_narrow_right_with_header: 'lg:grid-cols-2',
   three_column: 'lg:grid-cols-3',
   three_column_with_header: 'lg:grid-cols-3',
+  four_column: 'lg:grid-cols-4',
+  four_column_with_header: 'lg:grid-cols-4',
 }
 
 interface SectionEditorProps {

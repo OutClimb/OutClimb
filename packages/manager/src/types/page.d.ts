@@ -15,6 +15,8 @@ export type PageLayout =
   | 'two_column_narrow_right_with_header'
   | 'three_column'
   | 'three_column_with_header'
+  | 'four_column'
+  | 'four_column_with_header'
 
 export type PageBottomDivider = 'flat' | 'wave'
 
