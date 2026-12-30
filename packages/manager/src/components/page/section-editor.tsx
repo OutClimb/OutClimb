@@ -8,6 +8,7 @@ import {
   getBlockErrorKey,
   getSectionTitle,
   getVisibleColumns,
+  hasHeaderBlock,
   hasHiddenBlocks,
   PAGE_BOTTOM_DIVIDER_LABELS,
   PAGE_LAYOUT_LABELS,
@@ -25,9 +26,13 @@ import { useState } from 'react'
 const COLUMN_GRID_CLASS_NAMES: Record<PageLayout, string> = {
   one_column: '',
   two_column_even: 'lg:grid-cols-2',
+  two_column_even_with_header: 'lg:grid-cols-2',
   two_column_narrow_left: 'lg:grid-cols-2',
+  two_column_narrow_left_with_header: 'lg:grid-cols-2',
   two_column_narrow_right: 'lg:grid-cols-2',
+  two_column_narrow_right_with_header: 'lg:grid-cols-2',
   three_column: 'lg:grid-cols-3',
+  three_column_with_header: 'lg:grid-cols-3',
 }
 
 interface SectionEditorProps {
@@ -60,9 +65,12 @@ export function SectionEditor({
   const [isCollapsed, setIsCollapsed] = useState(false)
 
   const title = getSectionTitle(section, position)
-  const columns = getVisibleColumns(section)
+  const visibleBlocks = getVisibleColumns(section)
+  const headerBlockCount = hasHeaderBlock(section.layout) ? 1 : 0
+  const headerBlock = headerBlockCount > 0 ? visibleBlocks[0] : undefined
+  const columns = visibleBlocks.slice(headerBlockCount)
   const contentId = `${section.key}-content`
-  const hasErrors = columns.some((_, columnIndex) => blockErrors[getBlockErrorKey(section.key, columnIndex)])
+  const hasErrors = visibleBlocks.some((_, blockIndex) => blockErrors[getBlockErrorKey(section.key, blockIndex)])
 
   return (
     <Card>
@@ -153,20 +161,36 @@ export function SectionEditor({
               <FieldDescription>Content in columns hidden by this layout is discarded when you save.</FieldDescription>
             )}
 
+            {headerBlock && (
+              <BlockEditor
+                id={`${section.key}-header`}
+                label="Header content"
+                block={headerBlock}
+                error={blockErrors[getBlockErrorKey(section.key, 0)]}
+                assets={assets}
+                forms={forms}
+                onChange={(changes) => onBlockChange(0, changes)}
+                disabled={disabled}
+              />
+            )}
+
             <div className={cn('grid items-start gap-5', COLUMN_GRID_CLASS_NAMES[section.layout])}>
-              {columns.map((block, columnIndex) => (
-                <BlockEditor
-                  key={columnIndex}
-                  id={`${section.key}-column-${columnIndex}`}
-                  label={columns.length === 1 ? 'Content' : `Column ${columnIndex + 1} content`}
-                  block={block}
-                  error={blockErrors[getBlockErrorKey(section.key, columnIndex)]}
-                  assets={assets}
-                  forms={forms}
-                  onChange={(changes) => onBlockChange(columnIndex, changes)}
-                  disabled={disabled}
-                />
-              ))}
+              {columns.map((block, columnIndex) => {
+                const blockIndex = columnIndex + headerBlockCount
+                return (
+                  <BlockEditor
+                    key={blockIndex}
+                    id={`${section.key}-column-${columnIndex}`}
+                    label={columns.length === 1 ? 'Content' : `Column ${columnIndex + 1} content`}
+                    block={block}
+                    error={blockErrors[getBlockErrorKey(section.key, blockIndex)]}
+                    assets={assets}
+                    forms={forms}
+                    onChange={(changes) => onBlockChange(blockIndex, changes)}
+                    disabled={disabled}
+                  />
+                )
+              })}
             </div>
           </FieldGroup>
         </CardContent>

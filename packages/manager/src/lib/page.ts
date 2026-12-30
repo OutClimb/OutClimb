@@ -36,9 +36,13 @@ export const PAGE_THEME_LABELS: Record<PageTheme, string> = {
 export const PAGE_LAYOUT_LABELS: Record<PageLayout, string> = {
   one_column: 'One column',
   two_column_even: 'Two columns, even',
+  two_column_even_with_header: 'Two columns, even, with a header above',
   two_column_narrow_left: 'Two columns, narrow left',
+  two_column_narrow_left_with_header: 'Two columns, narrow left, with a header above',
   two_column_narrow_right: 'Two columns, narrow right',
+  two_column_narrow_right_with_header: 'Two columns, narrow right, with a header above',
   three_column: 'Three columns',
+  three_column_with_header: 'Three columns with a header above',
 }
 
 export const PAGE_BOTTOM_DIVIDER_LABELS: Record<PageBottomDivider, string> = {
@@ -54,12 +58,18 @@ export const PAGE_BLOCK_TYPE_LABELS: Record<PageBlockType, string> = {
   upcoming_events: 'Upcoming events',
 }
 
+const HEADER_LAYOUT_SUFFIX = '_with_header'
+
 const PAGE_LAYOUT_COLUMN_COUNTS: Record<PageLayout, number> = {
   one_column: 1,
   two_column_even: 2,
+  two_column_even_with_header: 3,
   two_column_narrow_left: 2,
+  two_column_narrow_left_with_header: 3,
   two_column_narrow_right: 2,
+  two_column_narrow_right_with_header: 3,
   three_column: 3,
+  three_column_with_header: 4,
 }
 
 export type PublishMode = 'draft' | 'publish'
@@ -201,6 +211,10 @@ export function formatPublishDateInput(ms: number): string {
 
 export function getVisibleColumns(section: SectionDraft): Array<BlockDraft> {
   return section.columns.slice(0, PAGE_LAYOUT_COLUMN_COUNTS[section.layout])
+}
+
+export function hasHeaderBlock(layout: PageLayout): boolean {
+  return layout.endsWith(HEADER_LAYOUT_SUFFIX)
 }
 
 export function hasHiddenBlocks(section: SectionDraft): boolean {

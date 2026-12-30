@@ -8,9 +8,13 @@ export type PageTheme = 'primary' | 'light' | 'dark'
 export type PageLayout =
   | 'one_column'
   | 'two_column_even'
+  | 'two_column_even_with_header'
   | 'two_column_narrow_left'
+  | 'two_column_narrow_left_with_header'
   | 'two_column_narrow_right'
+  | 'two_column_narrow_right_with_header'
   | 'three_column'
+  | 'three_column_with_header'
 
 export type PageBottomDivider = 'flat' | 'wave'
 
