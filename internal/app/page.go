@@ -43,11 +43,15 @@ const (
 	pageThemeLight   = "light"
 	pageThemeDark    = "dark"
 
-	pageLayoutOneColumn            = "one_column"
-	pageLayoutTwoColumnEven        = "two_column_even"
-	pageLayoutTwoColumnNarrowLeft  = "two_column_narrow_left"
-	pageLayoutTwoColumnNarrowRight = "two_column_narrow_right"
-	pageLayoutThreeColumn          = "three_column"
+	pageLayoutOneColumn                      = "one_column"
+	pageLayoutTwoColumnEven                  = "two_column_even"
+	pageLayoutTwoColumnEvenWithHeader        = "two_column_even_with_header"
+	pageLayoutTwoColumnNarrowLeft            = "two_column_narrow_left"
+	pageLayoutTwoColumnNarrowLeftWithHeader  = "two_column_narrow_left_with_header"
+	pageLayoutTwoColumnNarrowRight           = "two_column_narrow_right"
+	pageLayoutTwoColumnNarrowRightWithHeader = "two_column_narrow_right_with_header"
+	pageLayoutThreeColumn                    = "three_column"
+	pageLayoutThreeColumnWithHeader          = "three_column_with_header"
 
 	pageBottomDividerFlat = "flat"
 	pageBottomDividerWave = "wave"
@@ -68,11 +72,15 @@ var (
 	pageThemes               = []string{pageThemePrimary, pageThemeLight, pageThemeDark}
 	pageBottomDividers       = []string{pageBottomDividerFlat, pageBottomDividerWave}
 	pageLayoutColumnCounts   = map[string]int{
-		pageLayoutOneColumn:            1,
-		pageLayoutTwoColumnEven:        2,
-		pageLayoutTwoColumnNarrowLeft:  2,
-		pageLayoutTwoColumnNarrowRight: 2,
-		pageLayoutThreeColumn:          3,
+		pageLayoutOneColumn:                      1,
+		pageLayoutTwoColumnEven:                  2,
+		pageLayoutTwoColumnEvenWithHeader:        3,
+		pageLayoutTwoColumnNarrowLeft:            2,
+		pageLayoutTwoColumnNarrowLeftWithHeader:  3,
+		pageLayoutTwoColumnNarrowRight:           2,
+		pageLayoutTwoColumnNarrowRightWithHeader: 3,
+		pageLayoutThreeColumn:                    3,
+		pageLayoutThreeColumnWithHeader:          4,
 	}
 )
 
