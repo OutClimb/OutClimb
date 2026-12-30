@@ -2,9 +2,11 @@ import { BlockEditor } from '@/components/page/block-editor'
 import { OptionSelect } from '@/components/page/option-select'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { FieldDescription, FieldGroup } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import {
   getBlockErrorKey,
+  getSectionTitle,
   getVisibleColumns,
   hasHiddenBlocks,
   PAGE_BOTTOM_DIVIDER_LABELS,
@@ -15,7 +17,9 @@ import {
 } from '@/lib/page'
 import type { Asset } from '@/types/asset'
 import type { Form } from '@/types/form'
-import { ChevronDownIcon, ChevronUpIcon, Trash2 } from 'lucide-react'
+import { cn } from 'cn'
+import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 
 interface SectionEditorProps {
   section: SectionDraft
@@ -44,19 +48,34 @@ export function SectionEditor({
   onRemove,
   disabled,
 }: SectionEditorProps) {
-  const sectionNumber = position + 1
+  const [isCollapsed, setIsCollapsed] = useState(false)
+
+  const title = getSectionTitle(section, position)
   const columns = getVisibleColumns(section)
+  const contentId = `${section.key}-content`
+  const hasErrors = columns.some((_, columnIndex) => blockErrors[getBlockErrorKey(section.key, columnIndex)])
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Section {sectionNumber}</CardTitle>
-        <CardAction>
+      <CardHeader className="items-center">
+        <CardTitle>
+          <button
+            type="button"
+            className="flex items-center gap-2 text-left"
+            aria-expanded={!isCollapsed}
+            aria-controls={contentId}
+            onClick={() => setIsCollapsed((previous) => !previous)}>
+            <ChevronRightIcon className={cn('size-4 shrink-0 transition-transform', !isCollapsed && 'rotate-90')} />
+            {title}
+          </button>
+        </CardTitle>
+        {isCollapsed && hasErrors && <FieldError>This section has errors</FieldError>}
+        <CardAction className="row-span-1 self-center">
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`Move section ${sectionNumber} up`}
+            aria-label={`Move ${title} up`}
             onClick={() => onMove(-1)}
             disabled={disabled || position === 0}>
             <ChevronUpIcon />
@@ -65,7 +84,7 @@ export function SectionEditor({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`Move section ${sectionNumber} down`}
+            aria-label={`Move ${title} down`}
             onClick={() => onMove(1)}
             disabled={disabled || position === sectionCount - 1}>
             <ChevronDownIcon />
@@ -74,61 +93,73 @@ export function SectionEditor({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`Remove section ${sectionNumber}`}
+            aria-label={`Remove ${title}`}
             onClick={onRemove}
             disabled={disabled}>
             <Trash2 />
           </Button>
         </CardAction>
       </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <div className="grid gap-5 sm:grid-cols-3">
-            <OptionSelect
-              id={`${section.key}-theme`}
-              label="Theme"
-              value={section.theme}
-              options={PAGE_THEME_LABELS}
-              onChange={(theme) => onChange({ theme })}
-              disabled={disabled}
-            />
-            <OptionSelect
-              id={`${section.key}-layout`}
-              label="Layout"
-              value={section.layout}
-              options={PAGE_LAYOUT_LABELS}
-              onChange={(layout) => onChange({ layout })}
-              disabled={disabled}
-            />
-            <OptionSelect
-              id={`${section.key}-divider`}
-              label="Bottom divider"
-              value={section.bottomDivider}
-              options={PAGE_BOTTOM_DIVIDER_LABELS}
-              onChange={(bottomDivider) => onChange({ bottomDivider })}
-              disabled={disabled}
-            />
-          </div>
+      {!isCollapsed && (
+        <CardContent id={contentId}>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor={`${section.key}-name`}>Name</FieldLabel>
+              <FieldDescription>Only shown here, to help keep track of sections</FieldDescription>
+              <Input
+                id={`${section.key}-name`}
+                value={section.name}
+                onChange={(event) => onChange({ name: event.target.value })}
+                disabled={disabled}
+              />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-3">
+              <OptionSelect
+                id={`${section.key}-theme`}
+                label="Theme"
+                value={section.theme}
+                options={PAGE_THEME_LABELS}
+                onChange={(theme) => onChange({ theme })}
+                disabled={disabled}
+              />
+              <OptionSelect
+                id={`${section.key}-layout`}
+                label="Layout"
+                value={section.layout}
+                options={PAGE_LAYOUT_LABELS}
+                onChange={(layout) => onChange({ layout })}
+                disabled={disabled}
+              />
+              <OptionSelect
+                id={`${section.key}-divider`}
+                label="Bottom divider"
+                value={section.bottomDivider}
+                options={PAGE_BOTTOM_DIVIDER_LABELS}
+                onChange={(bottomDivider) => onChange({ bottomDivider })}
+                disabled={disabled}
+              />
+            </div>
 
-          {hasHiddenBlocks(section) && (
-            <FieldDescription>Content in columns hidden by this layout is discarded when you save.</FieldDescription>
-          )}
+            {hasHiddenBlocks(section) && (
+              <FieldDescription>Content in columns hidden by this layout is discarded when you save.</FieldDescription>
+            )}
 
-          {columns.map((block, columnIndex) => (
-            <BlockEditor
-              key={columnIndex}
-              id={`${section.key}-column-${columnIndex}`}
-              label={columns.length === 1 ? 'Content' : `Column ${columnIndex + 1} content`}
-              block={block}
-              error={blockErrors[getBlockErrorKey(section.key, columnIndex)]}
-              assets={assets}
-              forms={forms}
-              onChange={(changes) => onBlockChange(columnIndex, changes)}
-              disabled={disabled}
-            />
-          ))}
-        </FieldGroup>
-      </CardContent>
+            {columns.map((block, columnIndex) => (
+              <BlockEditor
+                key={columnIndex}
+                id={`${section.key}-column-${columnIndex}`}
+                label={columns.length === 1 ? 'Content' : `Column ${columnIndex + 1} content`}
+                block={block}
+                error={blockErrors[getBlockErrorKey(section.key, columnIndex)]}
+                assets={assets}
+                forms={forms}
+                onChange={(changes) => onBlockChange(columnIndex, changes)}
+                disabled={disabled}
+              />
+            ))}
+          </FieldGroup>
+        </CardContent>
+      )}
     </Card>
   )
 }

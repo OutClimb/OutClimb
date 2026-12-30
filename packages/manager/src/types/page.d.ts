@@ -38,6 +38,7 @@ export interface PageSection {
   layout: PageLayout
   bottomDivider: PageBottomDivider
   blocks: Array<PageBlock>
+  name: string
 }
 
 export interface Page extends PageSummary {
@@ -61,6 +62,7 @@ export interface PageSectionRequest {
   layout: PageLayout
   bottomDivider: PageBottomDivider
   blocks: Array<PageBlockRequest>
+  name: string
 }
 
 export interface PageRequest {

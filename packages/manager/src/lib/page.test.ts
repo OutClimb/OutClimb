@@ -92,6 +92,7 @@ describe('buildPageRequest', () => {
       ogImage: { assetId: 5, url: '/assets/a.png', altText: 'Climbers' },
       sections: [
         {
+          name: 'Sign up',
           theme: 'dark',
           layout: 'two_column_even',
           bottomDivider: 'wave',
@@ -110,6 +111,7 @@ describe('buildPageRequest', () => {
       ogImageAltText: 'Climbers',
       sections: [
         {
+          name: 'Sign up',
           theme: 'dark',
           layout: 'two_column_even',
           bottomDivider: 'wave',

@@ -77,6 +77,7 @@ export interface BlockDraft {
 
 export interface SectionDraft {
   key: string
+  name: string
   theme: PageTheme
   layout: PageLayout
   bottomDivider: PageBottomDivider
@@ -128,6 +129,7 @@ function createEmptyBlock(): BlockDraft {
 export function createEmptySection(): SectionDraft {
   return {
     key: createSectionKey(),
+    name: '',
     theme: 'light',
     layout: 'one_column',
     bottomDivider: 'flat',
@@ -169,7 +171,13 @@ function draftFromSection(section: PageSection): SectionDraft {
     draft.columns[block.columnIndex] = draftFromBlock(block)
   }
 
-  return { ...draft, theme: section.theme, layout: section.layout, bottomDivider: section.bottomDivider }
+  return {
+    ...draft,
+    name: section.name ?? '',
+    theme: section.theme,
+    layout: section.layout,
+    bottomDivider: section.bottomDivider,
+  }
 }
 
 export function draftFromPage(page: Page): PageDraft {
@@ -197,6 +205,10 @@ export function getVisibleColumns(section: SectionDraft): Array<BlockDraft> {
 
 export function hasHiddenBlocks(section: SectionDraft): boolean {
   return section.columns.slice(PAGE_LAYOUT_COLUMN_COUNTS[section.layout]).some((block) => block.type !== NO_BLOCK_TYPE)
+}
+
+export function getSectionTitle(section: SectionDraft, position: number): string {
+  return section.name.trim() || `Section ${position + 1}`
 }
 
 export function getBlockErrorKey(sectionKey: string, columnIndex: number): string {
@@ -322,7 +334,13 @@ function buildSectionRequest(section: SectionDraft): PageSectionRequest {
     })
   })
 
-  return { theme: section.theme, layout: section.layout, bottomDivider: section.bottomDivider, blocks }
+  return {
+    name: section.name.trim(),
+    theme: section.theme,
+    layout: section.layout,
+    bottomDivider: section.bottomDivider,
+    blocks,
+  }
 }
 
 export function buildPageRequest(draft: PageDraft): PageRequest {
