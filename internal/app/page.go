@@ -56,11 +56,12 @@ const (
 	pageBottomDividerFlat = "flat"
 	pageBottomDividerWave = "wave"
 
-	pageBlockTypeRichText       = "rich_text"
-	pageBlockTypeImage          = "image"
-	pageBlockTypeForm           = "form"
-	pageBlockTypeLatestPosts    = "latest_posts"
-	pageBlockTypeUpcomingEvents = "upcoming_events"
+	pageBlockTypeRichText         = "rich_text"
+	pageBlockTypeImage            = "image"
+	pageBlockTypeForm             = "form"
+	pageBlockTypeLatestPosts      = "latest_posts"
+	pageBlockTypeUpcomingEvents   = "upcoming_events"
+	pageBlockTypeNewsletterSignUp = "newsletter_sign_up"
 )
 
 var (
@@ -432,6 +433,8 @@ func (a *appLayer) findPageBlockProblem(block models.PageBlockInternal) (string,
 		return a.findFormBlockProblem(block)
 	case pageBlockTypeLatestPosts, pageBlockTypeUpcomingEvents:
 		return findItemCountBlockProblem(block.Options), nil
+	case pageBlockTypeNewsletterSignUp:
+		return "", nil
 	default:
 		return fmt.Sprintf("block type %q is not supported", block.Type), nil
 	}
