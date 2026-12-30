@@ -55,6 +55,7 @@ export const PAGE_BLOCK_TYPE_LABELS: Record<PageBlockType, string> = {
   form: 'Form',
   latest_posts: 'Latest blog posts',
   upcoming_events: 'Upcoming events',
+  newsletter_sign_up: 'Newsletter sign up',
 }
 
 const HEADER_LAYOUT_SUFFIX = '_with_header'

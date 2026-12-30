@@ -18,7 +18,7 @@ export type PageLayout =
 
 export type PageBottomDivider = 'flat' | 'wave'
 
-export type PageBlockType = 'rich_text' | 'image' | 'form' | 'latest_posts' | 'upcoming_events'
+export type PageBlockType = 'rich_text' | 'image' | 'form' | 'latest_posts' | 'upcoming_events' | 'newsletter_sign_up'
 
 export type PageBlockOptions = { body: string } | { altText: string } | { count: number } | Record<string, never>
 
