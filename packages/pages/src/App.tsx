@@ -1,12 +1,12 @@
 'use client'
 
 import { RouterProvider, createRouter } from '@tanstack/react-router'
-import { SiteNotFound } from '@outclimb/site/site-not-found'
 
+import { PageNotFound } from './components/page-not-found'
 import { routeTree } from './routeTree.gen'
 
 const router = createRouter({
-  defaultNotFoundComponent: SiteNotFound,
+  defaultNotFoundComponent: PageNotFound,
   routeTree,
 })
 

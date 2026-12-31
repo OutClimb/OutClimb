@@ -3,12 +3,13 @@
 import { createFileRoute, notFound, type ErrorComponentProps } from '@tanstack/react-router'
 import { GENERIC_ERROR_MESSAGE } from '@/api/client'
 import { fetchPage } from '@/api/page'
+import { PageSections } from '@/components/page-sections'
+import { StatusMessage } from '@/components/status-message'
 import { NotFoundError } from '@/errors/not-found'
 import { takeEmbeddedPage } from '@/lib/embedded-page'
 
 const PAGE_TITLE_SUFFIX = 'OutClimb - Queer Climbing'
 const HOMEPAGE_SLUG = ''
-const STATUS_MESSAGE_CLASS = 'rounded-xl border border-line bg-white p-6 text-ink-soft shadow-card'
 
 export const Route = createFileRoute('/$')({
   component: ContentPage,
@@ -35,21 +36,17 @@ async function loadPage(slug: string) {
 }
 
 function ContentPagePending() {
-  return <p className={STATUS_MESSAGE_CLASS}>Loading page…</p>
+  return <StatusMessage>Loading page…</StatusMessage>
 }
 
 function ContentPageError({ error }: ErrorComponentProps) {
   const errorMessage = error instanceof Error ? error.message : GENERIC_ERROR_MESSAGE
 
-  return (
-    <p role="alert" className={STATUS_MESSAGE_CLASS}>
-      {errorMessage}
-    </p>
-  )
+  return <StatusMessage role="alert">{errorMessage}</StatusMessage>
 }
 
 function ContentPage() {
   const page = Route.useLoaderData()
 
-  return <h1 className="text-3xl font-extrabold tracking-tight text-ink md:text-5xl">{page.name}</h1>
+  return <PageSections sections={page.sections} />
 }
