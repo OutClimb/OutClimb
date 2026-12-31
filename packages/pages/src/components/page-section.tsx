@@ -5,9 +5,9 @@ import { SectionLayout } from './section-layout'
 import { WaveDivider } from './wave-divider'
 
 const THEME_STYLES: Record<PageTheme, { background: string; text: string; fill: string }> = {
-  light: { background: 'bg-page', text: 'text-ink', fill: 'fill-page' },
-  primary: { background: 'bg-brand', text: 'text-white', fill: 'fill-brand' },
-  dark: { background: 'bg-neutral-800', text: 'text-white', fill: 'fill-neutral-800' },
+  light: { background: 'bg-page', text: 'section-on-light text-ink', fill: 'fill-page' },
+  primary: { background: 'bg-brand', text: 'section-on-color text-white', fill: 'fill-brand' },
+  dark: { background: 'bg-neutral-800', text: 'section-on-color text-white', fill: 'fill-neutral-800' },
 }
 
 type PageSectionProps = {

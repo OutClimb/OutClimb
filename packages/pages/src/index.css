@@ -155,3 +155,24 @@
 button {
   cursor: pointer;
 }
+
+/* Colours that section content inherits from the section's theme */
+.section-on-light {
+  --section-heading: var(--color-ink);
+  --section-text: var(--color-prose);
+  --section-link: var(--color-brand);
+  --section-surface: var(--color-chip);
+  --section-line: var(--color-line);
+  --section-button: var(--color-brand);
+  --section-button-text: #ffffff;
+}
+
+.section-on-color {
+  --section-heading: #ffffff;
+  --section-text: rgb(255 255 255 / 0.9);
+  --section-link: #ffffff;
+  --section-surface: rgb(255 255 255 / 0.1);
+  --section-line: rgb(255 255 255 / 0.25);
+  --section-button: #ffffff;
+  --section-button-text: var(--color-ink);
+}

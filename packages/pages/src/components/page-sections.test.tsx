@@ -15,7 +15,7 @@ const renderSections = (sections: Array<PageSection>) => renderToStaticMarkup(<P
 
 describe('PageSections', () => {
   it('colours a section by its theme', () => {
-    expect(renderSections([buildSection('primary', 'flat')])).toContain('bg-brand text-white')
+    expect(renderSections([buildSection('primary', 'flat')])).toContain('bg-brand section-on-color text-white')
   })
 
   it('omits the wave from a flat section', () => {
