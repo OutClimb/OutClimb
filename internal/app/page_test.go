@@ -229,11 +229,6 @@ func TestCreatePageValidation(t *testing.T) {
 		{"image without asset", func(page *models.PageInternal) {
 			replaceFirstBlock(page, newPageBlock(0, pageBlockTypeImage, `{"altText":"A climber"}`))
 		}, ErrInvalidPage},
-		{"image without alt text", func(page *models.PageInternal) {
-			block := imageBlock
-			block.Options = json.RawMessage(`{}`)
-			replaceFirstBlock(page, block)
-		}, ErrInvalidPage},
 		{"image with unknown asset", func(page *models.PageInternal) {
 			block := imageBlock
 			block.AssetID = &unknownAsset

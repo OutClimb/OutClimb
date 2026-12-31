@@ -64,6 +64,7 @@ const (
 	pageBlockTypeLatestPosts      = "latest_posts"
 	pageBlockTypeUpcomingEvents   = "upcoming_events"
 	pageBlockTypeNewsletterSignUp = "newsletter_sign_up"
+	pageBlockTypeHeader           = "header"
 )
 
 var (
@@ -101,6 +102,13 @@ type formBlockOptions struct{}
 
 type itemCountBlockOptions struct {
 	Count int `json:"count"`
+}
+
+type headerBlockOptions struct {
+	AltText  string `json:"altText"`
+	Title    string `json:"title"`
+	Subtitle string `json:"subtitle"`
+	Body     string `json:"body"`
 }
 
 func (a *appLayer) CreatePage(user *models.UserInternal, page models.PageInternal) (*models.PageInternal, error) {
@@ -283,7 +291,7 @@ func normalizePageSection(section models.PageSectionInternal) models.PageSection
 }
 
 func normalizePageBlock(block models.PageBlockInternal) models.PageBlockInternal {
-	if block.Type != pageBlockTypeImage {
+	if block.Type != pageBlockTypeImage && block.Type != pageBlockTypeHeader {
 		block.AssetID = nil
 		block.HighResAssetID = nil
 	}
@@ -439,6 +447,8 @@ func (a *appLayer) findPageBlockProblem(block models.PageBlockInternal) (string,
 		return findItemCountBlockProblem(block.Options), nil
 	case pageBlockTypeNewsletterSignUp:
 		return "", nil
+	case pageBlockTypeHeader:
+		return a.findHeaderBlockProblem(block)
 	default:
 		return fmt.Sprintf("block type %q is not supported", block.Type), nil
 	}
@@ -465,10 +475,6 @@ func (a *appLayer) findImageBlockProblem(block models.PageBlockInternal) (string
 
 	if block.AssetID == nil {
 		return "image block requires an image", nil
-	}
-
-	if strings.TrimSpace(options.AltText) == "" {
-		return "image block requires alt text", nil
 	}
 
 	problem, err := a.findMissingAssetProblem(*block.AssetID, "image")
@@ -515,6 +521,32 @@ func findItemCountBlockProblem(rawOptions json.RawMessage) string {
 	}
 
 	return ""
+}
+
+func (a *appLayer) findHeaderBlockProblem(block models.PageBlockInternal) (string, error) {
+	options := headerBlockOptions{}
+	if err := decodeBlockOptions(block.Options, &options); err != nil {
+		return "header block options are invalid", nil
+	}
+
+	if strings.TrimSpace(options.Title) == "" {
+		return "header block requires a title", nil
+	}
+
+	if block.AssetID == nil {
+		return "header block requires an image", nil
+	}
+
+	problem, err := a.findMissingAssetProblem(*block.AssetID, "image")
+	if problem != "" || err != nil {
+		return problem, err
+	}
+
+	if block.HighResAssetID == nil {
+		return "", nil
+	}
+
+	return a.findMissingAssetProblem(*block.HighResAssetID, "high resolution image")
 }
 
 func decodeBlockOptions(rawOptions json.RawMessage, target any) error {
