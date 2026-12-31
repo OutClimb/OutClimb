@@ -11,6 +11,8 @@ const NARROW_LEFT_COLUMNS = 'md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'
 const NARROW_RIGHT_COLUMNS = 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
 const THREE_COLUMNS = 'md:grid-cols-3'
 const FOUR_COLUMNS = 'md:grid-cols-2 lg:grid-cols-4'
+const STACKED_FIRST = 'max-md:order-first'
+const COLUMN_COUNT_WITH_IMAGE_ON_TOP = 2
 
 const LAYOUT_DEFINITIONS: Record<PageLayout, LayoutDefinition> = {
   one_column: { columnCount: 1, hasHeader: false, columnsClassName: '' },
@@ -45,6 +47,13 @@ export function arrangeSection({ layout, blocks }: PageSection): ArrangedSection
     columnBlocks: Array.from({ length: columnCount }, (_, position) => findBlock(firstColumnIndex + position)),
     columnsClassName,
   }
+}
+
+// Only reorders the stacked view, so side by side columns stay where they were placed.
+export function getStackOrderClassName(block: PageBlock | undefined, columnCount: number): string {
+  const isImageOnTop = columnCount === COLUMN_COUNT_WITH_IMAGE_ON_TOP && block?.type === 'image'
+
+  return isImageOnTop ? STACKED_FIRST : ''
 }
 
 export function findHeroBlock({ layout, blocks }: PageSection): PageBlock | undefined {

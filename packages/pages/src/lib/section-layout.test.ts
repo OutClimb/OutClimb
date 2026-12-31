@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { arrangeSection } from '@/lib/section-layout'
-import type { PageBlock, PageLayout, PageSection } from '@/types/page'
+import { arrangeSection, getStackOrderClassName } from '@/lib/section-layout'
+import type { PageBlock, PageBlockType, PageLayout, PageSection } from '@/types/page'
 
-const buildBlock = (columnIndex: number): PageBlock => ({
+const buildBlock = (columnIndex: number, type: PageBlockType = 'rich_text'): PageBlock => ({
   columnIndex,
-  type: 'rich_text',
+  type,
   image: null,
   form: null,
   options: {},
@@ -13,7 +13,7 @@ const buildBlock = (columnIndex: number): PageBlock => ({
 const arrange = (layout: PageLayout, columnIndexes: Array<number>) => {
   const section: PageSection = {
     layout,
-    blocks: columnIndexes.map(buildBlock),
+    blocks: columnIndexes.map((columnIndex) => buildBlock(columnIndex)),
     theme: 'light',
     bottomDivider: 'flat',
     name: '',
@@ -37,5 +37,20 @@ describe('arrangeSection', () => {
 
   it('does not move a column into an empty header', () => {
     expect(arrange('two_column_even_with_header', [2])).toEqual({ header: undefined, columns: [undefined, 2] })
+  })
+})
+
+describe('getStackOrderClassName', () => {
+  it('stacks an image first in a two column layout', () => {
+    expect(getStackOrderClassName(buildBlock(1, 'image'), 2)).toBe('max-md:order-first')
+  })
+
+  it('leaves other blocks in place', () => {
+    expect(getStackOrderClassName(buildBlock(1), 2)).toBe('')
+    expect(getStackOrderClassName(undefined, 2)).toBe('')
+  })
+
+  it('leaves images in place in other layouts', () => {
+    expect(getStackOrderClassName(buildBlock(1, 'image'), 3)).toBe('')
   })
 })
