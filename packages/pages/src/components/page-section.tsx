@@ -1,6 +1,7 @@
 import { cn } from 'cn'
 import type { PageSection as PageSectionData, PageTheme } from '@/types/page'
 import { PageContainer } from './page-container'
+import { SectionLayout } from './section-layout'
 import { WaveDivider } from './wave-divider'
 
 const THEME_STYLES: Record<PageTheme, { background: string; text: string; fill: string }> = {
@@ -21,7 +22,9 @@ export function PageSection({ section, followingTheme }: PageSectionProps) {
   return (
     <section className={cn(isLast && 'flex flex-1 flex-col')}>
       <div className={cn(themeStyle.background, themeStyle.text, isLast && 'flex-1')}>
-        <PageContainer className="py-12 md:py-16" />
+        <PageContainer className="py-12 md:py-16">
+          <SectionLayout section={section} />
+        </PageContainer>
       </div>
       {followingTheme === undefined ? (
         <FooterUnderlay backgroundClassName={themeStyle.background} />
