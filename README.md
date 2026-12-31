@@ -18,6 +18,7 @@ The frontends can be found in the `packages` folder:
 - `events` - This is the frontend for the events listing.
 - `form` - This is the frontend for the registration forms.
 - `manager` - This is the frontend for the management portal.
+- `pages` - This is the frontend for our main site.
 - `site` - Shared library of public site components (header, footer, links, theme) used by the public frontends.
 
 ## Running locally

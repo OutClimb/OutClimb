@@ -11,6 +11,7 @@ web/donate
 web/events
 web/form
 web/manager
+web/pages
 .editorconfig
 .gitignore
 .lintstagedrc.json

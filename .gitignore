@@ -4,6 +4,7 @@ web/donate/
 web/events/
 web/form/
 web/manager/
+web/pages/
 /llm_*
 
 # vite.gitignore

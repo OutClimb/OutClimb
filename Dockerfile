@@ -70,6 +70,7 @@ COPY packages/donate/package.json packages/donate/
 COPY packages/events/package.json packages/events/
 COPY packages/form/package.json packages/form/
 COPY packages/manager/package.json packages/manager/
+COPY packages/pages/package.json packages/pages/
 COPY packages/site/package.json packages/site/
 RUN HUSKY=0 pnpm install --frozen-lockfile
 
@@ -102,6 +103,11 @@ FROM outclimb-fe-builder AS outclimb-manager-builder
 COPY packages/manager packages/manager/
 RUN pnpm run build:manager
 
+FROM outclimb-fe-builder AS outclimb-pages-builder
+
+COPY packages/pages packages/pages/
+RUN pnpm run build:pages
+
 FROM alpine:latest AS outclimb
 
 ENV OUTCLIMB_ENV="prod"
@@ -127,6 +133,7 @@ COPY --from=outclimb-donate-builder /app/web/donate /app/web/donate
 COPY --from=outclimb-events-builder /app/web/events /app/web/events
 COPY --from=outclimb-form-builder /app/web/form /app/web/form
 COPY --from=outclimb-manager-builder /app/web/manager /app/web/manager
+COPY --from=outclimb-pages-builder /app/web/pages /app/web/pages
 
 USER app:app
 ENTRYPOINT ["/app/outclimb", "service"]
