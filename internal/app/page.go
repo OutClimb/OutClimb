@@ -65,6 +65,7 @@ const (
 	pageBlockTypeUpcomingEvents   = "upcoming_events"
 	pageBlockTypeNewsletterSignUp = "newsletter_sign_up"
 	pageBlockTypeHeader           = "header"
+	pageBlockTypeHero             = "hero"
 )
 
 var (
@@ -109,6 +110,10 @@ type headerBlockOptions struct {
 	Title    string `json:"title"`
 	Subtitle string `json:"subtitle"`
 	Body     string `json:"body"`
+}
+
+type heroBlockOptions struct {
+	Title string `json:"title"`
 }
 
 func (a *appLayer) CreatePage(user *models.UserInternal, page models.PageInternal) (*models.PageInternal, error) {
@@ -291,7 +296,7 @@ func normalizePageSection(section models.PageSectionInternal) models.PageSection
 }
 
 func normalizePageBlock(block models.PageBlockInternal) models.PageBlockInternal {
-	if block.Type != pageBlockTypeImage && block.Type != pageBlockTypeHeader {
+	if block.Type != pageBlockTypeImage && block.Type != pageBlockTypeHeader && block.Type != pageBlockTypeHero {
 		block.AssetID = nil
 		block.HighResAssetID = nil
 	}
@@ -423,6 +428,14 @@ func (a *appLayer) findPageSectionProblem(section models.PageSectionInternal) (s
 		}
 		usedColumns[block.ColumnIndex] = true
 
+		if block.Type == pageBlockTypeHero && section.Layout != pageLayoutOneColumn {
+			return "hero block can only be used in a one column section", nil
+		}
+
+		if block.Type == pageBlockTypeHeader && section.Layout != pageLayoutOneColumn {
+			return "header block can only be used in a one column section", nil
+		}
+
 		blockProblem, err := a.findPageBlockProblem(block)
 		if err != nil {
 			return "", err
@@ -449,6 +462,8 @@ func (a *appLayer) findPageBlockProblem(block models.PageBlockInternal) (string,
 		return "", nil
 	case pageBlockTypeHeader:
 		return a.findHeaderBlockProblem(block)
+	case pageBlockTypeHero:
+		return a.findHeroBlockProblem(block)
 	default:
 		return fmt.Sprintf("block type %q is not supported", block.Type), nil
 	}
@@ -477,16 +492,7 @@ func (a *appLayer) findImageBlockProblem(block models.PageBlockInternal) (string
 		return "image block requires an image", nil
 	}
 
-	problem, err := a.findMissingAssetProblem(*block.AssetID, "image")
-	if problem != "" || err != nil {
-		return problem, err
-	}
-
-	if block.HighResAssetID == nil {
-		return "", nil
-	}
-
-	return a.findMissingAssetProblem(*block.HighResAssetID, "high resolution image")
+	return a.findBlockImageProblem(block)
 }
 
 func (a *appLayer) findFormBlockProblem(block models.PageBlockInternal) (string, error) {
@@ -537,6 +543,28 @@ func (a *appLayer) findHeaderBlockProblem(block models.PageBlockInternal) (strin
 		return "header block requires an image", nil
 	}
 
+	return a.findBlockImageProblem(block)
+}
+
+func (a *appLayer) findHeroBlockProblem(block models.PageBlockInternal) (string, error) {
+	options := heroBlockOptions{}
+	if err := decodeBlockOptions(block.Options, &options); err != nil {
+		return "hero block options are invalid", nil
+	}
+
+	if strings.TrimSpace(options.Title) == "" {
+		return "hero block requires a title", nil
+	}
+
+	if block.AssetID == nil {
+		return "hero block requires an image", nil
+	}
+
+	return a.findBlockImageProblem(block)
+}
+
+// Expects the block to have an image; the high resolution image is optional.
+func (a *appLayer) findBlockImageProblem(block models.PageBlockInternal) (string, error) {
 	problem, err := a.findMissingAssetProblem(*block.AssetID, "image")
 	if problem != "" || err != nil {
 		return problem, err
