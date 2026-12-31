@@ -18,3 +18,16 @@ export function WaveDivider({ fillClassName, backgroundClassName }: WaveDividerP
     </div>
   )
 }
+
+// Sits over the bottom of an image, covering everything below the wave's curve.
+export function WaveOverlay({ fillClassName }: { fillClassName: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={cn('absolute inset-x-0 -bottom-px block h-12 w-full md:h-20', fillClassName)}
+      preserveAspectRatio="none"
+      viewBox="0 0 2000 190">
+      <path d="M0 104 C200 75 350 47 500 47 C750 47 1250 162 1500 162 C1650 162 1800 133 2000 104 V190 H0 Z" />
+    </svg>
+  )
+}

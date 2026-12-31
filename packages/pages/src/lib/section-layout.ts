@@ -46,3 +46,9 @@ export function arrangeSection({ layout, blocks }: PageSection): ArrangedSection
     columnsClassName,
   }
 }
+
+export function findHeroBlock({ layout, blocks }: PageSection): PageBlock | undefined {
+  if (layout !== 'one_column') return undefined
+
+  return blocks.find((block) => block.type === 'hero')
+}

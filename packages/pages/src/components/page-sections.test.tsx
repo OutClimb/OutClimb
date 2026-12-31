@@ -36,4 +36,18 @@ describe('PageSections', () => {
   it('carries the colour of the final section behind the footer wave', () => {
     expect(renderSections([buildSection('dark', 'wave')])).toContain('md:h-20 bg-neutral-800')
   })
+
+  it('puts a hero image behind the title, with the wave over the image', () => {
+    const image = { assetId: 1, url: '/wall.jpg', highResAssetId: null, highResUrl: '' }
+    const hero: PageSection = {
+      ...buildSection('dark', 'wave'),
+      blocks: [{ columnIndex: 0, type: 'hero', image, form: null, options: { title: 'Climb with us' } }],
+    }
+
+    const markup = renderSections([hero, buildSection('primary', 'flat')])
+
+    expect(markup).toContain('src="/wall.jpg"')
+    expect(markup).toContain('Climb with us<svg')
+    expect(markup).toContain('fill-brand')
+  })
 })

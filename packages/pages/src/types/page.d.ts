@@ -15,14 +15,21 @@ export type PageLayout =
 
 export type PageBottomDivider = 'flat' | 'wave'
 
-export type PageBlockType = 'rich_text' | 'image' | 'form' | 'latest_posts' | 'upcoming_events' | 'newsletter_sign_up'
+export type PageBlockType =
+  | 'rich_text'
+  | 'image'
+  | 'form'
+  | 'latest_posts'
+  | 'upcoming_events'
+  | 'newsletter_sign_up'
+  | 'hero'
 
 export interface PageBlock {
   columnIndex: number
   type: PageBlockType
   image: { assetId: number; url: string; highResAssetId: number | null; highResUrl: string } | null
   form: { id: number; slug: string } | null
-  options: { body?: string; altText?: string; count?: number }
+  options: { body?: string; altText?: string; count?: number; title?: string }
 }
 
 export interface PageSection {
