@@ -4,6 +4,7 @@ import { createFileRoute, notFound, type ErrorComponentProps } from '@tanstack/r
 import { GENERIC_ERROR_MESSAGE } from '@/api/client'
 import { fetchPage } from '@/api/page'
 import { NotFoundError } from '@/errors/not-found'
+import { takeEmbeddedPage } from '@/lib/embedded-page'
 
 const PAGE_TITLE_SUFFIX = 'OutClimb - Queer Climbing'
 const HOMEPAGE_SLUG = ''
@@ -20,6 +21,9 @@ export const Route = createFileRoute('/$')({
 })
 
 async function loadPage(slug: string) {
+  const embeddedPage = takeEmbeddedPage(slug)
+  if (embeddedPage) return embeddedPage
+
   try {
     return await fetchPage(slug)
   } catch (error) {
