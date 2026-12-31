@@ -28,11 +28,13 @@ export type PageBlockType =
   | 'upcoming_events'
   | 'newsletter_sign_up'
   | 'header'
+  | 'hero'
 
 export type PageBlockOptions =
   | { body: string }
   | { altText: string }
   | { count: number }
+  | { title: string }
   | { altText: string; body: string; subtitle: string; title: string }
   | Record<string, never>
 

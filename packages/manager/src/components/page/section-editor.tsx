@@ -5,6 +5,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
+  allowsHeroAndHeaderBlock,
   getBlockErrorKey,
   getSectionTitle,
   getVisibleColumns,
@@ -185,6 +186,7 @@ export function SectionEditor({
                     id={`${section.key}-column-${columnIndex}`}
                     label={columns.length === 1 ? 'Content' : `Column ${columnIndex + 1} content`}
                     block={block}
+                    allowsHeroAndHeader={allowsHeroAndHeaderBlock(section.layout)}
                     error={blockErrors[getBlockErrorKey(section.key, blockIndex)]}
                     assets={assets}
                     forms={forms}

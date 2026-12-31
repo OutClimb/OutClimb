@@ -52,13 +52,14 @@ export const PAGE_BOTTOM_DIVIDER_LABELS: Record<PageBottomDivider, string> = {
 }
 
 export const PAGE_BLOCK_TYPE_LABELS: Record<PageBlockType, string> = {
-  rich_text: 'Rich text',
-  image: 'Image',
   form: 'Form',
-  latest_posts: 'Latest blog posts',
-  upcoming_events: 'Upcoming events',
-  newsletter_sign_up: 'Newsletter sign up',
   header: 'Header',
+  hero: 'Hero',
+  image: 'Image',
+  latest_posts: 'Latest blog posts',
+  newsletter_sign_up: 'Newsletter sign up',
+  rich_text: 'Rich text',
+  upcoming_events: 'Upcoming events',
 }
 
 const HEADER_LAYOUT_SUFFIX = '_with_header'
@@ -230,6 +231,10 @@ export function hasHeaderBlock(layout: PageLayout): boolean {
   return layout.endsWith(HEADER_LAYOUT_SUFFIX)
 }
 
+export function allowsHeroAndHeaderBlock(layout: PageLayout): boolean {
+  return layout === 'one_column'
+}
+
 export function hasHiddenBlocks(section: SectionDraft): boolean {
   return section.columns.slice(PAGE_LAYOUT_COLUMN_COUNTS[section.layout]).some((block) => block.type !== NO_BLOCK_TYPE)
 }
@@ -280,7 +285,7 @@ function findPublishDateProblem(draft: PageDraft, isHomepage: boolean, now: Date
   return ''
 }
 
-function findBlockProblem(block: BlockDraft): string {
+function findBlockProblem(block: BlockDraft, layout: PageLayout): string {
   switch (block.type) {
     case 'rich_text':
       return block.body.trim() ? '' : 'Please add some text'
@@ -295,6 +300,11 @@ function findBlockProblem(block: BlockDraft): string {
       return isAllowed ? '' : `Enter a number from ${MIN_BLOCK_ITEM_COUNT} to ${MAX_BLOCK_ITEM_COUNT}`
     }
     case 'header':
+      if (!allowsHeroAndHeaderBlock(layout)) return 'A header can only be used in a one column section'
+      if (block.assetId === null) return 'Please select an image'
+      return block.title.trim() ? '' : 'Please provide a title'
+    case 'hero':
+      if (!allowsHeroAndHeaderBlock(layout)) return 'A hero can only be used in a one column section'
       if (block.assetId === null) return 'Please select an image'
       return block.title.trim() ? '' : 'Please provide a title'
     default:
@@ -306,7 +316,7 @@ function findBlockProblems(sections: Array<SectionDraft>): Record<string, string
   const problems: Record<string, string> = {}
   for (const section of sections) {
     getVisibleColumns(section).forEach((block, columnIndex) => {
-      const problem = findBlockProblem(block)
+      const problem = findBlockProblem(block, section.layout)
       if (problem) problems[getBlockErrorKey(section.key, columnIndex)] = problem
     })
   }
@@ -352,6 +362,8 @@ function buildBlockOptions(type: PageBlockType, block: BlockDraft): PageBlockOpt
         subtitle: block.subtitle.trim(),
         title: block.title.trim(),
       }
+    case 'hero':
+      return { title: block.title.trim() }
   }
 }
 
@@ -360,7 +372,7 @@ function buildSectionRequest(section: SectionDraft): PageSectionRequest {
   getVisibleColumns(section).forEach((block, columnIndex) => {
     if (block.type === NO_BLOCK_TYPE) return
 
-    const hasImage = block.type === 'image' || block.type === 'header'
+    const hasImage = block.type === 'image' || block.type === 'header' || block.type === 'hero'
     blocks.push({
       columnIndex,
       type: block.type,

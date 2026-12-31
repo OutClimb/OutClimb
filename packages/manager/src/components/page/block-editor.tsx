@@ -26,13 +26,14 @@ interface BlockEditorProps {
   label: string
   block: BlockDraft
   error?: string
+  allowsHeroAndHeader?: boolean
   assets: Array<Asset>
   forms: Array<Form>
   onChange: (changes: Partial<BlockDraft>) => void
   disabled?: boolean
 }
 
-function ImageBlockFields({ id, block, assets, onChange, disabled }: BlockEditorProps) {
+function ImagePickerFields({ id, block, assets, onChange, disabled }: BlockEditorProps) {
   return (
     <>
       <Field>
@@ -64,6 +65,16 @@ function ImageBlockFields({ id, block, assets, onChange, disabled }: BlockEditor
           disabled={disabled || block.assetId === null}
         />
       </Field>
+    </>
+  )
+}
+
+function ImageBlockFields(props: BlockEditorProps) {
+  const { id, block, onChange, disabled } = props
+
+  return (
+    <>
+      <ImagePickerFields {...props} />
       <Field>
         <FieldLabel htmlFor={`${id}-alt-text`}>Alt text</FieldLabel>
         <FieldDescription>Describes the image for screen readers</FieldDescription>
@@ -116,7 +127,9 @@ function ItemCountBlockFields({ id, block, onChange, disabled }: BlockEditorProp
   )
 }
 
-function HeaderBlockFields({ id, block, assets, onChange, disabled }: BlockEditorProps) {
+function HeaderBlockFields(props: BlockEditorProps) {
+  const { id, block, onChange, disabled } = props
+
   return (
     <>
       <Field>
@@ -148,45 +161,27 @@ function HeaderBlockFields({ id, block, assets, onChange, disabled }: BlockEdito
           disabled={disabled}
         />
       </Field>
+      <ImageBlockFields {...props} />
+    </>
+  )
+}
+
+function HeroBlockFields(props: BlockEditorProps) {
+  const { id, block, onChange, disabled } = props
+
+  return (
+    <>
       <Field>
-        <FieldLabel htmlFor={`${id}-image`}>Image</FieldLabel>
-        <AssetPicker
-          id={`${id}-image`}
-          assets={assets}
-          extensions={IMAGE_FILE_EXTENSIONS}
-          selectedAssetId={block.assetId}
-          onSelect={(assetId) => onChange({ assetId })}
-          title="Select an image"
-          placeholder="Select an image"
-          clearLabel="No image"
-          disabled={disabled}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-high-res-image`}>High resolution image</FieldLabel>
-        <FieldDescription>Optional larger version of the image above</FieldDescription>
-        <AssetPicker
-          id={`${id}-high-res-image`}
-          assets={assets}
-          extensions={IMAGE_FILE_EXTENSIONS}
-          selectedAssetId={block.highResAssetId}
-          onSelect={(highResAssetId) => onChange({ highResAssetId })}
-          title="Select a high resolution image"
-          placeholder="Select an image"
-          clearLabel="No high resolution image"
-          disabled={disabled || block.assetId === null}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-alt-text`}>Alt text</FieldLabel>
-        <FieldDescription>Describes the image for screen readers</FieldDescription>
+        <FieldLabel htmlFor={`${id}-title`}>Title</FieldLabel>
         <Input
-          id={`${id}-alt-text`}
-          value={block.altText}
-          onChange={(event) => onChange({ altText: event.target.value })}
+          id={`${id}-title`}
+          type="text"
+          value={block.title}
+          onChange={(event) => onChange({ title: event.target.value })}
           disabled={disabled}
         />
       </Field>
+      <ImagePickerFields {...props} />
     </>
   )
 }
@@ -216,13 +211,22 @@ function BlockFields(props: BlockEditorProps) {
       return <ItemCountBlockFields {...props} />
     case 'header':
       return <HeaderBlockFields {...props} />
+    case 'hero':
+      return <HeroBlockFields {...props} />
     default:
       return null
   }
 }
 
+function listBlockTypeOptions(block: BlockDraft, allowsHeroAndHeader: boolean): typeof BLOCK_TYPE_OPTIONS {
+  if (allowsHeroAndHeader || block.type === 'hero' || block.type === 'header') return BLOCK_TYPE_OPTIONS
+
+  const { hero: _hero, header: _header, ...options } = BLOCK_TYPE_OPTIONS
+  return options as typeof BLOCK_TYPE_OPTIONS
+}
+
 export function BlockEditor(props: BlockEditorProps) {
-  const { id, label, block, error, onChange, disabled } = props
+  const { id, label, block, error, allowsHeroAndHeader = false, onChange, disabled } = props
 
   return (
     <div className="rounded-lg border p-4">
@@ -231,7 +235,7 @@ export function BlockEditor(props: BlockEditorProps) {
           id={`${id}-type`}
           label={label}
           value={block.type}
-          options={BLOCK_TYPE_OPTIONS}
+          options={listBlockTypeOptions(block, allowsHeroAndHeader)}
           onChange={(type) => onChange({ type })}
           disabled={disabled}
         />
