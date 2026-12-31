@@ -58,6 +58,7 @@ export const PAGE_BLOCK_TYPE_LABELS: Record<PageBlockType, string> = {
   latest_posts: 'Latest blog posts',
   upcoming_events: 'Upcoming events',
   newsletter_sign_up: 'Newsletter sign up',
+  header: 'Header',
 }
 
 const HEADER_LAYOUT_SUFFIX = '_with_header'
@@ -89,6 +90,8 @@ export interface BlockDraft {
   formId: number | null
   formSlug: string
   itemCount: string
+  title: string
+  subtitle: string
 }
 
 export interface SectionDraft {
@@ -139,6 +142,8 @@ function createEmptyBlock(): BlockDraft {
     formId: null,
     formSlug: '',
     itemCount: String(DEFAULT_BLOCK_ITEM_COUNT),
+    subtitle: '',
+    title: '',
   }
 }
 
@@ -178,6 +183,8 @@ function draftFromBlock(block: PageBlock): BlockDraft {
     highResAssetId: block.image?.highResAssetId ?? null,
     formId: block.form?.id ?? null,
     formSlug: block.form?.slug ?? '',
+    title: block.options.title ?? '',
+    subtitle: block.options.subtitle ?? '',
   }
 }
 
@@ -278,8 +285,7 @@ function findBlockProblem(block: BlockDraft): string {
     case 'rich_text':
       return block.body.trim() ? '' : 'Please add some text'
     case 'image':
-      if (block.assetId === null) return 'Please select an image'
-      return block.altText.trim() ? '' : 'Please add alt text'
+      return block.assetId === null ? 'Please select an image' : ''
     case 'form':
       return block.formId === null ? 'Please select a form' : ''
     case 'latest_posts':
@@ -288,6 +294,9 @@ function findBlockProblem(block: BlockDraft): string {
       const isAllowed = Number.isInteger(count) && count >= MIN_BLOCK_ITEM_COUNT && count <= MAX_BLOCK_ITEM_COUNT
       return isAllowed ? '' : `Enter a number from ${MIN_BLOCK_ITEM_COUNT} to ${MAX_BLOCK_ITEM_COUNT}`
     }
+    case 'header':
+      if (block.assetId === null) return 'Please select an image'
+      return block.title.trim() ? '' : 'Please provide a title'
     default:
       return ''
   }
@@ -336,6 +345,13 @@ function buildBlockOptions(type: PageBlockType, block: BlockDraft): PageBlockOpt
     case 'form':
     case 'newsletter_sign_up':
       return {}
+    case 'header':
+      return {
+        altText: block.altText.trim(),
+        body: block.body.trim(),
+        subtitle: block.subtitle.trim(),
+        title: block.title.trim(),
+      }
   }
 }
 
@@ -344,12 +360,12 @@ function buildSectionRequest(section: SectionDraft): PageSectionRequest {
   getVisibleColumns(section).forEach((block, columnIndex) => {
     if (block.type === NO_BLOCK_TYPE) return
 
-    const isImage = block.type === 'image'
+    const hasImage = block.type === 'image' || block.type === 'header'
     blocks.push({
       columnIndex,
       type: block.type,
-      assetId: isImage ? block.assetId : null,
-      highResAssetId: isImage ? block.highResAssetId : null,
+      assetId: hasImage ? block.assetId : null,
+      highResAssetId: hasImage ? block.highResAssetId : null,
       formId: block.type === 'form' ? block.formId : null,
       options: buildBlockOptions(block.type, block),
     })

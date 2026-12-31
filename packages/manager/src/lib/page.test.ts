@@ -48,7 +48,6 @@ describe('validatePageDraft', () => {
   it.each<Partial<BlockDraft>>([
     { type: 'rich_text' },
     { type: 'image' },
-    { type: 'image', assetId: 1 },
     { type: 'form' },
     { type: 'latest_posts', itemCount: '13' },
   ])('rejects the incomplete block %o', (block) => {

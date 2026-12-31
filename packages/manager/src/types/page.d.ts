@@ -20,9 +20,21 @@ export type PageLayout =
 
 export type PageBottomDivider = 'flat' | 'wave'
 
-export type PageBlockType = 'rich_text' | 'image' | 'form' | 'latest_posts' | 'upcoming_events' | 'newsletter_sign_up'
+export type PageBlockType =
+  | 'rich_text'
+  | 'image'
+  | 'form'
+  | 'latest_posts'
+  | 'upcoming_events'
+  | 'newsletter_sign_up'
+  | 'header'
 
-export type PageBlockOptions = { body: string } | { altText: string } | { count: number } | Record<string, never>
+export type PageBlockOptions =
+  | { body: string }
+  | { altText: string }
+  | { count: number }
+  | { altText: string; body: string; subtitle: string; title: string }
+  | Record<string, never>
 
 export interface PageSummary {
   id: number
@@ -36,7 +48,7 @@ export interface PageBlock {
   type: PageBlockType
   image: { assetId: number; url: string; highResAssetId: number | null; highResUrl: string } | null
   form: { id: number; slug: string } | null
-  options: { body?: string; altText?: string; count?: number }
+  options: { body?: string; altText?: string; count?: number; subtitle?: string; title?: string }
 }
 
 export interface PageSection {
