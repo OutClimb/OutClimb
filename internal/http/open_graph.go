@@ -30,6 +30,7 @@ import (
 
 	"github.com/OutClimb/OutClimb/internal/app"
 	"github.com/OutClimb/OutClimb/internal/app/models"
+	"github.com/OutClimb/OutClimb/internal/http/responses"
 	"github.com/gin-gonic/gin"
 )
 
@@ -38,6 +39,7 @@ const (
 	pageTitleSuffix = "OutClimb - Queer Climbing"
 
 	openGraphHeadTemplatePath = "./web/templates/open_graph_head.html"
+	pageDataScriptOpenTag     = `<script id="page-data" type="application/json">`
 )
 
 var existingTitlePattern = regexp.MustCompile(`[ \t]*<title>.*?</title>`)
@@ -51,6 +53,11 @@ type openGraphMetadata struct {
 	ImageURL     string
 	ImageType    string
 	ImageAltText string
+}
+
+type frontendContent struct {
+	metadata openGraphMetadata
+	pageData *responses.PageResponsePublic
 }
 
 func (h *httpLayer) loadOpenGraphHeadTemplate() {
@@ -70,18 +77,18 @@ func (h *httpLayer) loadOpenGraphHeadTemplate() {
 }
 
 func (h *httpLayer) serveEventsFrontend(c *gin.Context) {
-	h.serveFrontendWithOpenGraph(c, eventsFrontendDirectory, isSingleSegmentSlug, app.ErrEventNotFound, h.fetchEventOpenGraphMetadata)
+	h.serveFrontendWithOpenGraph(c, eventsFrontendDirectory, isSingleSegmentSlug, app.ErrEventNotFound, h.fetchEventContent)
 }
 
 func (h *httpLayer) serveBlogFrontend(c *gin.Context) {
-	h.serveFrontendWithOpenGraph(c, blogFrontendDirectory, isSingleSegmentSlug, app.ErrPostNotFound, h.fetchPostOpenGraphMetadata)
+	h.serveFrontendWithOpenGraph(c, blogFrontendDirectory, isSingleSegmentSlug, app.ErrPostNotFound, h.fetchPostContent)
 }
 
 func (h *httpLayer) servePagesFrontend(c *gin.Context) {
-	h.serveFrontendWithOpenGraph(c, pagesFrontendDirectory, isPossiblePageSlug, app.ErrPageNotFound, h.fetchPageOpenGraphMetadata)
+	h.serveFrontendWithOpenGraph(c, pagesFrontendDirectory, isPossiblePageSlug, app.ErrPageNotFound, h.fetchPageContent)
 }
 
-func (h *httpLayer) serveFrontendWithOpenGraph(c *gin.Context, directory string, isContentSlug func(slug string) bool, notFoundError error, fetchMetadata func(slug string) (openGraphMetadata, error)) {
+func (h *httpLayer) serveFrontendWithOpenGraph(c *gin.Context, directory string, isContentSlug func(slug string) bool, notFoundError error, fetchContent func(slug string) (frontendContent, error)) {
 	cleanedPath := path.Clean("/" + c.Request.URL.Path)
 	slug := strings.TrimPrefix(cleanedPath, "/")
 
@@ -90,7 +97,7 @@ func (h *httpLayer) serveFrontendWithOpenGraph(c *gin.Context, directory string,
 		return
 	}
 
-	metadata, err := fetchMetadata(slug)
+	content, err := fetchContent(slug)
 	if errors.Is(err, notFoundError) {
 		h.serveIndexWithStatus(c, directory, http.StatusNotFound, nil)
 		return
@@ -108,34 +115,37 @@ func (h *httpLayer) serveFrontendWithOpenGraph(c *gin.Context, directory string,
 		return
 	}
 
-	h.serveIndexWithStatus(c, directory, http.StatusOK, &metadata)
+	h.serveIndexWithStatus(c, directory, http.StatusOK, &content)
 }
 
-func (h *httpLayer) fetchEventOpenGraphMetadata(slug string) (openGraphMetadata, error) {
+func (h *httpLayer) fetchEventContent(slug string) (frontendContent, error) {
 	event, err := h.app.GetEvent(0, slug)
 	if err != nil {
-		return openGraphMetadata{}, err
+		return frontendContent{}, err
 	}
 
-	return newOpenGraphMetadata(event.Title, event.Excerpt, h.config.EventsDomain, event.Slug, event.FeaturedImageURL, event.FeaturedImageType, event.FeaturedImageAltText), nil
+	return frontendContent{metadata: newOpenGraphMetadata(event.Title, event.Excerpt, h.config.EventsDomain, event.Slug, event.FeaturedImageURL, event.FeaturedImageType, event.FeaturedImageAltText)}, nil
 }
 
-func (h *httpLayer) fetchPostOpenGraphMetadata(slug string) (openGraphMetadata, error) {
+func (h *httpLayer) fetchPostContent(slug string) (frontendContent, error) {
 	post, err := h.app.GetPublishedPost(0, slug)
 	if err != nil {
-		return openGraphMetadata{}, err
+		return frontendContent{}, err
 	}
 
-	return newOpenGraphMetadata(post.Title, post.Excerpt, h.config.BlogDomain, post.Slug, post.FeaturedImageURL, post.FeaturedImageType, post.FeaturedImageAltText), nil
+	return frontendContent{metadata: newOpenGraphMetadata(post.Title, post.Excerpt, h.config.BlogDomain, post.Slug, post.FeaturedImageURL, post.FeaturedImageType, post.FeaturedImageAltText)}, nil
 }
 
-func (h *httpLayer) fetchPageOpenGraphMetadata(slug string) (openGraphMetadata, error) {
+func (h *httpLayer) fetchPageContent(slug string) (frontendContent, error) {
 	page, err := h.app.GetPublishedPage(slug)
 	if err != nil {
-		return openGraphMetadata{}, err
+		return frontendContent{}, err
 	}
 
-	return newPageOpenGraphMetadata(page, h.config.MainDomain), nil
+	pageData := &responses.PageResponsePublic{}
+	pageData.Publicize(page)
+
+	return frontendContent{metadata: newPageOpenGraphMetadata(page, h.config.MainDomain), pageData: pageData}, nil
 }
 
 func newPageOpenGraphMetadata(page *models.PageInternal, domain string) openGraphMetadata {
@@ -169,7 +179,7 @@ func newOpenGraphMetadata(title, description, domain, slug, imageURL, imageType,
 	}
 }
 
-func (h *httpLayer) serveIndexWithStatus(c *gin.Context, directory string, status int, metadata *openGraphMetadata) {
+func (h *httpLayer) serveIndexWithStatus(c *gin.Context, directory string, status int, content *frontendContent) {
 	indexData, err := os.ReadFile(directory + indexPath)
 	if err != nil {
 		slog.Error(
@@ -183,8 +193,8 @@ func (h *httpLayer) serveIndexWithStatus(c *gin.Context, directory string, statu
 		return
 	}
 
-	if metadata != nil {
-		indexData, err = injectOpenGraphMetadata(indexData, h.openGraphHeadTemplate, *metadata)
+	if content != nil {
+		indexData, err = injectOpenGraphMetadata(indexData, h.openGraphHeadTemplate, content.metadata)
 		if err != nil {
 			slog.Error(
 				"Unable to render open graph metadata",
@@ -197,7 +207,26 @@ func (h *httpLayer) serveIndexWithStatus(c *gin.Context, directory string, statu
 		}
 	}
 
+	if content != nil && content.pageData != nil {
+		indexData = addPageData(indexData, content.pageData)
+	}
+
 	h.servePage(c, status, h.addNavigation(indexData))
+}
+
+func addPageData(indexHTML []byte, pageData *responses.PageResponsePublic) []byte {
+	injectedHTML, err := injectJSONScript(indexHTML, pageDataScriptOpenTag, pageData)
+	if err != nil {
+		slog.Error(
+			"Unable to render page data, the frontend will request it instead",
+			"layer", "http",
+			"entity", "http",
+			"error", err,
+		)
+		return indexHTML
+	}
+
+	return injectedHTML
 }
 
 func injectOpenGraphMetadata(indexHTML []byte, headTemplate *template.Template, metadata openGraphMetadata) ([]byte, error) {

@@ -18,11 +18,13 @@
 package http
 
 import (
+	"encoding/json"
 	"html/template"
 	"strings"
 	"testing"
 
 	"github.com/OutClimb/OutClimb/internal/app/models"
+	"github.com/OutClimb/OutClimb/internal/http/responses"
 )
 
 const testTemplatePath = "../../web/templates/open_graph_head.html"
@@ -203,5 +205,29 @@ func TestIsPossiblePageSlug(t *testing.T) {
 		if isPossiblePageSlug(slug) != expected {
 			t.Errorf("isPossiblePageSlug(%q) expected %v", slug, expected)
 		}
+	}
+}
+
+func TestAddPageDataEscapesPageContent(t *testing.T) {
+	pageData := &responses.PageResponsePublic{
+		Name: "</script><script>alert(1)</script>",
+		Sections: []responses.PageSectionResponsePublic{{
+			Blocks: []responses.PageBlockResponsePublic{{
+				Options: json.RawMessage(`{"body":"</script><script>alert(2)</script></head>"}`),
+			}},
+		}},
+	}
+
+	html := string(addPageData([]byte(testIndexHTML), pageData))
+
+	scriptStart := strings.Index(html, pageDataScriptOpenTag)
+	if scriptStart == -1 || scriptStart > strings.Index(html, headCloseTag) {
+		t.Fatal("expected page data script inside the head")
+	}
+	if strings.Contains(html, "<script>alert(") {
+		t.Error("expected page content to be escaped")
+	}
+	if strings.Count(html, "</script>") != 1 {
+		t.Error("expected only the page data script to be closed")
 	}
 }

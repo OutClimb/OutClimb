@@ -18,8 +18,6 @@
 package http
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -31,9 +29,7 @@ import (
 )
 
 const (
-	navigationScriptOpenTag  = `<script id="site-navigation" type="application/json">`
-	navigationScriptCloseTag = "</script>\n"
-	headCloseTag             = "</head>"
+	navigationScriptOpenTag = `<script id="site-navigation" type="application/json">`
 )
 
 func (h *httpLayer) getNavigation(c *gin.Context) {
@@ -109,13 +105,5 @@ func (h *httpLayer) addNavigation(indexHTML []byte) []byte {
 }
 
 func injectNavigation(indexHTML []byte, navigation responses.NavigationPublic) ([]byte, error) {
-	// json.Marshal escapes <, > and &, so a label cannot close the script element.
-	navigationJSON, err := json.Marshal(navigation)
-	if err != nil {
-		return nil, err
-	}
-
-	script := navigationScriptOpenTag + string(navigationJSON) + navigationScriptCloseTag
-
-	return bytes.Replace(indexHTML, []byte(headCloseTag), []byte(script+headCloseTag), 1), nil
+	return injectJSONScript(indexHTML, navigationScriptOpenTag, navigation)
 }
