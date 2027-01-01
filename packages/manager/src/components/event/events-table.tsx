@@ -108,7 +108,8 @@ export function EventsTable({
   )
 
   const [timeframe, setTimeframe] = useState<EventTimeframe>('upcoming')
-  const filteredEvents = useMemo(() => filterEventsByTimeframe(data, timeframe, new Date()), [data, timeframe])
+  const [openedAt] = useState(() => new Date())
+  const filteredEvents = useMemo(() => filterEventsByTimeframe(data, timeframe, openedAt), [data, timeframe, openedAt])
 
   return (
     <DataTable

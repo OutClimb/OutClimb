@@ -48,14 +48,14 @@ function QTBIPOC() {
   const [isHydrated, setIsHydrated] = useState<boolean>(false)
   const [isGenerating, setIsGenerating] = useState<boolean>(false)
   const [isLoading, setIsLoading] = useState<boolean>(false)
-  const [formData, setFormData] = useState<QtbipocSocialImageFormData>({
+  const [formData, setFormData] = useState<QtbipocSocialImageFormData>(() => ({
     day: new Date(),
     startTime: '7pm',
     endTime: '9pm',
     whenDescription: '(4th Thursday of every month)',
     location: undefined,
     cost: 'Free\nMention “QTBIPOC Meetup”\nwhen you check in',
-  })
+  }))
 
   useEffect(() => {
     const fetchLocationsFromApi = async () => {

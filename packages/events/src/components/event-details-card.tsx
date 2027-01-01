@@ -1,6 +1,6 @@
 import { cn } from 'cn'
 import { ArrowUpRight, Calendar, MapPin, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { EventLink, PublicEvent } from '@/types/event'
 import { buildDirectionsUrl, parseCoordinates } from '@/lib/event-list'
 import {
@@ -55,6 +55,7 @@ function EventActionLinks({ links }: { links: EventLink[] }) {
 
 function AddToCalendarLinks({ event }: { event: PublicEvent }) {
   const eventPageUrl = `${window.location.origin}/${event.slug}`
+  const [calendarStampedAt] = useState(() => new Date())
 
   return (
     <div
@@ -71,7 +72,7 @@ function AddToCalendarLinks({ event }: { event: PublicEvent }) {
         Google
       </a>
       <a
-        href={buildIcsDataUrl(event, eventPageUrl, new Date())}
+        href={buildIcsDataUrl(event, eventPageUrl, calendarStampedAt)}
         download={`${event.slug}.ics`}
         className={TEXT_LINK_CLASS}>
         Apple / Outlook (.ics)

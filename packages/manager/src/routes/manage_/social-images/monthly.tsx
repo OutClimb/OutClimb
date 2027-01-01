@@ -36,6 +36,17 @@ export const Route = createFileRoute('/manage_/social-images/monthly')({
     Promise.all([authGuard(context, location), permissionGuard(context, 'social', READ_PERMISSION)]),
 })
 
+function buildNextMonthFormData(): SocialImageFieldData {
+  const today = new Date()
+  const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1)
+
+  return {
+    month: nextMonth.getMonth(),
+    year: nextMonth.getFullYear(),
+    events: [],
+  }
+}
+
 function Monthly() {
   const navigate = useNavigate()
   const { token } = useSelfStore()
@@ -44,11 +55,7 @@ function Monthly() {
   const [isHydrated, setIsHydrated] = useState<boolean>(false)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isGenerating, setIsGenerating] = useState<boolean>(false)
-  const [formData, setFormData] = useState<SocialImageFieldData>({
-    month: new Date().getMonth() == 11 ? 0 : new Date().getMonth() + 1,
-    year: new Date().getMonth() == 11 ? new Date().getFullYear() + 1 : new Date().getFullYear(),
-    events: [],
-  })
+  const [formData, setFormData] = useState<SocialImageFieldData>(buildNextMonthFormData)
 
   useEffect(() => {
     const fetchLocationsFromApi = async () => {
