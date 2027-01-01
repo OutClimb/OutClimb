@@ -10,3 +10,6 @@ minimumReleaseAgeExclude:
   - '@tanstack/router-utils@1.163.0'
   - '@tanstack/react-router-devtools@1.167.3'
   - '@tanstack/router-devtools-core@1.168.3'
+overrides:
+  # @mdxeditor/editor pins a vulnerable js-yaml (GHSA-2xrw-5p2q-h55j)
+  'js-yaml@4.3.2': '4.3.3'
