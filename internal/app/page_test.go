@@ -114,7 +114,7 @@ func newValidPageInput() models.PageInternal {
 			BottomDivider: pageBottomDividerWave,
 			Blocks: []models.PageBlockInternal{
 				newPageBlock(0, pageBlockTypeRichText, `{"body":"Welcome"}`),
-				newPageBlock(1, pageBlockTypeUpcomingEvents, `{"count":3}`),
+				newPageBlock(1, pageBlockTypeUpcomingEvents, `{"count":3,"title":"Upcoming Events"}`),
 			},
 		}},
 	}
@@ -234,7 +234,7 @@ func TestCreatePageValidation(t *testing.T) {
 			replaceFirstBlock(page, block)
 		}, ErrInvalidPage},
 		{"latest posts", func(page *models.PageInternal) {
-			replaceFirstBlock(page, newPageBlock(0, pageBlockTypeLatestPosts, `{"count":12}`))
+			replaceFirstBlock(page, newPageBlock(0, pageBlockTypeLatestPosts, `{"count":12,"title":"Latest News"}`))
 		}, nil},
 		{"latest posts count too low", func(page *models.PageInternal) {
 			replaceFirstBlock(page, newPageBlock(0, pageBlockTypeLatestPosts, `{"count":0}`))

@@ -85,14 +85,16 @@ type imageBlockOptions struct {
 type formBlockOptions struct{}
 
 type itemCountBlockOptions struct {
-	Count int `json:"count"`
+	Count    int    `json:"count"`
+	Subtitle string `json:"subtitle"`
+	Title    string `json:"title"`
 }
 
 type headerBlockOptions struct {
 	AltText  string `json:"altText"`
-	Title    string `json:"title"`
-	Subtitle string `json:"subtitle"`
 	Body     string `json:"body"`
+	Subtitle string `json:"subtitle"`
+	Title    string `json:"title"`
 }
 
 type heroBlockOptions struct {
@@ -503,6 +505,10 @@ func findItemCountBlockProblem(rawOptions json.RawMessage) string {
 	options := itemCountBlockOptions{}
 	if err := decodeBlockOptions(rawOptions, &options); err != nil {
 		return "block options are invalid"
+	}
+
+	if strings.TrimSpace(options.Title) == "" {
+		return "header block requires a title"
 	}
 
 	if options.Count < minBlockItemCount || options.Count > maxBlockItemCount {
