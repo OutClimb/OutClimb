@@ -25,6 +25,8 @@ import { cn } from 'cn'
 import { InsertButtonLink } from '@/components/button-link'
 import { buttonLinkDirectiveDescriptor } from '@/components/button-link-directive'
 import { InsertAssetImage } from '@/components/insert-asset-image'
+import { textAlignmentPlugin } from '@/components/text-alignment-plugin'
+import { TextAlignmentToggle } from '@/components/text-alignment-toggle'
 import { removeMarkdownEscapes } from '@/lib/markdown'
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 
@@ -54,6 +56,7 @@ const VARIANT_MAP = {
       '[&_strong]:font-semibold [&_a]:font-medium [&_a]:underline-offset-2',
       '[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-[10px] [&_hr]:mt-8 [&_hr]:border-border',
       '[&_:is(th,td)_p]:mt-0',
+      '[&_[style*="text-align:_center"]]:list-inside [&_[style*="text-align:_right"]]:list-inside',
     ),
     plugins: [
       headingsPlugin({
@@ -70,6 +73,7 @@ const VARIANT_MAP = {
         directiveDescriptors: [buttonLinkDirectiveDescriptor],
         escapeUnknownTextDirectives: true,
       }),
+      textAlignmentPlugin(),
       markdownShortcutPlugin(),
       toolbarPlugin({
         toolbarContents: () => (
@@ -81,6 +85,8 @@ const VARIANT_MAP = {
             <ListsToggle />
             <Separator />
             <BlockTypeSelect />
+            <Separator />
+            <TextAlignmentToggle />
             <Separator />
             <CreateLink />
             <InsertButtonLink />

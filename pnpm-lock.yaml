@@ -527,6 +527,9 @@ importers:
       jwt-decode:
         specifier: ^4.0.0
         version: 4.0.0
+      lexical:
+        specifier: ^0.48.0
+        version: 0.48.0(typescript@7.1.2)
       lucide-react:
         specifier: ^1.70.0
         version: 1.70.0(@types/react@19.3.0)(react@19.3.1)
@@ -557,6 +560,10 @@ importers:
       zustand:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+    devDependencies:
+      mdast-util-directive:
+        specifier: ^3.2.1
+        version: 3.2.1(supports-color@7.2.0)
 
   packages/pages:
     dependencies:
