@@ -17,7 +17,12 @@ export const Route = createFileRoute('/$')({
   pendingComponent: ContentPagePending,
   errorComponent: ContentPageError,
   head: ({ loaderData }) => ({
-    meta: [{ title: loaderData ? `${loaderData.name} | ${PAGE_TITLE_SUFFIX}` : PAGE_TITLE_SUFFIX }],
+    meta: [
+      {
+        title:
+          loaderData && loaderData.name !== 'Home' ? `${loaderData.name} | ${PAGE_TITLE_SUFFIX}` : PAGE_TITLE_SUFFIX,
+      },
+    ],
   }),
 })
 
