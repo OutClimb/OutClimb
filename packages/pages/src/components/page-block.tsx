@@ -2,6 +2,7 @@ import type { PageBlock as PageBlockData } from '@/types/page'
 import { HeaderBlock } from './header-block'
 import { ImageBlock } from './image-block'
 import { RichText } from './rich-text'
+import { UpcomingEvents } from './upcoming-events'
 
 export function PageBlock({ block }: { block: PageBlockData }) {
   switch (block.type) {
@@ -11,6 +12,10 @@ export function PageBlock({ block }: { block: PageBlockData }) {
       return block.image && <ImageBlock image={block.image} altText={block.options.altText ?? ''} />
     case 'header':
       return block.image && <HeaderBlock image={block.image} options={block.options} />
+    case 'upcoming_events':
+      return block.options.count ? (
+        <UpcomingEvents count={block.options.count} title={block.options.title} subtitle={block.options.subtitle} />
+      ) : null
     default:
       return null
   }

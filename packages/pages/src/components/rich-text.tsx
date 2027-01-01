@@ -4,6 +4,7 @@ import rehypeRaw from 'rehype-raw'
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
+import { BUTTON_LINK_CLASS, BUTTON_VARIANT_CLASSES } from '@/lib/button-classes'
 import { remarkButtonLinks } from '@/lib/remark-button-links'
 
 const PHONE_URL_PREFIX = 'tel:'
@@ -27,12 +28,6 @@ const HEADING_CLASS = 'mt-8 font-bold text-(--section-heading)'
 const BLOCK_CLASS = 'mt-4'
 const TABLE_CELL_CLASS = 'border border-(--section-line) px-3 py-2 text-left align-top'
 const LINK_CLASS = 'font-medium text-(--section-link) underline underline-offset-2 hover:opacity-80'
-const BUTTON_LINK_CLASS = 'inline-flex items-center rounded-[10px] px-5 py-2.5 text-sm font-medium hover:opacity-90'
-const BUTTON_VARIANT_CLASSES: Record<string, string> = {
-  primary: 'bg-(--section-button) text-(--section-button-text) shadow-xs',
-  secondary: 'border border-(--section-line) bg-(--section-surface) text-(--section-heading)',
-}
-
 const MARKDOWN_COMPONENTS: Components = {
   h1: ({ node: _node, ...props }) => (
     <h1
