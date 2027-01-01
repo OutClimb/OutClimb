@@ -59,7 +59,13 @@ describe('validatePageDraft', () => {
 
 describe('buildPageRequest', () => {
   it('sends only the fields that belong to each block type', () => {
-    const section = createSectionWithBlock({ type: 'latest_posts', itemCount: '4', body: 'unused', assetId: 1 })
+    const section = createSectionWithBlock({
+      type: 'latest_posts',
+      itemCount: '4',
+      body: 'unused',
+      title: 'Latest News',
+      assetId: 1,
+    })
 
     expect(buildPageRequest(createDraft({ sections: [section] })).sections[0].blocks).toEqual([
       {
@@ -68,7 +74,7 @@ describe('buildPageRequest', () => {
         assetId: null,
         highResAssetId: null,
         formId: null,
-        options: { count: 4 },
+        options: { count: 4, title: 'Latest News', subtitle: '' },
       },
     ])
   })
