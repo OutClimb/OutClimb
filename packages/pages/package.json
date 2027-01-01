@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@fontsource/poppins": "^5.3.1",
+    "@outclimb/form-renderer": "workspace:*",
     "@outclimb/site": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.170.46",

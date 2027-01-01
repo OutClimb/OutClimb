@@ -6,7 +6,8 @@ import { LatestPosts } from './latest-posts'
 import { RichText } from './rich-text'
 import { UpcomingEvents } from './upcoming-events'
 
-// Loaded on demand, so that only pages with a signup download the captcha library.
+// Loaded on demand, so that only pages with these blocks download the captcha and form libraries.
+const FormBlock = lazy(() => import('./form-block').then((module) => ({ default: module.FormBlock })))
 const NewsletterSignUp = lazy(() =>
   import('./newsletter-sign-up').then((module) => ({ default: module.NewsletterSignUp })),
 )
@@ -32,6 +33,14 @@ export function PageBlock({ block }: { block: PageBlockData }) {
         <Suspense>
           <NewsletterSignUp />
         </Suspense>
+      )
+    case 'form':
+      return (
+        block.form && (
+          <Suspense>
+            <FormBlock key={block.form.slug} slug={block.form.slug} />
+          </Suspense>
+        )
       )
     default:
       return null
