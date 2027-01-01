@@ -17,6 +17,14 @@ describe('RichText', () => {
     expect(renderMarkdown('Doors open at 6:pm, ratio 1:a')).toContain('Doors open at 6:pm, ratio 1:a')
   })
 
+  it('aligns the blocks inside an alignment container', () => {
+    const html = renderMarkdown(':::center\n## Title\n\n:button[Join]{href="https://example.test"}\n:::')
+
+    expect(html).toMatch(/<h2[^>]*data-text-align="center"/)
+    expect(html).toMatch(/<p[^>]*data-text-align="center"[^>]*><a/)
+    expect(html).not.toContain(':::')
+  })
+
   it('keeps phone links', () => {
     expect(renderMarkdown('[Call](tel:+15555550100)')).toContain('href="tel:+15555550100"')
   })

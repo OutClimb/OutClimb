@@ -6,16 +6,30 @@ import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
 import { BUTTON_LINK_CLASS, BUTTON_VARIANT_CLASSES } from '@/lib/button-classes'
 import { remarkButtonLinks } from '@/lib/remark-button-links'
+import { remarkTextAlignment } from '@/lib/remark-text-alignment'
 
 const PHONE_URL_PREFIX = 'tel:'
 const TASK_LIST_CLASS = 'contains-task-list'
 const TASK_LIST_ITEM_CLASS = 'task-list-item'
+
+const ALIGNABLE_TAG_NAMES = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote']
+const ALIGNMENT_CLASS = cn(
+  '[&_[data-text-align=center]]:list-inside [&_[data-text-align=center]]:text-center [&_[data-text-align=center]_img]:mx-auto',
+  '[&_[data-text-align=right]]:list-inside [&_[data-text-align=right]]:text-right [&_[data-text-align=right]_img]:ml-auto',
+)
+
+function allowTextAlignment(attributes: NonNullable<typeof defaultSchema.attributes>) {
+  return Object.fromEntries(
+    ALIGNABLE_TAG_NAMES.map((tagName) => [tagName, [...(attributes[tagName] ?? []), 'dataTextAlign']]),
+  )
+}
 
 const SANITIZE_SCHEMA = {
   ...defaultSchema,
   tagNames: [...(defaultSchema.tagNames ?? []), 'u'],
   attributes: {
     ...defaultSchema.attributes,
+    ...allowTextAlignment(defaultSchema.attributes ?? {}),
     a: [...(defaultSchema.attributes?.a ?? []), 'dataButtonVariant'],
   },
   protocols: {
@@ -108,10 +122,11 @@ export function RichText({ markdown, className }: { markdown: string; className?
       className={cn(
         '[&>:first-child]:mt-0 [&>:is(h1,h2,h3,h4,h5,h6)+*]:mt-2.5',
         'text-[15px] leading-[1.7] text-(--section-text) md:text-base',
+        ALIGNMENT_CLASS,
         className,
       )}>
       <Markdown
-        remarkPlugins={[remarkGfm, remarkDirective, remarkButtonLinks]}
+        remarkPlugins={[remarkGfm, remarkDirective, remarkTextAlignment, remarkButtonLinks]}
         rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA]]}
         components={MARKDOWN_COMPONENTS}
         urlTransform={transformUrl}>
