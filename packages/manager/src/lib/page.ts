@@ -295,6 +295,7 @@ function findBlockProblem(block: BlockDraft, layout: PageLayout): string {
       return block.formId === null ? 'Please select a form' : ''
     case 'latest_posts':
     case 'upcoming_events': {
+      if (!block.title.trim()) return 'Please provide a title'
       const count = Number(block.itemCount)
       const isAllowed = Number.isInteger(count) && count >= MIN_BLOCK_ITEM_COUNT && count <= MAX_BLOCK_ITEM_COUNT
       return isAllowed ? '' : `Enter a number from ${MIN_BLOCK_ITEM_COUNT} to ${MAX_BLOCK_ITEM_COUNT}`
@@ -351,7 +352,7 @@ function buildBlockOptions(type: PageBlockType, block: BlockDraft): PageBlockOpt
       return { altText: block.altText.trim() }
     case 'latest_posts':
     case 'upcoming_events':
-      return { count: Number(block.itemCount) }
+      return { count: Number(block.itemCount), subtitle: block.subtitle.trim(), title: block.title.trim() }
     case 'form':
     case 'newsletter_sign_up':
       return {}

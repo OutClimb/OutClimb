@@ -112,18 +112,40 @@ function FormBlockFields({ id, block, forms, onChange, disabled }: BlockEditorPr
 
 function ItemCountBlockFields({ id, block, onChange, disabled }: BlockEditorProps) {
   return (
-    <Field>
-      <FieldLabel htmlFor={`${id}-count`}>Number to show</FieldLabel>
-      <Input
-        id={`${id}-count`}
-        type="number"
-        min={MIN_BLOCK_ITEM_COUNT}
-        max={MAX_BLOCK_ITEM_COUNT}
-        value={block.itemCount}
-        onChange={(event) => onChange({ itemCount: event.target.value })}
-        disabled={disabled}
-      />
-    </Field>
+    <>
+      <Field>
+        <FieldLabel htmlFor={`${id}-title`}>Title</FieldLabel>
+        <Input
+          id={`${id}-title`}
+          type="text"
+          value={block.title}
+          onChange={(event) => onChange({ title: event.target.value })}
+          disabled={disabled}
+        />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-subtitle`}>Subtitle</FieldLabel>
+        <Input
+          id={`${id}-subtitle`}
+          type="text"
+          value={block.subtitle}
+          onChange={(event) => onChange({ subtitle: event.target.value })}
+          disabled={disabled}
+        />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={`${id}-count`}>Number to show</FieldLabel>
+        <Input
+          id={`${id}-count`}
+          type="number"
+          min={MIN_BLOCK_ITEM_COUNT}
+          max={MAX_BLOCK_ITEM_COUNT}
+          value={block.itemCount}
+          onChange={(event) => onChange({ itemCount: event.target.value })}
+          disabled={disabled}
+        />
+      </Field>
+    </>
   )
 }
 
