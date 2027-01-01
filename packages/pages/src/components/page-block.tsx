@@ -1,6 +1,7 @@
 import type { PageBlock as PageBlockData } from '@/types/page'
 import { HeaderBlock } from './header-block'
 import { ImageBlock } from './image-block'
+import { LatestPosts } from './latest-posts'
 import { RichText } from './rich-text'
 import { UpcomingEvents } from './upcoming-events'
 
@@ -15,6 +16,10 @@ export function PageBlock({ block }: { block: PageBlockData }) {
     case 'upcoming_events':
       return block.options.count ? (
         <UpcomingEvents count={block.options.count} title={block.options.title} subtitle={block.options.subtitle} />
+      ) : null
+    case 'latest_posts':
+      return block.options.count ? (
+        <LatestPosts count={block.options.count} title={block.options.title} subtitle={block.options.subtitle} />
       ) : null
     default:
       return null

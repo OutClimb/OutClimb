@@ -19,7 +19,7 @@ const EVENT: PublicEvent = {
 
 describe('UpcomingEventsList', () => {
   it('links to the events site', () => {
-    const markup = renderToStaticMarkup(<UpcomingEventsList events={[EVENT]} />)
+    const markup = renderToStaticMarkup(<UpcomingEventsList items={[EVENT]} />)
 
     expect(markup).toContain('href="https://events.outclimb.gay"')
     expect(markup).toContain('href="https://events.outclimb.gay/meetup"')
@@ -27,14 +27,14 @@ describe('UpcomingEventsList', () => {
   })
 
   it('marks only the first event as next up', () => {
-    const markup = renderToStaticMarkup(<UpcomingEventsList events={[EVENT, { ...EVENT, id: 2 }]} />)
+    const markup = renderToStaticMarkup(<UpcomingEventsList items={[EVENT, { ...EVENT, id: 2 }]} />)
 
     expect(markup.match(/Next up/g)).toHaveLength(1)
   })
 
   it.each([
     [{}, 'Loading events…'],
-    [{ events: [] }, 'No upcoming events right now.'],
+    [{ items: [] }, 'No upcoming events right now.'],
     [{ errorMessage: 'Too many requests.' }, 'Too many requests.'],
   ])('explains an empty list given %j', (props, message) => {
     expect(renderToStaticMarkup(<UpcomingEventsList {...props} />)).toContain(message)
