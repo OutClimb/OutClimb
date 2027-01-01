@@ -2,7 +2,6 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": [],
   "jsPlugins": [
-    { "name": "tanstack-query-js", "specifier": "@tanstack/eslint-plugin-query" },
     { "name": "react-hooks-js", "specifier": "eslint-plugin-react-hooks" }
   ],
   "categories": {
@@ -15,13 +14,6 @@
     "dist"
   ],
   "rules": {
-    "tanstack-query-js/exhaustive-deps": "error",
-    "tanstack-query-js/no-rest-destructuring": "warn",
-    "tanstack-query-js/stable-query-client": "error",
-    "tanstack-query-js/no-unstable-deps": "error",
-    "tanstack-query-js/infinite-query-property-order": "error",
-    "tanstack-query-js/no-void-query-fn": "error",
-    "tanstack-query-js/mutation-property-order": "error",
     "react-hooks-js/static-components": "error",
     "react-hooks-js/use-memo": "error",
     "react-hooks-js/component-hook-factories": "error",
