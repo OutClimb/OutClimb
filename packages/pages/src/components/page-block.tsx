@@ -1,9 +1,15 @@
+import { lazy, Suspense } from 'react'
 import type { PageBlock as PageBlockData } from '@/types/page'
 import { HeaderBlock } from './header-block'
 import { ImageBlock } from './image-block'
 import { LatestPosts } from './latest-posts'
 import { RichText } from './rich-text'
 import { UpcomingEvents } from './upcoming-events'
+
+// Loaded on demand, so that only pages with a signup download the captcha library.
+const NewsletterSignUp = lazy(() =>
+  import('./newsletter-sign-up').then((module) => ({ default: module.NewsletterSignUp })),
+)
 
 export function PageBlock({ block }: { block: PageBlockData }) {
   switch (block.type) {
@@ -21,6 +27,12 @@ export function PageBlock({ block }: { block: PageBlockData }) {
       return block.options.count ? (
         <LatestPosts count={block.options.count} title={block.options.title} subtitle={block.options.subtitle} />
       ) : null
+    case 'newsletter_sign_up':
+      return (
+        <Suspense>
+          <NewsletterSignUp />
+        </Suspense>
+      )
     default:
       return null
   }
