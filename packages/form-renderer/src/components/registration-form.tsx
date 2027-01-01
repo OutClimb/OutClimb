@@ -1,16 +1,14 @@
-'use client'
-
 import 'altcha'
 import type {} from 'altcha/types/react'
 import type { AltchaWidgetElement } from 'altcha/types/generic'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { createSubmission } from '@/api/form'
-import { FormField } from '@/components/form-field'
-import { isFieldVisible } from '@/lib/conditions'
-import { initialValue, isContentField, type FieldValue } from '@/lib/form-field'
-import { Button } from '@/components/ui/button'
-import { FieldError, FieldGroup } from '@/components/ui/field'
-import type { CreateSubmissionRequest, Form, FormField as FormFieldType } from '@/types/form'
+import { createSubmission } from '../api/form'
+import { FormField } from './form-field'
+import { isFieldVisible } from '../lib/conditions'
+import { initialValue, isContentField, type FieldValue } from '../lib/form-field'
+import { Button } from './ui/button'
+import { FieldError, FieldGroup } from './ui/field'
+import type { CreateSubmissionRequest, Form, FormField as FormFieldType } from '../types/form'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

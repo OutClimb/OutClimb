@@ -69,6 +69,7 @@ COPY packages/blog/package.json packages/blog/
 COPY packages/donate/package.json packages/donate/
 COPY packages/events/package.json packages/events/
 COPY packages/form/package.json packages/form/
+COPY packages/form-renderer/package.json packages/form-renderer/
 COPY packages/manager/package.json packages/manager/
 COPY packages/pages/package.json packages/pages/
 COPY packages/site/package.json packages/site/
@@ -77,6 +78,7 @@ RUN HUSKY=0 pnpm install --frozen-lockfile
 # Copy site files
 COPY tsconfig.base.json ./
 COPY packages/site packages/site/
+COPY packages/form-renderer packages/form-renderer/
 
 FROM outclimb-fe-builder AS outclimb-blog-builder
 

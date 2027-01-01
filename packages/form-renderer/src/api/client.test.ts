@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { apiFetch } from '@/api/client'
-import { NotFoundError } from '@/errors/not-found'
+import { apiFetch } from './client'
+import { NotFoundError } from '../errors/not-found'
 
 const GENERIC_ERROR = 'An error occurred. Please try again.'
 

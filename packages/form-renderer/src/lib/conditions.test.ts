@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { isFieldVisible } from '@/lib/conditions'
-import type { FieldValue } from '@/lib/form-field'
-import type { ConditionOperator, FieldConditions, FormField } from '@/types/form'
+import { isFieldVisible } from './conditions'
+import type { FieldValue } from './form-field'
+import type { ConditionOperator, FieldConditions, FormField } from '../types/form'
 
 const field = (slug: string, type: string, metadata: object | null = null): FormField => ({
   id: 0,

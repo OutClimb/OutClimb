@@ -1,15 +1,13 @@
-'use client'
-
 import type { ReactNode } from 'react'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Field, FieldContent, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Separator } from '@/components/ui/separator'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
-import { DEFAULT_PLACEHOLDERS, LINK_PATTERN, parseMetadata, type FieldValue } from '@/lib/form-field'
-import type { FormField as FormFieldType } from '@/types/form'
+import { Checkbox } from './ui/checkbox'
+import { Field, FieldContent, FieldError, FieldLabel, FieldLegend, FieldSet } from './ui/field'
+import { Input } from './ui/input'
+import { RadioGroup, RadioGroupItem } from './ui/radio-group'
+import { Separator } from './ui/separator'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
+import { Textarea } from './ui/textarea'
+import { DEFAULT_PLACEHOLDERS, LINK_PATTERN, parseMetadata, type FieldValue } from '../lib/form-field'
+import type { FormField as FormFieldType } from '../types/form'
 
 // Renders `[text](https://url)` in a field name as a link, so labels like waivers can point somewhere.
 function renderName(name: string): ReactNode {

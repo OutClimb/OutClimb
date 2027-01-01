@@ -1,4 +1,4 @@
-import { NotFoundError } from '@/errors/not-found'
+import { NotFoundError } from '../errors/not-found'
 
 export async function apiFetch<T>(method: 'GET' | 'POST', url: string, body?: unknown): Promise<T> {
   let response: Response

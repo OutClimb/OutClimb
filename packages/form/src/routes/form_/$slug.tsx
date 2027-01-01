@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { createFileRoute, HeadContent, type ErrorComponentProps } from '@tanstack/react-router'
-import { fetchForm } from '@/api/form'
-import { RegistrationForm } from '@/components/registration-form'
-import { NotFoundError } from '@/errors/not-found'
-import type { Form } from '@/types/form'
+import { fetchForm } from '@outclimb/form-renderer/api'
+import { FormContent } from '@outclimb/form-renderer/form-content'
+import { FormMessage } from '@outclimb/form-renderer/form-message'
+import { NotFoundError } from '@outclimb/form-renderer/not-found-error'
 import { SiteLogo } from '@outclimb/site/site-logo'
 
 export const Route = createFileRoute('/form_/$slug')({
@@ -22,35 +22,6 @@ export const Route = createFileRoute('/form_/$slug')({
   }),
 })
 
-function formatDate(ms: number): string {
-  // The backend always operates in Central Time, so show times in it regardless of the visitor's timezone.
-  return new Date(ms).toLocaleString(undefined, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'America/Chicago',
-    timeZoneName: 'short',
-  })
-}
-
-function statusMessage(form: Form): string | null {
-  switch (form.status) {
-    case 'notOpen':
-      return (
-        form.notOpenMessage ||
-        (form.opensOn ? `Registration opens on ${formatDate(form.opensOn)}.` : 'Registration is not open yet.')
-      )
-    case 'closed':
-      return form.closedMessage || 'Registration for this event has closed.'
-    case 'filled':
-      return form.filledMessage || 'This event is full. Thank you for your interest!'
-    default:
-      return null
-  }
-}
-
 function Layout({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <>
@@ -64,24 +35,12 @@ function Layout({ title, children }: { title?: string; children: ReactNode }) {
   )
 }
 
-function Message({ children }: { children: ReactNode }) {
-  return <p className="text-center text-base whitespace-pre-line">{children}</p>
-}
-
 function FormPage() {
   const form = Route.useLoaderData()
-  const [submitted, setSubmitted] = useState(false)
-  const message = statusMessage(form)
 
   return (
     <Layout title={form.name}>
-      {submitted ? (
-        <Message>{form.successMessage || 'Thank you! Your registration has been received.'}</Message>
-      ) : message ? (
-        <Message>{message}</Message>
-      ) : (
-        <RegistrationForm form={form} onSuccess={() => setSubmitted(true)} />
-      )}
+      <FormContent form={form} />
     </Layout>
   )
 }
@@ -89,7 +48,7 @@ function FormPage() {
 function FormPending() {
   return (
     <Layout>
-      <Message>Loading…</Message>
+      <FormMessage>Loading…</FormMessage>
     </Layout>
   )
 }
@@ -97,11 +56,11 @@ function FormPending() {
 function FormErrorPage({ error }: ErrorComponentProps) {
   return (
     <Layout>
-      <Message>
+      <FormMessage>
         {error instanceof NotFoundError
           ? "We couldn't find this form. Please check the link and try again."
           : (error instanceof Error && error.message) || 'An error occurred. Please try again.'}
-      </Message>
+      </FormMessage>
     </Layout>
   )
 }

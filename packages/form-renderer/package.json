@@ -1,0 +1,42 @@
+{
+  "name": "@outclimb/form-renderer",
+  "version": "1.0.0",
+  "description": "OutClimb shared registration form renderer",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OutClimb/OutClimb.git"
+  },
+  "author": "Nichole Mattera",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/OutClimb/OutClimb/issues"
+  },
+  "homepage": "https://github.com/OutClimb/OutClimb#readme",
+  "exports": {
+    "./form-content": "./src/components/form-content.tsx",
+    "./form-message": "./src/components/form-message.tsx",
+    "./api": "./src/api/form.ts",
+    "./not-found-error": "./src/errors/not-found.ts",
+    "./types": "./src/types/form.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "altcha": "^3.8.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.70.0",
+    "radix-ui": "^1.9.1"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

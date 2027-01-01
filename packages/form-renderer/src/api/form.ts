@@ -1,4 +1,4 @@
-import type { CreateSubmissionRequest, GetFormResponse } from '@/types/form'
+import type { CreateSubmissionRequest, GetFormResponse } from '../types/form'
 import { apiFetch } from './client'
 
 export async function fetchForm(slug: string): Promise<GetFormResponse> {

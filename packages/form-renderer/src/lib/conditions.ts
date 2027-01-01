@@ -1,5 +1,5 @@
-import { parseMetadata, type FieldValue } from '@/lib/form-field'
-import type { ConditionRule, FormField } from '@/types/form'
+import { parseMetadata, type FieldValue } from './form-field'
+import type { ConditionRule, FormField } from '../types/form'
 
 const FREE_TEXT_TYPES = new Set(['email', 'family-name', 'given-name', 'phone', 'text-area', 'text-input'])
 

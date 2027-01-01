@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { initialValue, isContentField, parseMetadata } from '@/lib/form-field'
+import { initialValue, isContentField, parseMetadata } from './form-field'
 
 describe('isContentField', () => {
   it.each(['subheader', 'divider', 'paragraph'])('treats %s as content', (type) => {

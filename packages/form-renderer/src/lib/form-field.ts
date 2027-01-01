@@ -1,4 +1,4 @@
-import type { FieldConditions } from '@/types/form'
+import type { FieldConditions } from '../types/form'
 
 export type FieldValue = string | Array<string> | boolean
 

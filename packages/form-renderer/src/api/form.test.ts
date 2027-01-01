@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSubmission, fetchForm } from '@/api/form'
+import { createSubmission, fetchForm } from './form'
 
 const stubFetchOk = () => {
   const fetchMock = vi.fn().mockResolvedValue({ status: 200, json: () => Promise.resolve({}) })
