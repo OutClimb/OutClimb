@@ -107,12 +107,13 @@ const MARKDOWN_COMPONENTS: Components = {
 
 const transformUrl = (url: string) => (url.startsWith(PHONE_URL_PREFIX) ? url : defaultUrlTransform(url))
 
-export function RichText({ markdown }: { markdown: string }) {
+export function RichText({ markdown, className }: { markdown: string; className?: string }) {
   return (
     <div
       className={cn(
         '[&>:first-child]:mt-0 [&>:is(h1,h2,h3,h4,h5,h6)+*]:mt-2.5',
         'text-[15px] leading-[1.7] text-(--section-text) md:text-base',
+        className,
       )}>
       <Markdown
         remarkPlugins={[remarkGfm, remarkDirective, remarkButtonLinks]}

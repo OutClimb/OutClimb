@@ -160,6 +160,7 @@ button {
 .section-on-light {
   --section-heading: var(--color-ink);
   --section-text: var(--color-prose);
+  --section-lead: var(--color-ink-soft);
   --section-link: var(--color-brand);
   --section-surface: var(--color-chip);
   --section-line: var(--color-line);
@@ -170,6 +171,7 @@ button {
 .section-on-color {
   --section-heading: #ffffff;
   --section-text: rgb(255 255 255 / 0.9);
+  --section-lead: rgb(255 255 255 / 0.9);
   --section-link: #ffffff;
   --section-surface: rgb(255 255 255 / 0.1);
   --section-line: rgb(255 255 255 / 0.25);

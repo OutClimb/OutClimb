@@ -22,6 +22,7 @@ export type PageBlockType =
   | 'latest_posts'
   | 'upcoming_events'
   | 'newsletter_sign_up'
+  | 'header'
   | 'hero'
 
 export interface PageBlock {
@@ -29,7 +30,7 @@ export interface PageBlock {
   type: PageBlockType
   image: { assetId: number; url: string; highResAssetId: number | null; highResUrl: string } | null
   form: { id: number; slug: string } | null
-  options: { body?: string; altText?: string; count?: number; title?: string }
+  options: { body?: string; altText?: string; count?: number; title?: string; subtitle?: string }
 }
 
 export interface PageSection {
