@@ -50,7 +50,7 @@ export function DonateInfo() {
         <InfoCard
           title="See where it goes"
           description="We publish our finances every year."
-          linkLabel="2025 Financial Report →"
+          linkLabel="2026 Financial Report →"
           linkHref={FINANCIAL_REPORT_URL}
         />
         <InfoCard
