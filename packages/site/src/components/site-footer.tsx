@@ -61,7 +61,7 @@ export function SiteFooter() {
           </div>
 
           <div className="flex flex-wrap justify-between gap-3 text-footer-muted">
-            <span className="flex-1">© 2026 OutClimb · All rights reserved · EIN {EIN}</span>
+            <span className="flex-1">© 2027 OutClimb · All rights reserved · EIN {EIN}</span>
             {footer.map((link, index) => (
               <a key={index} href={link.url} className="text-footer-text hover:text-white">
                 {link.label}
